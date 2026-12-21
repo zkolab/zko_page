@@ -1,17 +1,17 @@
 const PURCHASE_URL = 'https://www.goofish.com/item?spm=a21ybx.personal.feeds.2.5a4e6ac2FqZlZf&id=1065574393669&categoryId=50023914';
 const DOWNLOAD_URL = 'https://github.com/Lijinzh/Communist-Manifesto-Releases';
 const GITEE_RELEASE_URL = 'https://gitee.com/shan-yujun/Communist-Manifesto-Releases';
-const AUTOCLIPBOARD_WINDOWS_VERSION = '0.3.67';
-const AUTOCLIPBOARD_WINDOWS_RELEASE_TAG = 'v0.3.67';
+const AUTOCLIPBOARD_WINDOWS_VERSION = '0.3.89';
+const AUTOCLIPBOARD_WINDOWS_RELEASE_TAG = 'v0.3.89';
 const GITEE_WINDOWS_DOWNLOAD_URL = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${AUTOCLIPBOARD_WINDOWS_RELEASE_TAG}/AutoClipboardSetup-${AUTOCLIPBOARD_WINDOWS_VERSION}.exe`;
 const GITHUB_WINDOWS_DOWNLOAD_URL = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${AUTOCLIPBOARD_WINDOWS_RELEASE_TAG}/AutoClipboardSetup-${AUTOCLIPBOARD_WINDOWS_VERSION}.exe`;
-const AUTOCLIPBOARD_LINUX_VERSION = '0.3.65';
-const AUTOCLIPBOARD_LINUX_RELEASE_TAG = 'v0.3.65';
+const AUTOCLIPBOARD_LINUX_VERSION = '0.3.89';
+const AUTOCLIPBOARD_LINUX_RELEASE_TAG = 'v0.3.89';
 const AUTOCLIPBOARD_LINUX_FILENAME = `auto-clipboard_${AUTOCLIPBOARD_LINUX_VERSION}_amd64.deb`;
 const GITEE_LINUX_DOWNLOAD_URL = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${AUTOCLIPBOARD_LINUX_RELEASE_TAG}/${AUTOCLIPBOARD_LINUX_FILENAME}`;
 const GITHUB_LINUX_DOWNLOAD_URL = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${AUTOCLIPBOARD_LINUX_RELEASE_TAG}/${AUTOCLIPBOARD_LINUX_FILENAME}`;
-const AUTOCLIPBOARD_MACOS_VERSION = '0.3.76';
-const AUTOCLIPBOARD_MACOS_RELEASE_TAG = 'v0.3.76-macos-preview';
+const AUTOCLIPBOARD_MACOS_VERSION = '0.3.89';
+const AUTOCLIPBOARD_MACOS_RELEASE_TAG = 'v0.3.89';
 const AUTOCLIPBOARD_MACOS_FILENAME = `AutoClipboard-${AUTOCLIPBOARD_MACOS_VERSION}-macOS-unnotarized-preview.dmg`;
 const GITEE_MACOS_DOWNLOAD_URL = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${AUTOCLIPBOARD_MACOS_RELEASE_TAG}/${AUTOCLIPBOARD_MACOS_FILENAME}`;
 const GITHUB_MACOS_DOWNLOAD_URL = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${AUTOCLIPBOARD_MACOS_RELEASE_TAG}/${AUTOCLIPBOARD_MACOS_FILENAME}`;
@@ -21,7 +21,7 @@ const AUTOCLIPBOARD_PLATFORM_DOWNLOADS = Object.freeze({
     version: AUTOCLIPBOARD_WINDOWS_VERSION,
     filename: `AutoClipboardSetup-${AUTOCLIPBOARD_WINDOWS_VERSION}.exe`,
     format: 'EXE 安装包',
-    detail: 'Windows 10 / 11 · 约 48.3 MB',
+    detail: 'Windows 10 / 11 · 约 56.4 MB',
     gitee: GITEE_WINDOWS_DOWNLOAD_URL,
     github: GITHUB_WINDOWS_DOWNLOAD_URL,
   },
@@ -30,7 +30,7 @@ const AUTOCLIPBOARD_PLATFORM_DOWNLOADS = Object.freeze({
     version: AUTOCLIPBOARD_MACOS_VERSION,
     filename: AUTOCLIPBOARD_MACOS_FILENAME,
     format: 'DMG 未公证预览版',
-    detail: 'macOS 预览版 · 约 53.5 MB',
+    detail: 'macOS Apple Silicon 未公证预览版 · 约 56.9 MB',
     gitee: GITEE_MACOS_DOWNLOAD_URL,
     github: GITHUB_MACOS_DOWNLOAD_URL,
   },
@@ -39,7 +39,7 @@ const AUTOCLIPBOARD_PLATFORM_DOWNLOADS = Object.freeze({
     version: AUTOCLIPBOARD_LINUX_VERSION,
     filename: AUTOCLIPBOARD_LINUX_FILENAME,
     format: 'DEB x86_64',
-    detail: 'Ubuntu / Debian x86_64 · 约 78.4 MB',
+    detail: 'Ubuntu / Debian x86_64 · 约 87.8 MB',
     gitee: GITEE_LINUX_DOWNLOAD_URL,
     github: GITHUB_LINUX_DOWNLOAD_URL,
   },
