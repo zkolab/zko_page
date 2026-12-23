@@ -20,7 +20,7 @@
 - [ ] **Step 1: Replace single-page constants with reviewed site contracts**
 
 ```js
-const purchaseUrl = 'https://www.goofish.com/item?spm=a21ybx.personal.feeds.2.5a4e6ac2FqZlZf&id=1065574393669&categoryId=50023914';
+const purchaseUrl = '[已移除的历史链接]';
 const downloadUrl = 'https://github.com/Lijinzh/Communist-Manifesto-Releases';
 const pages = ['index.html', 'shop.html', 'guide.html'];
 const sharedNavigation = [
@@ -186,7 +186,7 @@ Define black/white/gray surfaces, cyan and orange accents, 72px desktop header, 
 - [ ] **Step 5: Replace `script.js` with shared enhancement logic**
 
 ```js
-const PURCHASE_URL = 'https://www.goofish.com/item?spm=a21ybx.personal.feeds.2.5a4e6ac2FqZlZf&id=1065574393669&categoryId=50023914';
+const PURCHASE_URL = '[已移除的历史链接]';
 
 for (const link of document.querySelectorAll('[data-purchase-link]')) link.href = PURCHASE_URL;
 ```

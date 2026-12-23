@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ZKO 字库 AI 编程手柄：把实体宏键、语音输入、Agent 审批、四向导航与相对鼠标控制握在手里。">
+  <meta name="description" content="ZKO 字库 AI 编程手柄：配置实体宏键、语音输入、Agent 审批、四向导航与相对鼠标。">
   <meta name="theme-color" content="#302d67">
   <meta property="og:title" content="ZKO 字库 · PIXEL CONTROL DECK">
-  <meta property="og:description" content="把 AI 工作流握在手里。">
+  <meta property="og:description" content="编程手柄的配置、按键映射与使用说明。">
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://zkolab.com/">
   <title>ZKO 字库 · AI 编程手柄</title>
@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260811-pixel">
   <link rel="stylesheet" href="pixel-preview.css?v=20260817-profile-control-v1">
   <script src="account-config.js?v=20261224-homelab-account-v1" defer></script>
-  <script src="script.js?v=autoclipboard-0.3.89" defer></script>
+  <script src="script.js?v=20261224-guide-v1" defer></script>
   <script src="pixel-preview.js?v=20260812-theme-deck-v1" defer></script>
 </head>
 <body class="pixel-site">
@@ -42,7 +42,6 @@
       <a href="index.html#gallery" data-public-site-link="index.html#gallery">图鉴</a>
       <a href="guide.html" data-public-site-link="guide.html">使用说明</a>
       <a href="docs.html" data-public-site-link="docs.html">文档</a>
-      <a href="shop.html" data-public-site-link="shop.html">商城</a>
     </nav>
 
     <a class="pixel-account" href="account.html" data-header-account>
@@ -98,13 +97,13 @@
 
       <div class="pixel-hero__copy" data-pixel-reveal>
         <p class="pixel-kicker"><span>PLAYER_01</span> ZKO AI CODING HANDLE</p>
-        <h1 id="pixel-title">把 AI 工作流<br><em>握在手里</em></h1>
-        <p class="pixel-hero__lead">实体确认、语音输入、四向导航、Agent 审批和相对鼠标控制，装进一只专为 Vibe Coding 打造的控制手柄。</p>
-        <p class="pixel-hero__disclaimer">麦克风仅作搭配示意，不随产品销售；图中白色 ZKO 标志为视觉合成，不代表该麦克风由 ZKO 生产。</p>
+        <h1 id="pixel-title">编程手柄<br><em>使用指南</em></h1>
+        <p class="pixel-hero__lead">从 USB 或蓝牙连接开始，按步骤设置语音输入、四向导航、Agent 审批和相对鼠标。</p>
+        <p class="pixel-hero__disclaimer">麦克风仅作搭配示意。图中白色 ZKO 标志为视觉合成，不代表该麦克风由 ZKO 生产。</p>
 
         <div class="pixel-actions">
           <a class="pixel-button pixel-button--primary" href="#quick-start">立即下载与配置</a>
-          <a class="pixel-button" href="shop.html">进入装备商店</a>
+          <a class="pixel-button" href="guide.html#quick-start">首次连接说明</a>
           <a class="pixel-button pixel-button--quiet" href="skill.html">查看 Skill 详情</a>
         </div>
 
@@ -142,7 +141,7 @@
         <ul aria-label="高级语音能力">
           <li>实时识别与快速响应</li>
           <li>九种写作和翻译模式</li>
-          <li>搭配字库手柄体验最方便</li>
+          <li>可用键盘快捷键或手柄按键控制</li>
         </ul>
         <div class="pixel-actions">
           <a class="pixel-button pixel-button--primary" href="voice.html">选择免费版或高级版</a>
@@ -163,7 +162,7 @@
       <header class="pixel-profile-feature__header" data-pixel-reveal>
         <div>
           <p class="pixel-kicker"><span>NEW / HANDLE MODES</span> GAUSS · COMPUTE · EINSTEIN</p>
-          <h2 id="profile-controls-title">离屏幕远一点，<br><em>也能只用手柄推进工作。</em></h2>
+          <h2 id="profile-controls-title">切换按键模式，<br><em>查看默认映射。</em></h2>
         </div>
         <p>四枚实体按键不再只负责复制粘贴。切换 Profile 后，它们可以承担方向导航、Agent 审批和真正的系统相对鼠标移动。</p>
       </header>
@@ -213,17 +212,17 @@
     <section class="pixel-manifesto" aria-labelledby="manifesto-title">
       <div class="pixel-manifesto__index" aria-hidden="true">01 / 04</div>
       <div data-pixel-reveal>
-        <p class="pixel-manifesto__english">AI, MADE PHYSICAL.</p>
-        <h2 id="manifesto-title">不是再开一个窗口，<br>而是给工作流一双手。</h2>
+        <p class="pixel-manifesto__english">INPUT MAPPING</p>
+        <h2 id="manifesto-title">按键如何对应<br>屏幕上的操作</h2>
       </div>
-      <p data-pixel-reveal>字库把确认、语音、快捷动作和 Agent 的下一步，从屏幕深处带到桌面上。少一点界面切换，多一点连续创作。</p>
+      <p data-pixel-reveal>在 AutoClipboard 中选择配置文件，再检查按键映射。使用 Agent 审批前，请先连接状态服务。</p>
     </section>
 
     <section class="pixel-section pixel-quests" id="quests" aria-labelledby="quests-title">
       <header class="pixel-section__header" data-pixel-reveal>
         <p class="pixel-kicker"><span>QUEST LOG</span> 选择你的工作方式</p>
-        <h2 id="quests-title">四项核心能力，组成你的 AI 控制台</h2>
-        <p>每一项能力都服务于同一件事：让人和 Agent 之间的协作更直接、更连续，也更有触感。</p>
+        <h2 id="quests-title">按键、语音、状态与扩展</h2>
+        <p>按功能查找设置方法和对应的操作示例。</p>
       </header>
 
       <div class="pixel-quest-grid">
@@ -253,10 +252,10 @@
     <section class="pixel-section pixel-gallery" id="gallery" aria-labelledby="gallery-title">
       <header class="pixel-section__header pixel-section__header--split" data-pixel-reveal>
         <div>
-          <p class="pixel-kicker"><span>ITEM CODEX</span> 产品图鉴</p>
-          <h2 id="gallery-title">不是概念道具，是真正能工作的硬件</h2>
+          <p class="pixel-kicker"><span>ITEM CODEX</span> 硬件图解</p>
+          <h2 id="gallery-title">按键位置与屏幕示例</h2>
         </div>
-        <p>像素 UI 负责讲故事，实拍图负责交代结构、按键和屏幕细节。</p>
+        <p>对照下图查看按键布局、状态指示和软件界面。</p>
       </header>
 
       <div class="pixel-gallery__grid">
@@ -308,8 +307,8 @@
   </main>
 
   <footer class="pixel-footer">
-    <div class="pixel-footer__brand"><span>ZKO</span><strong>字库 AI 编程手柄</strong><p>为语音编程、Vibe Coding 和 Agent 工作流打造的实体控制器。</p></div>
-    <nav aria-label="页脚导航"><a href="voice.html">语音输入</a><a href="shop.html">商城</a><a data-purchase-link href="https://www.goofish.com/item?spm=a21ybx.personal.feeds.2.5a4e6ac2FqZlZf&amp;id=1065574393669&amp;categoryId=50023914" target="_blank" rel="noopener noreferrer">前往闲鱼购买</a><a href="docs.html">文档中心</a><a href="guide.html">使用说明</a><a href="skill.html">AI 一键配置</a><a href="old-page.html">查看经典版首页</a></nav>
+    <div class="pixel-footer__brand"><span>ZKO</span><strong>字库 AI 编程手柄</strong><p>按键配置、语音输入与 Agent 工作流说明。</p></div>
+    <nav aria-label="页脚导航"><a href="voice.html">语音输入</a><a href="docs.html">文档中心</a><a href="guide.html">使用说明</a><a href="skill.html">AI 一键配置</a><a href="old-page.html">查看经典版首页</a></nav>
     <div class="pixel-footer__status"><span><i></i> SYSTEM ONLINE</span><small>像素控制台现已成为 ZKO 正式主页。</small></div>
     <p class="pixel-footer__bottom">MADE BY ZKO LAB // © 2026 ZKO 字库 // ALL RIGHTS RESERVED</p>
   </footer>

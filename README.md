@@ -1,16 +1,16 @@
 # 字库 AI 编程手柄
 
-字库 AI 编程手柄的静态产品落地页，源代码托管在 GitHub，并通过 EdgeOne Pages 发布到 `zkolab.com`。项目不需要构建步骤，浏览器可直接加载页面文件。
+字库 AI 编程手柄的静态使用指南，源代码托管在 GitHub，并通过 EdgeOne Pages 发布到 `zkolab.com`。项目不需要构建步骤，浏览器可直接加载页面文件。
 
 ## 文件结构
 
-- `index.html`：正式像素风主页、产品叙事与多平台下载入口
+- `index.html`：正式像素风主页、配置教程与多平台下载入口
 - `voice.html` / `voice-free.html` / `voice-premium.html` / `voice.css` / `voice.js`：AutoClipboard 语音版本选择首页、免费版与高级版介绍，以及写作模式交互演示
 - `docs.html`：六大板块文档中心，连接官网短路径与发布仓库双语权威文档
 - `old-page.html`：改版前的普通风格主页存档
 - `pixel-preview.html`：旧像素预览网址兼容跳转，自动转到正式主页
 - `skill.html`：Codex 插件与通用 Agent Skill 的一键安装入口
-- `account.html`：验证码登录、钱包、充值和 AutoClipboard 授权页面
+- `account.html`：验证码登录、余额与账单查询和 AutoClipboard 授权页面
 - `admin.html` / `admin.js`：管理员人工订单、客户权益与云端模型密钥配置页面
 - `account.js` / `account-config.js`：账户交互与公开的账户服务配置
 - `pixel-preview.css` / `pixel-preview.js`：正式像素主页的视觉系统、响应式布局与交互
@@ -104,7 +104,7 @@ git push
 
 ## 维护说明
 
-- 当前购买地址为 <https://www.goofish.com/item?id=1065574393669>。修改购买地址时，必须同时更新 `script.js` 中的 `PURCHASE_URL` 和页面中各购买按钮的备用 `href`，保持两处一致。
+- 公开页面提供配置说明、下载与文档。旧地址 shop.html 会跳转至 guide.html。账户中心仅展示现有权益和账单，已移除购买、绑定码及充值入口。更新账户页时还需同步 HomeLab 上的独立部署。
 - `index.html` 会根据浏览器报告的平台推荐 Windows、macOS 或 Linux，同时始终展示三个系统的手动下载入口；`pixel-preview.html` 仅保留为旧网址兼容跳转。最新版安装包链接使用同页附件下载（不打开 Gitee / GitHub 新页面），完整 Release / 历史版本链接仍保留为新窗口跳转。所有下载地址集中在 `script.js` 的 `AUTOCLIPBOARD_PLATFORM_DOWNLOADS`；Gitee 为国内主链接，GitHub 为备用。每次发布都必须按准确文件名核对 Release 资产、状态码和大小，不能假设三个平台使用相同版本或同一个 Release 标签。当前 macOS 为明确标注的未公证预览版。
 - Codex 安装入口使用发布仓库中的 `zko-ai-coding-handle` Marketplace 插件；其他 Agent 使用同源 `ai-coding-handle` Skill。修改安装命令时必须同步检查首页、`skill.html`、复制交互和发布仓库 README。
 - 正式主页文案在 `index.html` 中维护，像素样式在 `pixel-preview.css` 中维护；经典版保存在 `old-page.html`，仍使用 `styles.css`。图片统一放在 `assets/images/`。
@@ -112,8 +112,6 @@ git push
 - 全站右上角账户区展示头像和用户名；用户名同时用于登录、网页展示和 AutoClipboard 账户显示。账户中心把“注册账号”和“登录已有账号”明确分开，注册时一次填写邮箱、用户名和密码，邮箱验证码通过后启用账户；已有用户可使用邮箱或用户名直接配合密码登录，邮箱验证码保留为备用免密码入口。个人资料会在再次登录后自动回填；头像使用独立的可移动、可缩放裁剪框，确认后立即保存并同步替换右上角头像，且不要求重复提交用户名。修改密码使用邮箱验证码，并在账户页输入验证码与两次新密码后完成；业务数据库不保存密码。
 - `account-bridge.html` 只向 `zkolab.com` / `www.zkolab.com` 返回不含邮箱和 Token 的显示资料，用于跨域同步右上角登录状态；账户写操作通过 HomeLab 账户中心的同源接口执行。
 - 网页账户与授权由 HomeLab 上的 `zko-account-api` 处理；桌面端调用同一服务的 `/desktop-auth` HTTPS 接口完成一次性 code + PKCE 换取会话。接口契约见 `docs/account-desktop-auth-contract.md`。
-- 产品展示页明确不展示商品售价；账户页的充值金额不属于商品定价。
-- `m.tb.cn` 是短链接域名；当前外链会根据设备、浏览器和 App 状态打开或重定向到闲鱼商品页面，也可能尝试唤起闲鱼 App。
 
 ## 常见问题
 

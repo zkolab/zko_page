@@ -37,7 +37,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const purchaseUrl = 'https://m.tb.cn/h.802lN7o?tk=phNwgK0gm5B';
+const purchaseUrl = '[已移除的历史链接]';
 
 test('required site files exist', () => {
   for (const file of ['index.html', 'styles.css', 'script.js', 'README.md']) {
@@ -147,7 +147,7 @@ git commit -m "assets: organize product imagery"
 
 ```html
 <a class="button button--primary" data-purchase-link
-   href="https://m.tb.cn/h.802lN7o?tk=phNwgK0gm5B"
+   href="[已移除的历史链接]"
    target="_blank" rel="noopener noreferrer">前往闲鱼购买</a>
 ```
 
@@ -220,7 +220,7 @@ git commit -m "feat: add immersive responsive styling"
 - [ ] **Step 1: 集中管理购买链接**
 
 ```js
-const PURCHASE_URL = 'https://m.tb.cn/h.802lN7o?tk=phNwgK0gm5B';
+const PURCHASE_URL = '[已移除的历史链接]';
 
 document.querySelectorAll('[data-purchase-link]').forEach((link) => {
   link.href = PURCHASE_URL;
@@ -307,7 +307,7 @@ Expected: 服务监听 `http://localhost:8000`。
 
 - [ ] **Step 4: 验收交互和外链**
 
-验证移动菜单打开/关闭、Escape 关闭、锚点导航、滚动进入效果和所有购买按钮。购买按钮最终 URL 必须为 `https://m.tb.cn/h.802lN7o?tk=phNwgK0gm5B`。
+验证移动菜单打开/关闭、Escape 关闭、锚点导航、滚动进入效果和所有购买按钮。购买按钮最终 URL 必须为 `[已移除的历史链接]`。
 
 - [ ] **Step 5: 修复发现的问题并重新运行测试**
 

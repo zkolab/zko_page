@@ -3,31 +3,27 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-const purchaseUrl = 'https://www.goofish.com/item?spm=a21ybx.personal.feeds.2.5a4e6ac2FqZlZf&id=1065574393669&categoryId=50023914';
 const downloadUrl = 'https://github.com/Lijinzh/Communist-Manifesto-Releases';
 const giteeReleaseUrl = 'https://gitee.com/shan-yujun/Communist-Manifesto-Releases';
-const autoClipboardWindowsVersion = '0.3.67';
-const autoClipboardWindowsReleaseTag = 'v0.3.67';
+const autoClipboardWindowsVersion = '0.3.89';
+const autoClipboardWindowsReleaseTag = 'v0.3.89';
 const windowsFilename = `AutoClipboardSetup-${autoClipboardWindowsVersion}.exe`;
 const giteeWindowsDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardWindowsReleaseTag}/AutoClipboardSetup-${autoClipboardWindowsVersion}.exe`;
 const githubWindowsDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardWindowsReleaseTag}/AutoClipboardSetup-${autoClipboardWindowsVersion}.exe`;
-const autoClipboardLinuxVersion = '0.3.65';
-const autoClipboardLinuxReleaseTag = 'v0.3.65';
+const autoClipboardLinuxVersion = '0.3.89';
+const autoClipboardLinuxReleaseTag = 'v0.3.89';
 const linuxFilename = `auto-clipboard_${autoClipboardLinuxVersion}_amd64.deb`;
 const giteeLinuxDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardLinuxReleaseTag}/auto-clipboard_${autoClipboardLinuxVersion}_amd64.deb`;
 const githubLinuxDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardLinuxReleaseTag}/auto-clipboard_${autoClipboardLinuxVersion}_amd64.deb`;
-const autoClipboardMacosVersion = '0.3.76';
-const autoClipboardMacosReleaseTag = 'v0.3.76-macos-preview';
+const autoClipboardMacosVersion = '0.3.89';
+const autoClipboardMacosReleaseTag = 'v0.3.89';
 const macosFilename = `AutoClipboard-${autoClipboardMacosVersion}-macOS-unnotarized-preview.dmg`;
 const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
-const feedbackUrl = 'https://docs.qq.com/sheet/DQUFjTktqTmF0d1FG?tab=BB08J2';
-const djiMicUrl = 'https://www.dji.com/cn/mic';
-const djiMic2Url = 'https://www.dji.com/cn/mic-2';
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
-const pageFiles = ['index.html', 'shop.html', 'guide.html', 'skill.html'];
+const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const allPublicPageFiles = [...pageFiles, 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'account.html', 'old-page.html'];
-const pixelPageFiles = ['index.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'skill.html', 'guide.html', 'docs.html', 'shop.html', 'account.html'];
+const pixelPageFiles = ['index.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'skill.html', 'guide.html', 'docs.html', 'account.html'];
 const sharedPixelNavigation = [
   ['首页', 'index.html'],
   ['立即使用', 'index.html#quick-start'],
@@ -38,7 +34,6 @@ const sharedPixelNavigation = [
   ['图鉴', 'index.html#gallery'],
   ['使用说明', 'guide.html'],
   ['文档', 'docs.html'],
-  ['商城', 'shop.html'],
 ];
 const buyerKitDir = 'buyer-kit-7q4m9x2k6p8n3r5v';
 const buyerPageFiles = [
@@ -147,19 +142,19 @@ test('required public files exist', () => {
   ]) requireFile(path);
 });
 
-test('voice home routes free and premium visitors to separate pages and favors premium', () => {
+test('voice home routes free and premium visitors to separate pages', () => {
   const html = stripHtmlComments(read('voice.html'));
   for (const phrase of [
     '选择你的',
     '语音版本',
     '无需账户 · 简单直接',
     '实时识别 · 智能成文',
-    '推荐 / BEST EXPERIENCE',
+    '实时识别 / STREAMING',
     '下载后直接使用',
-    '商用级字准率与毫秒级实时识别',
+    '实时识别与口述整理',
     '自动剔除口头词、重复与临时改口',
     '九种写作与翻译模式、个人热词',
-    '搭配字库手柄，最方便',
+    '使用手柄快捷键',
     '软件可以单独使用',
     '原始口述',
     '高级版整理后',
@@ -210,7 +205,7 @@ test('premium voice page presents recognition, cleanup, modes, and product bound
     '实时识别',
     '快速响应',
     '高精度整理',
-    '商用级字准率',
+    '识别准确率',
     '毫秒级时延',
     '边说边出文字',
     '边说边识别',
@@ -323,7 +318,7 @@ test('home download station shows the current AutoClipboard app icon', () => {
 });
 
 test('all pages expose the shared navigation destinations', () => {
-  const sharedHrefs = ['index.html', 'shop.html', 'guide.html', 'docs.html', 'skill.html', 'account.html'];
+  const sharedHrefs = ['index.html', 'guide.html', 'docs.html', 'skill.html', 'account.html'];
 
   for (const page of allPublicPageFiles) {
     const html = stripHtmlComments(read(page));
@@ -336,11 +331,7 @@ test('all pages expose the shared navigation destinations', () => {
       );
     }
 
-    const purchaseAnchors = anchors.filter((tag) => hasAttribute(tag, 'data-purchase-link'));
-    assert.ok(purchaseAnchors.length >= 1, `${page} should expose a purchase CTA`);
-    for (const anchor of purchaseAnchors) {
-      assert.equal(attributeValue(anchor, 'href'), purchaseUrl);
-    }
+    assert.doesNotMatch(html, /goofish\.com|闲鱼|商城|shop\.html|data-purchase-link|前往购买|进入装备商店/i, page);
   }
 });
 
@@ -354,7 +345,6 @@ test('pixel pages keep one immutable top navigation and only change the current-
     ['skill.html', 'AI 一键配置'],
     ['guide.html', '使用说明'],
     ['docs.html', '文档'],
-    ['shop.html', '商城'],
   ]);
 
   for (const page of pixelPageFiles) {
@@ -537,7 +527,7 @@ test('external links use safe new-window attributes', () => {
     const externalAnchors = openingTags(html, 'a').filter((tag) =>
       /^https:\/\//.test(attributeValue(tag, 'href') ?? ''),
     );
-    assert.ok(externalAnchors.length > 0, `${page} should expose external links`);
+    if (pageFiles.includes(page)) assert.ok(externalAnchors.length > 0, `${page} should expose external links`);
 
     for (const anchor of externalAnchors) {
       const isDirectInstaller = [
@@ -645,15 +635,10 @@ test('account page exposes password login by email, username or phone plus OTP f
     '安全与登录',
     '登录 AutoClipboard',
     '当前余额',
-    '充值金额',
-    '支付宝',
-    '微信支付',
     '当前没有桌面端登录请求',
     '允许并返回 AutoClipboard',
     '一次性授权码',
     '高级版',
-    '生成购买绑定码',
-    '前往闲鱼购买',
   ]) {
     assert.match(source, new RegExp(escapeRegExp(phrase)), `account page should mention ${phrase}`);
   }
@@ -667,9 +652,9 @@ test('account page exposes password login by email, username or phone plus OTP f
   assert.match(html, /用户名用于登录，也会显示在网页和 AutoClipboard 中/);
   assert.doesNotMatch(html, /data-profile-display-name|data-profile-full-name|data-register-display-name/);
   assert.doesNotMatch(html, />显示名称（选填）<|>姓名</);
-  assert.match(html, /data-recharge-form/);
+  assert.match(html, /data-transaction-list/);
   assert.match(html, /data-authorize-desktop/);
-  assert.match(html, /data-create-binding/);
+  assert.match(html, /data-premium-state/);
   assert.match(html, /assets\/vendor\/cloudbase-3\.7\.1\.min\.js/);
   assert.ok((html.match(/type=["']password["']/gi) || []).length >= 3, 'login and registration should collect CloudBase-managed passwords');
 });
@@ -713,7 +698,7 @@ test('account configuration is public-only and pins the HomeLab integration cont
   assert.doesNotMatch(config, /api[_-]?key|secret|private[_-]?key|refresh[_-]?token/i);
 });
 
-test('account script keeps tokens out of desktop callbacks and fails closed around payments', () => {
+test('account script keeps tokens out of desktop callbacks', () => {
   const script = read('account.js');
   assert.match(script, /auth\.signInWithOtp\(/);
   assert.match(script, /auth\.signInWithPassword\(/);
@@ -857,13 +842,13 @@ test('header logo is converted to a high-contrast light mark', () => {
   assert.match(logoRule, /filter:\s*brightness\(0\)\s+invert\(1\)/);
 });
 
-test('homepage presents flagship product storytelling', () => {
+test('homepage presents a technical setup guide', () => {
   const html = stripHtmlComments(read('index.html'));
   for (const id of ['overview', 'voice-feature', 'profile-controls', 'manifesto-title', 'quests', 'gallery', 'release-downloads']) {
     assert.match(html, new RegExp(`id=["']${id}["']`), `homepage should expose #${id}`);
   }
-  assert.match(html, /把 AI 工作流握在手里/);
-  assert.match(html, /AI, MADE PHYSICAL/);
+  assert.match(html, /编程手柄<br><em>使用指南/);
+  assert.match(html, /INPUT MAPPING/);
   assert.match(html, /四枚实体宏键/);
   assert.match(html, /Agent 状态/);
   assert.match(html, /AutoClipboard/);
@@ -950,38 +935,18 @@ test('classic homepage remains available as a separate archived page', () => {
   assert.match(html, /software-main\.webp/);
 });
 
-test('shop presents preorder colors and reviewed microphone compatibility', () => {
-  const html = stripHtmlComments(read('shop.html'));
-  assert.match(html, /class=["'][^"']*pixel-site[^"']*pixel-shop/);
-  assert.match(html, /shop-pixel\.css\?v=20260812-shop-pixel-v1/);
-  assert.match(html, /pixel-preview\.js\?v=20260812-theme-deck-v1/);
-  assert.match(html, /装备你的/);
-  assert.match(html, /玩家配色/);
-  assert.match(html, /STORE SYSTEM ONLINE/);
-  for (const color of ['灰色', '红色', '白色', '黑色', '紫色', '其他自选颜色']) {
-    assert.match(html, new RegExp(color), `shop should mention ${color}`);
-  }
-  assert.match(html, /灰色为默认交付颜色/);
-  assert.match(html, /仅支持提前预订/);
-  assert.match(html, /价格与库存以闲鱼商品页为准/);
-  assert.match(html, new RegExp(escapeRegExp(djiMicUrl)));
-  assert.match(html, new RegExp(escapeRegExp(djiMic2Url)));
-  assert.match(html, /其他型号可按型号确认或定制适配件/);
-  assert.match(html, /麦克风不包含在包装内/);
+test('legacy store URL goes straight to the guide without a storefront', () => {
+  const html = read('shop.html');
+  assert.match(html, /http-equiv="refresh" content="0;url=\/guide\.html"/i);
+  assert.match(html, /<a href="\/guide\.html">/);
+  assert.doesNotMatch(html, /<script|<form|goofish|闲鱼|预订|商品|商城/i);
+  assert.ok(existsSync(fileUrl('guide.html')));
+});
 
-  const colorButtons = openingTags(html, 'button').filter((tag) => hasAttribute(tag, 'data-color-option'));
-  assert.equal(colorButtons.length, 6, 'shop should expose six color choices');
-  assert.equal(
-    colorButtons.filter((tag) => attributeValue(tag, 'aria-pressed') === 'true').length,
-    1,
-    'exactly one color should be selected by default',
-  );
-  assert.ok(
-    colorButtons.some((tag) =>
-      attributeValue(tag, 'data-color-option') === '灰色'
-        && attributeValue(tag, 'aria-pressed') === 'true'),
-    'gray should be the default color',
-  );
+test('shared scripts and the account page cannot reinsert sales links', () => {
+  for (const file of ['account.html', 'account.js', 'script.js', 'pixel-preview.js', 'voice.js']) {
+    assert.doesNotMatch(read(file), /goofish|purchaseUrl|purchase_url|createPurchaseBinding|data-create-binding|data-recharge-form|createRecharge|闲鱼|生成购买绑定码|立即充值/i, file);
+  }
 });
 
 test('account workspace keeps helper text readable on dark pixel panels', () => {
@@ -1013,14 +978,6 @@ test('pixel shop stylesheet defines responsive player-store layouts', () => {
   ]) assert.match(css, new RegExp(escapeRegExp(selector)));
   assert.match(css, /@media \(max-width:\s*1080px\)/);
   assert.match(css, /@media \(max-width:\s*700px\)/);
-});
-
-test('shop links the Tencent Docs feedback area without claiming direct submission', () => {
-  const html = stripHtmlComments(read('shop.html'));
-  assert.match(html, /告诉我们你想要的搭配/);
-  assert.match(html, new RegExp(escapeRegExp(feedbackUrl)));
-  assert.match(html, /实际编辑与保存能力由腾讯文档权限控制/);
-  assert.doesNotMatch(html, /提交成功|已保存到腾讯文档/);
 });
 
 test('guide explains supported operating systems and package choices', () => {
@@ -1125,25 +1082,18 @@ test('authorized product and guide images are local and web optimized', () => {
   }
 });
 
-test('numbered software screenshots use the approved files and dimensions', () => {
+test('software screenshot assets retain approved sizes and dimensions when displayed', () => {
   const pageHtml = [...pageFiles, 'old-page.html'].map((page) => stripHtmlComments(read(page))).join('\n');
 
   for (const [src, expected] of replacementImages) {
     assert.equal(statSync(fileUrl(src)).size, expected.bytes, `${src} should match the approved file`);
     const imageTags = openingTags(pageHtml, 'img').filter((tag) => attributeValue(tag, 'src') === src);
-    assert.ok(imageTags.length >= 1, `${src} should be used on a public page`);
+    if (src.endsWith("/software-main.webp")) assert.ok(imageTags.length >= 1, `${src} should be used on a public page`);
     for (const tag of imageTags) {
       assert.equal(attributeValue(tag, 'width'), expected.width);
       assert.equal(attributeValue(tag, 'height'), expected.height);
     }
   }
-});
-
-test('shop presents the current AutoClipboard interface', () => {
-  const html = read('shop.html');
-  assert.match(html, /AUTOCLIPBOARD_0\.3\.67\.EXE/);
-  assert.match(html, /0\.3\.67 设备仪表盘、Profile、宏按键、IMU 与固件维护/);
-  assert.doesNotMatch(html, /带编号说明的 AutoClipboard/);
 });
 
 test('all page images are local, accessible, dimensioned, and present', () => {
@@ -1178,7 +1128,7 @@ test('pages do not copy DJI-hosted media or brand assets', () => {
 test('homepage hero replaces third-party marks with a disclosed ZKO visual composite', () => {
   const html = stripHtmlComments(read('index.html'));
   assert.match(html, /pixel-hero\.webp\?v=20260812-white-zko-mic-mark/);
-  assert.match(html, /麦克风仅作搭配示意，不随产品销售/);
+  assert.match(html, /麦克风仅作搭配示意/);
   assert.match(html, /白色 ZKO 标志为视觉合成/);
   assert.match(html, /不代表该麦克风由 ZKO 生产/);
   assert.doesNotMatch(html, />\s*(?:DJI|大疆)\s*</i);
@@ -1200,12 +1150,8 @@ test('styles define flagship layouts, responsive behavior, focus, and reduced mo
   assert.match(pixelCss, /@media\b[^{}]*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i);
 });
 
-test('script defines reviewed URLs and applies the purchase destination', () => {
+test('script defines reviewed release destinations', () => {
   const script = read('script.js');
-  assert.match(
-    script,
-    new RegExp(`\\bconst\\s+PURCHASE_URL\\s*=\\s*["']${escapeRegExp(purchaseUrl)}["']`),
-  );
   assert.match(
     script,
     new RegExp(`\\bconst\\s+DOWNLOAD_URL\\s*=\\s*["']${escapeRegExp(downloadUrl)}["']`),
@@ -1223,7 +1169,6 @@ test('script defines reviewed URLs and applies the purchase destination', () => 
     new RegExp(`\\bconst\\s+AUTOCLIPBOARD_WINDOWS_RELEASE_TAG\\s*=\\s*["']${escapeRegExp(autoClipboardWindowsReleaseTag)}["']`),
   );
 
-  const purchaseLinks = [{ href: 'old://one' }, { href: 'old://two' }];
   const downloadLinks = [{ href: 'old://download' }];
   const giteeLinks = [{ href: 'old://gitee' }];
   const createDownloadLink = (href) => ({
@@ -1237,7 +1182,6 @@ test('script defines reviewed URLs and applies the purchase destination', () => 
   const document = {
     documentElement: { classList },
     querySelectorAll(selector) {
-      if (selector === '[data-purchase-link]') return purchaseLinks;
       if (selector === '[data-download-link]') return downloadLinks;
       if (selector === '[data-gitee-release-link]') return giteeLinks;
       if (selector === '[data-windows-download-link]') return giteeWindowsLinks;
@@ -1257,16 +1201,14 @@ test('script defines reviewed URLs and applies the purchase destination', () => 
   };
   context.window = context;
   context.globalThis = context;
-  runInNewContext(`${script}\n;globalThis.__urls = { PURCHASE_URL, DOWNLOAD_URL, GITEE_RELEASE_URL, AUTOCLIPBOARD_WINDOWS_VERSION, AUTOCLIPBOARD_WINDOWS_RELEASE_TAG, GITEE_WINDOWS_DOWNLOAD_URL, GITHUB_WINDOWS_DOWNLOAD_URL };`, context);
+  runInNewContext(`${script}\n;globalThis.__urls = { DOWNLOAD_URL, GITEE_RELEASE_URL, AUTOCLIPBOARD_WINDOWS_VERSION, AUTOCLIPBOARD_WINDOWS_RELEASE_TAG, GITEE_WINDOWS_DOWNLOAD_URL, GITHUB_WINDOWS_DOWNLOAD_URL };`, context);
 
-  assert.equal(context.__urls.PURCHASE_URL, purchaseUrl);
   assert.equal(context.__urls.DOWNLOAD_URL, downloadUrl);
   assert.equal(context.__urls.GITEE_RELEASE_URL, giteeReleaseUrl);
   assert.equal(context.__urls.AUTOCLIPBOARD_WINDOWS_VERSION, autoClipboardWindowsVersion);
   assert.equal(context.__urls.AUTOCLIPBOARD_WINDOWS_RELEASE_TAG, autoClipboardWindowsReleaseTag);
   assert.equal(context.__urls.GITEE_WINDOWS_DOWNLOAD_URL, giteeWindowsDownloadUrl);
   assert.equal(context.__urls.GITHUB_WINDOWS_DOWNLOAD_URL, githubWindowsDownloadUrl);
-  assert.deepEqual(purchaseLinks.map((link) => link.href), [purchaseUrl, purchaseUrl]);
   assert.deepEqual(downloadLinks.map((link) => link.href), [downloadUrl]);
   assert.deepEqual(giteeLinks.map((link) => link.href), [giteeReleaseUrl]);
   assert.deepEqual(giteeWindowsLinks.map((link) => link.href), [giteeWindowsDownloadUrl]);
@@ -1538,7 +1480,7 @@ test('buyer pages use safe official links and contain no live secrets', () => {
     const externalAnchors = openingTags(read(page), 'a').filter((tag) =>
       /^https:\/\//.test(attributeValue(tag, 'href') ?? ''),
     );
-    assert.ok(externalAnchors.length > 0, `${page} should expose official external links`);
+    if (pageFiles.includes(page)) assert.ok(externalAnchors.length > 0, `${page} should expose official external links`);
     for (const anchor of externalAnchors) {
       assert.equal(attributeValue(anchor, 'target'), '_blank');
       assert.match(attributeValue(anchor, 'rel') ?? '', /(?:^|\s)noopener(?:\s|$)/);
