@@ -5,18 +5,18 @@ import { runInNewContext } from 'node:vm';
 
 const downloadUrl = 'https://github.com/Lijinzh/Communist-Manifesto-Releases';
 const giteeReleaseUrl = 'https://gitee.com/shan-yujun/Communist-Manifesto-Releases';
-const autoClipboardWindowsVersion = '0.3.89';
-const autoClipboardWindowsReleaseTag = 'v0.3.89';
+const autoClipboardWindowsVersion = '0.3.90';
+const autoClipboardWindowsReleaseTag = 'v0.3.90';
 const windowsFilename = `AutoClipboardSetup-${autoClipboardWindowsVersion}.exe`;
 const giteeWindowsDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardWindowsReleaseTag}/AutoClipboardSetup-${autoClipboardWindowsVersion}.exe`;
 const githubWindowsDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardWindowsReleaseTag}/AutoClipboardSetup-${autoClipboardWindowsVersion}.exe`;
-const autoClipboardLinuxVersion = '0.3.89';
-const autoClipboardLinuxReleaseTag = 'v0.3.89';
+const autoClipboardLinuxVersion = '0.3.90';
+const autoClipboardLinuxReleaseTag = 'v0.3.90';
 const linuxFilename = `auto-clipboard_${autoClipboardLinuxVersion}_amd64.deb`;
 const giteeLinuxDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardLinuxReleaseTag}/auto-clipboard_${autoClipboardLinuxVersion}_amd64.deb`;
 const githubLinuxDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardLinuxReleaseTag}/auto-clipboard_${autoClipboardLinuxVersion}_amd64.deb`;
-const autoClipboardMacosVersion = '0.3.89';
-const autoClipboardMacosReleaseTag = 'v0.3.89';
+const autoClipboardMacosVersion = '0.3.90';
+const autoClipboardMacosReleaseTag = 'v0.3.90';
 const macosFilename = `AutoClipboard-${autoClipboardMacosVersion}-macOS-unnotarized-preview.dmg`;
 const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
@@ -408,7 +408,7 @@ test('all pages expose a Gitee-first direct Windows download with GitHub backup'
   }
 });
 
-test('homepage exposes automatic recommendations plus every desktop platform', () => {
+test('both homepages expose automatic recommendations plus every desktop platform', () => {
   const expectedDownloads = new Map([
     ['windows:gitee', { url: giteeWindowsDownloadUrl, filename: windowsFilename }],
     ['windows:github', { url: githubWindowsDownloadUrl, filename: windowsFilename }],
@@ -418,7 +418,7 @@ test('homepage exposes automatic recommendations plus every desktop platform', (
     ['linux:github', { url: githubLinuxDownloadUrl, filename: linuxFilename }],
   ]);
 
-  for (const page of ['index.html']) {
+  for (const page of ['index.html', 'old-page.html']) {
     const html = stripHtmlComments(read(page));
     const anchors = openingTags(html, 'a');
     assert.match(html, /data-platform-recommendation/);
