@@ -1,8 +1,8 @@
 globalThis.ZKO_ACCOUNT_CONFIG = Object.freeze({
   websiteUrl: 'https://zkolab.com/',
-  hostedAccountUrl: 'https://zkolab-dev-d8gzrr41k9b933d9e-1462162031.tcloudbaseapp.com/account.html',
-  hostedAccountVersion: '20260817-password-login-v2',
-  hostedBridgeUrl: 'https://zkolab-dev-d8gzrr41k9b933d9e-1462162031.tcloudbaseapp.com/account-bridge.html',
+  hostedAccountUrl: 'https://account.zkolab.com/account.html',
+  hostedAccountVersion: '20261224-homelab-account-v1',
+  hostedBridgeUrl: 'https://account.zkolab.com/account-bridge.html',
   cloudbase: Object.freeze({
     envId: 'zkolab-dev-d8gzrr41k9b933d9e',
     region: 'ap-shanghai',
@@ -10,7 +10,7 @@ globalThis.ZKO_ACCOUNT_CONFIG = Object.freeze({
   functions: Object.freeze({
     accountApi: 'zko-account-api',
   }),
-  desktopAuthUrl: 'https://zkolab-dev-d8gzrr41k9b933d9e-1462162031.ap-shanghai.app.tcloudbase.com/desktop-auth',
+  desktopAuthUrl: 'https://account.zkolab.com/desktop-auth',
   rechargeAmounts: Object.freeze([1000, 5000, 10000, 20000]),
   desktopCallback: Object.freeze({
     protocol: 'autoclipboard:',

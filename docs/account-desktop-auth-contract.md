@@ -1,6 +1,6 @@
 # ZKO 网页账户与 AutoClipboard 登录契约
 
-本契约连接静态网站、CloudBase 和 AutoClipboard。产品页面与软件本地功能始终允许匿名使用；只有账户余额、充值和云端权益要求登录。
+正式账户中心已迁至 `https://account.zkolab.com/account.html`，桌面会话入口为同域的 `/desktop-auth`。业务接口和回调字段沿用本契约；以下 CloudBase 环境与身份认证调用记录原部署实现。产品页面和软件本地功能允许匿名使用。
 
 ## 部署对象
 

@@ -375,7 +375,7 @@ test('pixel pages load the versioned account routing config', () => {
   for (const page of pixelPageFiles) {
     assert.match(
       read(page),
-      /<script\b[^>]*src="account-config\.js\?v=20260817-password-login-v2"[^>]*>/i,
+      /<script\b[^>]*src="account-config\.js\?v=20261224-homelab-account-v1"[^>]*>/i,
       `${page} should bypass stale account routing config`,
     );
   }
@@ -697,15 +697,15 @@ test('admin page manages manual orders, entitlements, and write-only provider se
   assert.doesNotMatch(html, /value="(?:sk-|AKID)[^"]+"/i);
 });
 
-test('account configuration is public-only and pins the CloudBase integration contract', () => {
+test('account configuration is public-only and pins the HomeLab integration contract', () => {
   const config = read('account-config.js');
   assert.match(config, /envId:\s*['"]zkolab-dev-d8gzrr41k9b933d9e['"]/);
   assert.match(config, /region:\s*['"]ap-shanghai['"]/);
   assert.match(config, /accountApi:\s*['"]zko-account-api['"]/);
-  assert.match(config, /desktopAuthUrl:\s*['"]https:\/\/zkolab-dev-[^'"]+\/desktop-auth['"]/);
-  assert.match(config, /hostedAccountUrl:\s*['"]https:\/\/zkolab-dev-[^'"]+\.tcloudbaseapp\.com\/account\.html['"]/);
-  assert.match(config, /hostedAccountVersion:\s*['"]20260817-password-login-v2['"]/);
-  assert.match(config, /hostedBridgeUrl:\s*['"]https:\/\/zkolab-dev-[^'"]+\.tcloudbaseapp\.com\/account-bridge\.html['"]/);
+  assert.match(config, /desktopAuthUrl:\s*['"]https:\/\/account\.zkolab\.com\/desktop-auth['"]/);
+  assert.match(config, /hostedAccountUrl:\s*['"]https:\/\/account\.zkolab\.com\/account\.html['"]/);
+  assert.match(config, /hostedAccountVersion:\s*['"]20261224-homelab-account-v1['"]/);
+  assert.match(config, /hostedBridgeUrl:\s*['"]https:\/\/account\.zkolab\.com\/account-bridge\.html['"]/);
   assert.match(config, /websiteUrl:\s*['"]https:\/\/zkolab\.com\/['"]/);
   assert.match(config, /protocol:\s*['"]autoclipboard:['"]/);
   assert.match(config, /hostname:\s*['"]auth['"]/);
