@@ -840,6 +840,8 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
   assert.match(main, /基础配对无需登录/);
+  assert.match(main, /首次启动进入内置聊天页/);
+  assert.match(main, /登录并确认有可用额度/);
   assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|macOS|Linux|data-platform-download|release-downloads/);
   assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
   assert.ok(main.includes(`${oneRelease}/tag/${oneReleaseTag}`));
@@ -851,7 +853,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
 
 test('One setup guide covers local pairing, voice, and separately authorized chat', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
-  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '进入聊天', '连接蓝牙', 'Get-FileHash -Algorithm SHA256', oneInstaller]) {
+  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '登录并有可用额度后', '连接蓝牙', 'Get-FileHash -Algorithm SHA256', oneInstaller]) {
     assert.ok(guide.includes(phrase), phrase);
   }
   assert.match(guide, /ZKOHandle-XXXX[\s\S]*末四位与小屏一致[\s\S]*旧设备可能仍显示 <code>CommunistKB-XXXX/);
@@ -883,11 +885,22 @@ test('One guide locates daily quota and the optional relay console on the same a
   assert.doesNotMatch(quota, /<(?:a|form)\b/);
 });
 
-test('One guide distinguishes local setup from model use and labels preview.6 tool installers', () => {
+test('One opens chat for guided starts and offers a direct route to the device extension', () => {
+  const guide = stripHtmlComments(read('one-guide.html'));
+  const onboarding = guide.match(/<details\b[^>]*id="onboarding"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
+  assert.match(onboarding, /首次启动或选择「重看引导」时，One 会自动打开聊天页/);
+  assert.match(onboarding, /引导免费，不会自动发送消息/);
+  assert.match(onboarding, /以后打开 One 时，默认恢复上次使用的页面/);
+  assert.match(guide, /One 内置 AI 聊天，Codex 桌面应用是可选工具/);
+  assert.match(guide, /聊天页的「手柄和工具」，或从侧栏打开 ZKOLAB 扩展/);
+});
+
+test('One guide distinguishes optional Windows tools from built-in chat and local setup', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   assert.match(guide, /安装 One 和直接蓝牙配对不消耗模型额度/);
   const tools = guide.match(/<details class="disclosure" id="desktop-tools">([\s\S]*?)<\/details>/)?.[1] ?? '';
-  for (const phrase of ['preview.6', '微信和 Typeless 的入口并排显示', 'Typeless 和 CC Switch',
+  for (const phrase of ['微信和 Typeless 的入口并排显示', '带图标的 CC Switch 和 Codex 桌面应用',
+    '已安装 Codex 时可直接打开，未安装时可前往官方安装页', 'Typeless 和 CC Switch',
     '未安装时显示「安装」，已安装时显示「检查更新」', '在你点击后才查询官方稳定版',
     '提示先退出正在运行的应用', '官方 Windows MSI 未签名', '核对官方 SHA-256 和 MSI 信息',
     '再请你确认安装', '官方安装向导由你确认后继续', '不消耗模型额度']) {

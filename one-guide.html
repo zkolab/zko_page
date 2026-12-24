@@ -43,23 +43,27 @@
   <main id="main-content" class="site-shell">
     <section class="panel page-intro" aria-labelledby="one-guide-title">
       <h1 id="one-guide-title">ZKOLAB&nbsp;One 上手指南</h1>
-      <p class="lead">安装 One 和直接蓝牙配对不消耗模型额度。基础蓝牙配对无需登录。要使用 AI 聊天，请在桌面应用里发起登录授权。</p>
+      <p class="lead">One 内置 AI 聊天，Codex 桌面应用是可选工具。安装 One 和直接蓝牙配对不消耗模型额度，基础蓝牙配对无需登录。</p>
       <div class="actions"><a class="button primary" href="index.html#one-download">获取 Windows 预览版</a></div>
     </section>
 
     <section class="section" aria-labelledby="start-title">
-      <div class="section-heading"><h2 id="start-title">安装、连接和登录</h2></div>
+      <div class="section-heading"><h2 id="start-title">首次使用</h2></div>
       <ol class="panel steps">
-        <li id="install"><strong>安装并启动</strong><p>下载 Windows x64 预览版。安装器未签名，请先核对来源与 <a href="#verify">SHA-256</a>，再打开安装器，完成后从开始菜单启动 ZKOLAB One。</p></li>
-        <li id="connect"><strong>连接字库手柄</strong><p>唤醒手柄，首次配对请选空槽，确认小屏显示 <code>PAIR</code>。在 One 点「连接蓝牙」，核对 <code>ZKOHandle-XXXX</code> 的末四位与小屏一致。旧设备可能仍显示 <code>CommunistKB-XXXX</code>。</p></li>
-        <li id="sign-in"><strong>授权后进入聊天</strong><p>在桌面应用点「登录 / 注册」，核对网页和桌面的校验码一致后确认授权。回到应用，点「进入聊天」，选择可用的 Codex 模型。</p></li>
+        <li id="install"><strong>安装并打开 One</strong><p>Windows x64 预览版未签名。请核对来源和 <a href="#verify">SHA-256</a> 后安装，再从开始菜单打开 One。首次启动会进入聊天页。</p></li>
+        <li id="sign-in"><strong>登录后使用模型</strong><p>点「登录 / 注册」，核对网页和桌面的校验码一致后确认授权。登录并有可用额度后，即可在 One 聊天页使用模型。</p></li>
+        <li id="connect"><strong>按需连接手柄</strong><p>点聊天页的「手柄和工具」，或从侧栏打开 ZKOLAB 扩展。唤醒手柄，首次配对时确认小屏显示 <code>PAIR</code>，再点「连接蓝牙」。</p></li>
       </ol>
       <p class="section-note">新用户注册并验证邮箱后可获一次 $6.60 Codex 体验额度。<a href="pricing.html">查看套餐</a></p>
+      <details class="disclosure" id="onboarding">
+        <summary>首次启动和重看引导</summary>
+        <p>首次启动或选择「重看引导」时，One 会自动打开聊天页。引导免费，不会自动发送消息。以后打开 One 时，默认恢复上次使用的页面。</p>
+      </details>
       <details class="disclosure" id="quota">
         <summary>查看模型额度和调用明细</summary>
         <ul class="detail-content">
           <li><strong>官网</strong>　打开右上角「我的额度」，登录或注册 ZKO 账户。只需注册一次并验证邮箱。</li>
-          <li><strong>One</strong>　平时可在聊天右上角和 ZKOLAB 扩展的「ZKO 账户」查看额度。网页和桌面端显示同一份中转模型额度。preview.6 的扩展在登录后也会显示官网头像。</li>
+          <li><strong>One</strong>　平时可在聊天右上角和 ZKOLAB 扩展的「ZKO 账户」查看额度。网页和桌面端显示同一份中转模型额度。登录后的扩展也会显示官网头像。</li>
           <li><strong>调用明细</strong>　在「我的额度」展开「高级模式」，按需进入中转站原生控制台。选择「使用 ZKOLAB One 继续」即可使用官网身份，无需注册第二个账户。</li>
           <li><strong>邮箱同步</strong>　官网已验证的邮箱会同步到已关联的中转站账户。通知邮箱留空时会自动补上，已手动填写的通知邮箱会保留。</li>
         </ul>
@@ -88,9 +92,10 @@
         </div>
       </details>
       <details class="disclosure" id="desktop-tools">
-        <summary>语音入口和工具安装（preview.6）</summary>
+        <summary>语音入口与 Windows 工具</summary>
         <div class="detail-content">
           <p>在 ZKOLAB 扩展里，微信和 Typeless 的入口并排显示，可打开已安装的应用。</p>
+          <p>Windows 工具区有带图标的 CC Switch 和 Codex 桌面应用。已安装 Codex 时可直接打开，未安装时可前往官方安装页。</p>
           <p>Typeless 和 CC Switch 未安装时显示「安装」，已安装时显示「检查更新」。One 在你点击后才查询官方稳定版，需要时会提示先退出正在运行的应用。</p>
           <p>CC Switch 当前的官方 Windows MSI 未签名。One 会核对官方 SHA-256 和 MSI 信息，再请你确认安装。Windows 上的官方安装向导由你确认后继续。这些操作不消耗模型额度。</p>
         </div>
@@ -109,7 +114,7 @@
       </details>
       <details class="disclosure" id="bluetooth-help">
         <summary>搜不到手柄或连接失败怎么办？</summary>
-        <p>先确认手柄已唤醒。需要新配对时，双击滚轮中键进入 <code>Settings &gt; BLE Hosts</code>，选空槽后确认小屏显示 <code>PAIR</code>。有多个候选设备时，可用 One 的「蓝牙设置」添加末四位与小屏一致的设备。如果原有程序正占用手柄连接，先退出该程序再试。</p>
+        <p>先确认手柄已唤醒。需要新配对时，双击滚轮中键进入 <code>Settings &gt; BLE Hosts</code>，选空槽后确认小屏显示 <code>PAIR</code>。可在 One 的「蓝牙设置」选择 <code>ZKOHandle-XXXX</code>，核对设备名末四位与小屏一致。旧设备可能仍显示 <code>CommunistKB-XXXX</code>。如果原有程序正占用手柄连接，先退出该程序再试。</p>
       </details>
       <figure class="one-guide-preview">
         <img src="assets/images/zko-one-desktop.png?v=6" width="1300" height="862" loading="lazy" alt="ZKOLAB One 未登录首页，显示新用户 $6.60 Codex 体验额度、连接蓝牙按钮和并排的微信与 Typeless 语音卡片">
