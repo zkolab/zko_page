@@ -22,10 +22,11 @@ const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
-const oneReleaseTag = 'one-v0.5.0-preview.3';
-const oneInstaller = 'ZKOLAB-One-0.5.0-preview.3-Windows-x64-Setup-unsigned.exe';
+const oneVersion = '0.5.0-preview.4';
+const oneReleaseTag = `one-v${oneVersion}`;
+const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
-const oneSha256 = '2a997e20e639dd5a551ef15f3626e7d8249652861f53bb6d68f1229134de42e4';
+const oneSha256 = '6e57ee11025abe6c14ceb8810de77b696ba8ee8e816ea36cb28c2eecca816b4e';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -817,7 +818,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.equal(attributeValue(downloads[0], 'href'), `${oneRelease}/download/${oneReleaseTag}/${oneInstaller}`);
   assert.equal(attributeValue(downloads[0], 'download'), oneInstaller);
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
-  assert.match(main, /<span>Windows x64 · 0\.5\.0-preview\.3<\/span> <span>约 204 MB · 未签名<\/span>/);
+  assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 204 MB · 未签名</span>`));
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
@@ -844,6 +845,7 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(voice, /<kbd>Enter<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>V<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>左 Alt<\/kbd> \+ <kbd>0<\/kbd>/);
   assert.doesNotMatch(voice, /光圈/);
   assert.match(guide, /href="index\.html#one-download"/);
+  assert.match(guide, /src="assets\/images\/zko-one-desktop\.png\?v=4" width="1331" height="902"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
 });
 
