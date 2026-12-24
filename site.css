@@ -105,6 +105,23 @@ main > :last-child { margin-bottom: 0; }
 .label { display: block; font-size: .85rem; font-weight: 690; color: var(--mint); letter-spacing: .025em; }
 .indicator { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 7px; border-radius: 3px; background: var(--mint); box-shadow: 0 0 0 4px #9ff4cc20; }
 .hero-copy h1 { font-size: clamp(2.6rem, 6vw, 5.25rem); line-height: 1.08; margin-block: 13px 21px; }
+.one-hero .hero-copy h1 { font-size: clamp(2rem, 5.5vw, 4.6rem); white-space: nowrap; margin-top: 0; }
+.one-hero .actions { gap: .6rem; }
+.release-meta { margin-top: .8rem; font-size: .87rem; font-variant-numeric: tabular-nums; }
+.release-meta span { white-space: nowrap; }
+.download-share { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; font-size: .88rem; color: var(--muted); }
+.download-share [role="status"], .release-details [role="status"] { flex-basis: 100%; }
+.text-button { appearance: none; border: 0; padding: .12rem 0; background: transparent; color: var(--mint); text-decoration: underline; text-underline-offset: .2em; }
+.text-button:hover { text-decoration-thickness: .14em; }
+.release-details { font-size: .88rem; }
+.release-details summary { color: var(--muted); }
+.release-details summary:hover { color: var(--mint); }
+.release-details[open] { border-top: 1px solid var(--line); margin-top: .5rem; }
+.checksum { overflow-wrap: anywhere; }
+.section-note { margin-top: .75rem; }
+.one-guide-preview { max-width: 860px; margin-top: 1.2rem; }
+.one-guide-preview img { border: 1px solid var(--line); border-radius: 12px; }
+.one-guide-preview figcaption { margin-top: .3rem; color: var(--muted); font-size: .88rem; }
 .lead { max-width: 40em; font-size: clamp(1rem, 1.7vw, 1.13rem); line-height: 1.75; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.05rem; }
 .hero-copy .actions, .page-intro .actions { margin-top: 24px; }
@@ -256,6 +273,10 @@ pre { margin-block: .65rem; padding: .8rem .9rem; border: 1px solid var(--line);
   margin-top: 50px; padding-block: 20px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem;
 }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+.legacy-downloads > summary { min-height: 0; padding-block: .45rem; color: var(--muted); }
+.legacy-downloads > summary:hover { color: var(--mint); }
+.legacy-downloads[open] { flex-basis: 100%; }
+.legacy-downloads > section:first-of-type { padding-top: .7rem; }
 
 @media (max-width: 860px) {
   .site-shell { width: calc(100% - 34px); }

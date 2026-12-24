@@ -1,16 +1,17 @@
-# 字库 AI 编程手柄
+# ZKOLAB One 官网
 
-字库 AI 编程手柄官网，提供 AutoClipboard 下载、设备连接指南、语音输入说明与套餐信息。站点通过 EdgeOne Pages 发布到 `zkolab.com`，浏览器可直接加载静态页面。
+官网提供 ZKOLAB One Windows 预览版、设备连接与语音输入指南，以及 Codex 体验额度和套餐信息。站点通过 EdgeOne Pages 发布到 `zkolab.com`，浏览器可直接加载静态页面。
 
 ## 文件结构
 
-- `index.html` / `guide.html`：下载入口、首次连接、按键说明与常见问题
+- `index.html` / `one-guide.html`：ZKOLAB One 下载、SHA-256、安装、蓝牙配对、语音试说与账户授权
+- `guide.html`：AutoClipboard 和手柄兼容文档，包括既有配对、按键及故障排查链接
 - `voice.html` / `voice-free.html` / `voice-premium.html` / `voice.js`：免费与高级语音输入说明，以及九种整理模式演示
 - `docs.html`：六大板块文档中心，连接官网短路径与发布仓库双语权威文档
 - `old-page.html` / `pixel-preview.html`：经典版存档和旧预览地址跳转
 - `skill.html`：Codex 插件与通用 Agent Skill 的一键安装入口
 - `pricing.html`：ZKOLAB One 试用、套餐与现有权益说明
-- `account.html`：官网账户入口及本地兼容页面
+- `account.html`：旧账户权益和 AutoClipboard 授权兼容入口
 - `admin.html` / `admin.js`：管理员人工订单、客户权益与云端模型密钥配置页面
 - `account.js` / `account-config.js`：账户交互与公开的账户服务配置
 - `site.css` / `site.js`：公共页面共用样式与折叠内容的旧锚点跳转
@@ -39,7 +40,7 @@ py -m http.server 8000
 
 如果没有 `python` 或 `py` 命令，可使用环境随附或本机安装的任意 Python 3 来运行同一模块。
 
-本地静态账户页入口为 <http://localhost:8000/account.html>。正式账户中心由 HomeLab 提供服务，入口为 <https://account.zkolab.com/account.html>。`zkolab.com/account.html` 在加载旧账户资源前跳转，并保留桌面授权查询参数和锚点。
+官网的「登录 / 注册」打开 [ZKOLAB One 账户](https://account.zkolab.com/assets/one/index.html)。旧账户权益页面由 HomeLab 提供服务，入口为 <https://account.zkolab.com/account.html>，本地预览为 <http://localhost:8000/account.html>。`zkolab.com/account.html` 跳转到 HomeLab 时保留桌面授权查询参数和锚点。
 
 ## 自动化测试
 
@@ -103,8 +104,9 @@ git push
 
 ## 维护说明
 
-- 公开页面提供配置说明、下载与文档。旧地址 shop.html 会跳转至 guide.html。账户中心仅展示现有权益和账单，已移除购买、绑定码及充值入口。更新账户页时还需同步 HomeLab 上的独立部署。
-- 首页和经典版存档会为识别到的电脑系统推荐安装包，同时展示其他系统选项。手机、平板及未识别的系统可手动选择三端安装包，并复制官网下载链接到电脑。Gitee 为国内主链接，GitHub 为备用。更新时同步维护 `script.js` 的 `AUTOCLIPBOARD_PLATFORM_DOWNLOADS` 和 HTML 中的静态备用地址，按文件名核对各平台 Release 附件、状态码和大小。当前 macOS 提供 Apple Silicon 未公证预览版。
+- 首页 `#one-download` 指向仓库 GitHub Release 中的 One Windows x64 安装包。更换预览版时，同步核对 `index.html` 上的文件大小、签名状态、固定下载链接、发布页、`SHA256SUMS.txt` 和 SHA-256，以及 `one-guide.html` 的校验命令。
+- AutoClipboard 的 Windows、Linux 和 macOS 安装包放在页尾「旧版下载」。历史 `index.html#release-downloads` 链接会自动展开，经典版存档也保留安装包链接。Gitee 为国内主链接，GitHub 为备用。维护时同步更新 `script.js` 的 `AUTOCLIPBOARD_PLATFORM_DOWNLOADS` 和 HTML 的静态备用地址。当前旧版 macOS 提供 Apple Silicon 未公证预览版。
+- `shop.html` 保留到旧版指南的兼容跳转。旧账户中心展示已有权益和账单，账户页面的 HomeLab 部署独立于官网。
 - Codex 安装入口使用发布仓库中的 `zko-ai-coding-handle` Marketplace 插件；其他 Agent 使用同源 `ai-coding-handle` Skill。修改安装命令时必须同步检查首页、`skill.html`、复制交互和发布仓库 README。
 - 公共页面共用 `site.css`。旧链接和锚点应保留，尤其是配对、排查和下载链接。经典版存档可从文档中心的「中文、English 与进阶排查」找到。产品图放在 `assets/images/`。
 - 账户页公开配置仅存放公开地址、标识和回调协议。CloudBase 管理凭据、支付商户私钥、APIv3 key、平台证书和桌面 refresh token 禁止进入本仓库。

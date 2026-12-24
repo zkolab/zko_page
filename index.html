@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="下载 AutoClipboard，连接字库蓝牙编程手柄，查看语音输入与新手指南。">
+  <meta name="description" content="下载 ZKOLAB One Windows 预览版，在同一个桌面应用里连接字库手柄、语音输入和 AI 编程。">
   <meta name="theme-color" content="#0c1916">
-  <title>ZKOLAB 字库 · 编程手柄与 AutoClipboard</title>
+  <title>ZKOLAB One · 字库桌面应用</title>
   <link rel="canonical" href="https://zkolab.com/">
   <link rel="icon" href="assets/favicon.ico?v=20260811-pixel">
   <link rel="icon" href="assets/favicon.svg?v=20260812-ziku" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260811-pixel">
-  <link rel="stylesheet" href="site.css?v=20261224-one-v1">
+  <link rel="stylesheet" href="site.css?v=20261224-one-preview-3">
   <script src="account-config.js?v=20261224-homelab-account-v1" defer></script>
-  <script src="script.js?v=20261224-one-download-v1" defer></script>
+  <script src="script.js?v=20261224-one-preview-3" defer></script>
   <script src="site.js?v=20261224-one-v1" defer></script>
 </head>
 <body class="zko-site">
@@ -24,13 +24,12 @@
         <span>ZKOLAB <small>字库</small></span>
       </a>
       <nav class="site-nav" id="pixel-nav" data-global-nav aria-label="主要导航">
-          <a href="#release-downloads">下载</a>
-          <a href="guide.html">使用指南</a>
-          <a href="voice.html">语音输入</a>
+          <a href="#one-download">下载 One</a>
+          <a href="one-guide.html">上手指南</a>
           <a href="docs.html">文档</a>
           <a href="pricing.html">套餐</a>
       </nav>
-      <a class="site-account" href="account.html" data-header-account>
+      <a class="site-account" href="https://account.zkolab.com/assets/one/index.html" target="_blank" rel="noopener noreferrer" data-header-account>
         <img src="assets/favicon-pixel.png?v=20260811-pixel" width="22" height="22" alt="" data-header-account-image data-default-avatar="assets/favicon-pixel.png?v=20260811-pixel">
         <span data-header-account-name>登录 / 注册</span>
       </a>
@@ -39,12 +38,36 @@
   </header>
 
   <main id="main-content" class="site-shell">
-    <section class="panel home-hero" id="overview" aria-labelledby="pixel-title">
+    <section class="panel home-hero one-hero" id="overview" aria-labelledby="pixel-title">
       <div class="hero-copy">
-        <p class="label"><span class="indicator"></span> V3 蓝牙编程手柄</p>
-        <h1 id="pixel-title">连接你的<br>字库手柄</h1>
-        <p class="lead">用蓝牙连接电脑，再用 AutoClipboard 设置四枚按键、语音输入和编程助手状态灯。</p>
-        <div class="actions"><a class="button primary" href="#release-downloads">下载 AutoClipboard <span aria-hidden="true">↓</span></a><a class="button" href="guide.html#quick-start">查看连接步骤</a></div>
+        <h1 id="pixel-title">ZKOLAB One</h1>
+        <p class="lead">在同一个桌面应用里连接字库手柄、语音输入和 AI 编程。</p>
+        <div id="one-download">
+          <div class="actions">
+            <a class="button primary" data-one-installer href="https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.3/ZKOLAB-One-0.5.0-preview.3-Windows-x64-Setup-unsigned.exe" download="ZKOLAB-One-0.5.0-preview.3-Windows-x64-Setup-unsigned.exe" rel="noopener noreferrer">下载 Windows 预览版 <span aria-hidden="true">↓</span></a>
+            <a class="button" href="one-guide.html">One 上手指南</a>
+          </div>
+          <p class="release-meta">Windows x64 · 0.5.0-preview.3 · 约 204 MB <span>· 未签名</span></p>
+          <div class="download-share" data-copy-group>
+            <span>请在 Windows 电脑上安装。</span>
+            <button class="text-button" type="button" data-copy-value="https://zkolab.com/#one-download" data-copy-success="链接已复制，可发到电脑打开。" hidden>复制下载页链接</button>
+            <p class="download-copy-status" role="status" data-copy-feedback></p>
+          </div>
+          <details class="release-details">
+            <summary>下载详情与校验</summary>
+            <div class="detail-content">
+              <p>安装前请核对下列 SHA-256。校验不一致时，请重新从发布页下载。</p>
+              <p><code class="checksum" id="one-sha256">2a997e20e639dd5a551ef15f3626e7d8249652861f53bb6d68f1229134de42e4</code></p>
+              <div class="inline-actions" data-copy-group>
+                <button class="text-button" type="button" data-copy-source="one-sha256" data-copy-success="SHA-256 已复制。" hidden>复制校验值</button>
+                <a href="https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.3/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/zkolab/zko_page/releases/tag/one-v0.5.0-preview.3" target="_blank" rel="noopener noreferrer">GitHub 发布页 <span aria-hidden="true">↗</span></a>
+                <p class="download-copy-status" role="status" data-copy-feedback></p>
+              </div>
+              <p><a href="one-guide.html#verify">查看 Windows 校验步骤</a></p>
+            </div>
+          </details>
+        </div>
       </div>
       <figure class="hero-stage">
         <div class="circuit-lines" aria-hidden="true"></div><div class="stage-orbit" aria-hidden="true"></div>
@@ -54,15 +77,24 @@
     </section>
 
     <section class="section home-start" id="quick-start" aria-labelledby="quick-start-title">
-      <div class="section-heading"><div><h2 id="quick-start-title">第一次使用</h2><p>基础按键可以直接使用，无需登录。</p></div><a href="guide.html#troubleshooting">连接遇到问题 <span aria-hidden="true">→</span></a></div>
+      <div class="section-heading"><div><h2 id="quick-start-title">第一次使用 One</h2></div><a href="one-guide.html">查看详细步骤 <span aria-hidden="true">→</span></a></div>
       <ol class="panel steps">
-        <li><strong>唤醒手柄</strong><p>打开手柄，确认小屏显示 <code>PAIR</code>。</p></li>
-        <li><strong>在系统里配对</strong><p>在蓝牙设置中选择 <code>CommunistKB-XXXX</code>。</p></li>
-        <li><strong>测试按键</strong><p>小屏显示 <code>LINK</code> 后，在记事本按对应回车的键，看光标是否换行。</p></li>
+        <li><strong>安装并打开</strong><p>在 Windows 安装后，从开始菜单打开 ZKOLAB One。</p></li>
+        <li><strong>连接手柄</strong><p>唤醒手柄，首次连接时确认小屏显示 <code>PAIR</code>。在应用里点「连接蓝牙」，基础配对无需登录。</p></li>
+        <li><strong>登录并开始聊天</strong><p>在应用点「登录 / 注册」，核对网页与桌面的校验码后确认授权。</p></li>
       </ol>
     </section>
+  </main>
 
-    <section class="section" id="release-downloads" aria-labelledby="download-title">
+  <footer class="site-footer site-shell">
+    <span>© 2026 ZKO Lab · All rights reserved</span>
+    <nav aria-label="页脚导航">
+      <a href="one-guide.html#help">使用帮助</a>
+      <a href="docs.html">文档</a>
+    </nav>
+    <details class="legacy-downloads" id="release-downloads">
+      <summary>旧版下载</summary>
+      <section aria-labelledby="download-title">
       <div class="section-heading"><div><h2 id="download-title">下载 AutoClipboard</h2><p>当前版本 v0.3.90。国内网络可优先使用 Gitee。</p></div></div>
       <div class="panel download-recommendation" data-platform-recommendation hidden>
         <div class="download-identity"><img src="assets/autoclipboard-icon.png?v=20260812-rgb8" width="42" height="42" alt=""><div><small class="label" data-platform-recommendation-eyebrow></small><strong data-platform-recommendation-title></strong><p data-platform-recommendation-detail></p></div></div>
@@ -95,14 +127,12 @@
         <p>首次安装只需桌面安装包。固件、Skill、SHA-256 和历史版本在发布仓库。</p>
         <div class="actions"><a href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases" data-gitee-release-link target="_blank" rel="noopener noreferrer">Gitee 发布仓库 ↗</a><a href="https://github.com/Lijinzh/Communist-Manifesto-Releases" data-download-link target="_blank" rel="noopener noreferrer">GitHub 发布仓库 ↗</a></div>
       </details>
-    </section>
-
-    <section class="section" id="quests" aria-labelledby="quests-title">
-      <div class="section-heading"><div id="route-title"><h2 id="quests-title">按需要继续设置</h2></div></div>
-      <div class="cards three">
+      </section>
+      <section class="section" id="quests" aria-labelledby="quests-title">
+        <div class="section-heading"><div id="route-title"><h2 id="quests-title">旧版使用资料</h2></div></div>
+      <div class="cards two">
         <article class="panel topic-card" id="voice-feature"><h3 id="voice-feature-title">语音输入</h3><p>使用系统听写，或查看高级版的实时识别与九种整理模式。</p><a href="voice.html">选择语音方式 <span aria-hidden="true">→</span></a></article>
         <article class="panel topic-card" id="profile-controls"><h3 id="profile-controls-title">按键与配置</h3><p>查阅 Profile、宏键、多个蓝牙主机和 Agent 状态。</p><a href="guide.html#controls">按键说明 <span aria-hidden="true">→</span></a></article>
-        <article class="panel topic-card"><h3>模型套餐</h3><p>查看 Codex 体验额度和套餐说明。</p><a href="pricing.html">查看套餐 <span aria-hidden="true">→</span></a></article>
       </div>
       <details class="disclosure" id="gallery">
         <summary id="gallery-title">手柄与软件说明</summary>
@@ -110,15 +140,8 @@
         <p>系统连接后即可使用蓝牙键盘宏。设备设置、Agent 状态和部分 Profile 专用控制需要打开 AutoClipboard。</p>
         <div class="actions"><a href="guide.html#hardware">了解手柄部件</a><a href="guide.html#software">查看软件界面</a><a href="skill.html">让 Agent 帮忙配置</a></div>
       </details>
-    </section>
-  </main>
-
-  <footer class="site-footer site-shell">
-    <span>© 2026 ZKO Lab · All rights reserved</span>
-    <nav aria-label="页脚导航">
-      <a href="guide.html#troubleshooting">问题排查</a>
-      <a href="skill.html">AI 一键配置</a>
-    </nav>
+      </section>
+    </details>
   </footer>
 </body>
 </html>

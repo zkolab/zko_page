@@ -20,9 +20,9 @@ test('local account compatibility theme keeps its existing assets and persistenc
 });
 
 test('the public site uses one shared accessible green theme', () => {
-  for (const page of ['index.html', 'guide.html', 'docs.html', 'skill.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'pricing.html', 'old-page.html']) {
+  for (const page of ['index.html', 'one-guide.html', 'guide.html', 'docs.html', 'skill.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'pricing.html', 'old-page.html']) {
     const html = read(page);
-    assert.match(html, /site\.css\?v=20261224-one-v1/, page);
+    assert.match(html, /site\.css\?v=20261224-one-preview-3/, page);
     assert.doesNotMatch(html, /pixel-preview\.js|zko-theme-panel/, page);
   }
   const css = read('site.css');

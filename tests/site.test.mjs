@@ -21,8 +21,13 @@ const macosFilename = `AutoClipboard-${autoClipboardMacosVersion}-macOS-unnotari
 const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
+const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
+const oneReleaseTag = 'one-v0.5.0-preview.3';
+const oneInstaller = 'ZKOLAB-One-0.5.0-preview.3-Windows-x64-Setup-unsigned.exe';
+const oneRelease = 'https://github.com/zkolab/zko_page/releases';
+const oneSha256 = '2a997e20e639dd5a551ef15f3626e7d8249652861f53bb6d68f1229134de42e4';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
-const redesignedPages = [...pageFiles, 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
+const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
 const buyerKitDir = 'buyer-kit-7q4m9x2k6p8n3r5v';
 const buyerPageFiles = [
@@ -133,7 +138,6 @@ test('voice home lets readers choose between separate free and premium pages', (
   assert.match(html, /href="voice-free\.html"/);
   assert.match(html, /href="voice-premium\.html(?:#how-it-works)?"/);
   assert.match(html, /href="index\.html#release-downloads"/);
-  assert.match(html, /href="account\.html"/);
   assert.doesNotMatch(html, /data-voice-mode=/);
 });
 
@@ -228,18 +232,21 @@ test('homepage shows the supplied V3 art on a stationary mint circuit stage', ()
   assert.doesNotMatch(html, /pixel-preview\.js/);
 });
 
-test('home download station displays the current AutoClipboard icon', () => {
+test('the collapsed legacy downloads still display the AutoClipboard icon when opened', () => {
   const html = read('index.html');
-  assert.match(html, /class="download-identity"><img src="assets\/autoclipboard-icon\.png\?v=20260812-rgb8"/i);
+  const footer = html.split('<footer ')[1];
+  assert.match(footer, /<details class="legacy-downloads" id="release-downloads">\s*<summary>旧版下载<\/summary>/);
+  assert.match(footer, /class="download-identity"><img src="assets\/autoclipboard-icon\.png\?v=20260812-rgb8"/i);
   assert.ok(statSync(fileUrl('assets/autoclipboard-icon.png')).size > 5_000);
 });
 
 test('all pages expose the shared navigation destinations', () => {
-  const sharedHrefs = ['index.html', 'guide.html', 'docs.html', 'skill.html', 'account.html'];
-
   for (const page of allPublicPageFiles) {
     const html = stripHtmlComments(read(page));
     const anchors = openingTags(html, 'a');
+    const sharedHrefs = page === 'account.html'
+      ? ['index.html', 'guide.html', 'docs.html', 'skill.html', 'account.html']
+      : ['index.html', 'one-guide.html', 'docs.html', 'pricing.html', oneAccountUrl];
 
     for (const href of sharedHrefs) {
       assert.ok(
@@ -252,19 +259,19 @@ test('all pages expose the shared navigation destinations', () => {
   }
 });
 
-test('redesigned pages have a single short navigation and one header account entry', () => {
-  const expected = ['index.html#release-downloads', 'guide.html', 'voice.html', 'docs.html', 'pricing.html'];
+test('redesigned pages use One download, guide, docs, plans and the One account', () => {
+  const expected = ['index.html#one-download', 'one-guide.html', 'docs.html', 'pricing.html'];
   for (const page of redesignedPages) {
     const html = stripHtmlComments(read(page));
     const header = html.match(/<header\b[^>]*class="site-header"[^>]*>([\s\S]*?)<\/header>/i)?.[1];
     assert.ok(header, page);
     const nav = header.match(/<nav\b[^>]*data-global-nav[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
     assert.ok(nav, page);
-    const expectedHrefs = page === 'index.html' ? ['#release-downloads', ...expected.slice(1)] : expected;
+    const expectedHrefs = page === 'index.html' ? ['#one-download', ...expected.slice(1)] : expected;
     assert.deepEqual(openingTags(nav, 'a').map((a) => attributeValue(a, 'href')), expectedHrefs, page);
     const account = openingTags(header, 'a').filter((a) => hasAttribute(a, 'data-header-account'));
     assert.equal(account.length, 1, page);
-    assert.equal(attributeValue(account[0], 'href'), 'account.html', page);
+    assert.equal(attributeValue(account[0], 'href'), oneAccountUrl, page);
     const menu = openingTags(header, 'button').find((a) => hasAttribute(a, 'data-menu-toggle'));
     assert.match(header, new RegExp('id="' + attributeValue(menu, 'aria-controls') + '"'), page);
   }
@@ -496,6 +503,7 @@ test('external links use safe new-window attributes', () => {
         'data-platform-download',
         'data-platform-recommendation-primary',
         'data-platform-recommendation-fallback',
+        'data-one-installer',
       ].some((attribute) => hasAttribute(anchor, attribute));
 
       if (isDirectInstaller) {
@@ -554,8 +562,9 @@ test('documentation center keeps all six reference areas and both document mirro
   assert.ok(html.includes(giteeReleaseUrl + '/blob/main/docs/zh-CN/index.md'));
   assert.ok(html.includes(downloadUrl + '/blob/main/docs/zh-CN/index.md'));
   assert.ok(html.includes(downloadUrl + '/blob/main/docs/en/index.md'));
-  assert.match(html, /href="guide\.html#quick-start"/);
-  assert.match(html, /href="guide\.html#troubleshooting"/);
+  assert.match(html, /href="one-guide\.html"/);
+  assert.match(html, /href="one-guide\.html#help"/);
+  assert.match(html, /href="account\.html">旧版账户与已有权益/);
 });
 
 test('account page exposes password login by email, username or phone plus OTP fallback and registration', () => {
@@ -785,18 +794,70 @@ test('header logo is converted to a high-contrast light mark', () => {
   assert.match(logoRule, /filter:\s*brightness\(0\)\s+invert\(1\)/);
 });
 
-test('homepage takes users straight to download, pairing help, and key product routes', () => {
+test('homepage leads with the exact One Windows installer and keeps AutoClipboard in the footer', () => {
   const html = stripHtmlComments(read('index.html'));
   const ids = ['overview', 'quick-start', 'voice-feature', 'voice-feature-title', 'profile-controls',
-    'profile-controls-title', 'manifesto-title', 'quests', 'gallery', 'gallery-title', 'release-downloads'];
+    'profile-controls-title', 'manifesto-title', 'quests', 'gallery', 'gallery-title', 'release-downloads', 'one-download'];
   for (const id of ids) assert.ok(html.includes('id="' + id + '"'), id);
-  assert.match(html, /class="button primary" href="#release-downloads"/);
-  assert.match(html, /href="guide\.html#quick-start"/);
-  assert.match(html, /CommunistKB-XXXX/);
-  assert.match(html, /<code>PAIR<\/code>/);
-  assert.match(html, /<code>LINK<\/code>/);
-  for (const page of ['voice', 'pricing', 'skill']) assert.ok(html.includes('href="' + page + '.html"'), page);
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  const downloads = openingTags(main, 'a').filter((tag) => hasAttribute(tag, 'download'));
+  assert.equal(downloads.length, 1);
+  assert.equal(attributeValue(downloads[0], 'href'), `${oneRelease}/download/${oneReleaseTag}/${oneInstaller}`);
+  assert.equal(attributeValue(downloads[0], 'download'), oneInstaller);
+  assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
+  assert.match(main, /Windows x64 · 0\.5\.0-preview\.3 · 约 204 MB <span>· 未签名<\/span>/);
+  assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
+  assert.match(main, /href="one-guide\.html"/);
+  assert.match(main, /<code>PAIR<\/code>/);
+  assert.match(main, /基础配对无需登录/);
+  assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|macOS|Linux|data-platform-download|release-downloads/);
+  assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
+  assert.ok(main.includes(`${oneRelease}/tag/${oneReleaseTag}`));
+  assert.match(main, new RegExp(`id="one-sha256">${oneSha256}<`));
+  assert.match(main, /data-copy-source="one-sha256"/);
+  assert.match(main, /data-copy-value="https:\/\/zkolab\.com\/#one-download"/);
   assert.match(read('docs.html'), /<a href="old-page.html">经典版存档<\/a>/);
+});
+
+test('One setup guide covers local pairing, voice, and separately authorized chat', () => {
+  const guide = stripHtmlComments(read('one-guide.html'));
+  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '进入聊天', '连接蓝牙', 'Typeless', 'Get-FileHash -Algorithm SHA256', oneInstaller]) {
+    assert.ok(guide.includes(phrase), phrase);
+  }
+  assert.match(guide, /href="index\.html#one-download"/);
+  assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
+});
+
+test('One download link and checksum copy independently with scoped feedback', async () => {
+  const link = 'https://zkolab.com/#one-download';
+  const copied = [];
+  const copyControl = (dataset) => {
+    const status = {};
+    const button = { dataset, hidden: true, addEventListener(type, callback) { if (type === 'click') this.click = callback; } };
+    return { status, button, group: { querySelector: () => status, querySelectorAll: () => [button] } };
+  };
+  const linkCopy = copyControl({ copyValue: link, copySuccess: '链接已复制' });
+  const checksumCopy = copyControl({ copySource: 'one-sha256', copySuccess: 'SHA-256 已复制' });
+  let blocked = false;
+  runInNewContext(read('script.js'), {
+    document: {
+      getElementById: (id) => id === 'one-sha256' ? { textContent: oneSha256 } : null,
+      querySelectorAll: (selector) => selector === '[data-copy-group]' ? [linkCopy.group, checksumCopy.group] : [],
+    },
+    navigator: { clipboard: { async writeText(text) { if (blocked) throw new Error('Clipboard unavailable'); copied.push(text); } } },
+  });
+  assert.equal(linkCopy.button.hidden, false);
+  assert.equal(checksumCopy.button.hidden, false);
+  await linkCopy.button.click();
+  assert.equal(linkCopy.status.textContent, '链接已复制');
+  assert.equal(checksumCopy.status.textContent, undefined);
+  await checksumCopy.button.click();
+  assert.equal(checksumCopy.status.textContent, 'SHA-256 已复制');
+  assert.deepEqual(copied, [link, oneSha256]);
+  blocked = true;
+  await checksumCopy.button.click();
+  assert.match(checksumCopy.status.textContent, new RegExp(oneSha256));
+  assert.equal(linkCopy.status.textContent, '链接已复制');
 });
 
 test('the control guide retains shipped Profile mappings and drift guard details', () => {
@@ -819,7 +880,7 @@ test('current public surfaces use the ZKO 字库 brand name', () => {
   ];
   const combined = currentFiles.map((file) => read(file)).join('\n');
   assert.match(combined, /ZKO 字库/);
-  assert.match(read('index.html'), /V3 蓝牙编程手柄/);
+  assert.match(read('index.html'), /字库 V3 手柄/);
   assert.match(read('script.js'), /ZKO 字库一键配置/);
   assert.doesNotMatch(combined, /苍虬|苍穹/);
 });
@@ -1072,7 +1133,7 @@ test('homepage links the Agent setup page and installation requests remain copya
   const home = stripHtmlComments(read('index.html'));
   const skill = stripHtmlComments(read('skill.html'));
   assert.match(home, /href="skill\.html"/);
-  assert.match(home, /href="#release-downloads"/);
+  assert.match(home, /<details class="legacy-downloads" id="release-downloads">/);
   assert.match(skill, /data-copy-install="agent-prompt"/);
   assert.match(skill, /data-copy-install="api-prompt"/);
   assert.match(skill, /data-copy-install="codex-gitee"/);

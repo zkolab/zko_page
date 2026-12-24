@@ -273,6 +273,21 @@ async function copyText(text) {
   return copied;
 }
 
+for (const group of queryAll('[data-copy-group]')) {
+  const status = group.querySelector('[data-copy-feedback]');
+  for (const button of group.querySelectorAll('[data-copy-value], [data-copy-source]')) {
+    const { copyValue, copySource, copySuccess } = button.dataset;
+    const value = copyValue ?? document.getElementById(copySource)?.textContent.trim();
+    if (!value || !status) continue;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const copied = await copyText(value).catch(() => false);
+      status.textContent = copied ? copySuccess : `请手动复制：${value}`;
+    });
+  }
+}
+
 for (const button of queryAll('[data-copy-download-link]')) {
   button.hidden = false;
   button.addEventListener('click', async () => {
