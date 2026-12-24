@@ -72,6 +72,9 @@ p code, li code { padding: .08em .25em; border-radius: .25em; background: #98edc
 .site-account, .site-menu { border: 1px solid var(--line); background: #9cf9d010; color: var(--mint); }
 .site-account { gap: .4rem; white-space: nowrap; min-width: 0; max-width: 15rem; }
 .site-account span { overflow: hidden; text-overflow: ellipsis; }
+.site-account__labels { display: grid; gap: 2px; text-align: center; line-height: 1.15; }
+.site-account__guest { color: var(--muted); font-size: .72rem; font-weight: 500; }
+.site-account[data-signed-in] .site-account__guest { display: none; }
 .site-account img { flex: none; border-radius: 6px; }
 .site-account:not([data-signed-in]) img { display: none; }
 @media (min-width: 681px) {

@@ -23,11 +23,11 @@ const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-R
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
 const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
-const oneVersion = '0.5.0-preview.4';
+const oneVersion = '0.5.0-preview.5';
 const oneReleaseTag = `one-v${oneVersion}`;
 const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
-const oneSha256 = '6e57ee11025abe6c14ceb8810de77b696ba8ee8e816ea36cb28c2eecca816b4e';
+const oneSha256 = 'e4a5cc4fa571b3435c144cd5c219119f360eb02b14e0f6c6a2176f4d43b46ac3';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -279,7 +279,8 @@ test('redesigned pages use One download, guide, docs, plans and the One account'
   }
 });
 
-test('One pages have one direct quota link with a label independent of login state', () => {
+test('One pages keep one quota link with a login and registration hint for guests', () => {
+  assert.match(read('site.css'), /\.site-account\[data-signed-in\] \.site-account__guest\s*\{\s*display:\s*none;/);
   for (const page of oneQuotaPages) {
     const html = stripHtmlComments(read(page));
     const links = openingTags(html, 'a').filter((tag) => attributeValue(tag, 'href') === oneAccountUrl);
@@ -289,6 +290,7 @@ test('One pages have one direct quota link with a label independent of login sta
     const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
     const link = header.match(/<a\b[^>]*\bdata-header-account(?=[\s>])[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? '';
     assert.match(link, /<span>我的额度<\/span>/, page);
+    assert.match(link, /<small class="site-account__guest">登录 \/ 注册<\/small>/, page);
     assert.doesNotMatch(link, /data-header-account-name/, page);
   }
 });
@@ -862,6 +864,16 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(guide, /href="index\.html#one-download"/);
   assert.match(guide, /src="assets\/images\/zko-one-desktop\.png\?v=4" width="1331" height="902"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
+});
+
+test('One guide locates daily quota and the optional relay console on the same account', () => {
+  const guide = stripHtmlComments(read('one-guide.html'));
+  const quota = guide.match(/<details\b[^>]*id="quota"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
+  for (const phrase of ['只需注册一次并验证邮箱', '聊天右上角和 ZKOLAB 扩展', '同一份中转模型额度',
+    '高级模式', '中转站原生控制台', '无需注册第二个账户']) {
+    assert.ok(quota.includes(phrase), phrase);
+  }
+  assert.doesNotMatch(quota, /<(?:a|form)\b/);
 });
 
 test('One download link and checksum copy independently with scoped feedback', async () => {
