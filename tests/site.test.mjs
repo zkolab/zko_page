@@ -870,10 +870,22 @@ test('One guide locates daily quota and the optional relay console on the same a
   const guide = stripHtmlComments(read('one-guide.html'));
   const quota = guide.match(/<details\b[^>]*id="quota"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
   for (const phrase of ['只需注册一次并验证邮箱', '聊天右上角和 ZKOLAB 扩展', '同一份中转模型额度',
-    '高级模式', '中转站原生控制台', '无需注册第二个账户']) {
+    '官网头像', '高级模式', '中转站原生控制台', '使用 ZKOLAB One 继续', '无需注册第二个账户',
+    '官网已验证的邮箱会同步到已关联的中转站账户', '通知邮箱留空时会自动补上', '已手动填写的通知邮箱会保留']) {
     assert.ok(quota.includes(phrase), phrase);
   }
   assert.doesNotMatch(quota, /<(?:a|form)\b/);
+});
+
+test('One guide distinguishes local setup from model use and labels preview.6 tool installers', () => {
+  const guide = stripHtmlComments(read('one-guide.html'));
+  assert.match(guide, /安装 One 和直接蓝牙配对不消耗模型额度/);
+  const tools = guide.match(/<details class="disclosure" id="desktop-tools">([\s\S]*?)<\/details>/)?.[1] ?? '';
+  for (const phrase of ['preview.6', '微信和 Typeless 的入口并排显示', 'Typeless 或 CC Switch',
+    '最新版安装入口', 'Windows 上启动官方安装向导', '在向导中确认安装', '不消耗模型额度']) {
+    assert.ok(tools.includes(phrase), phrase);
+  }
+  assert.doesNotMatch(tools, /<a\b/);
 });
 
 test('One download link and checksum copy independently with scoped feedback', async () => {
