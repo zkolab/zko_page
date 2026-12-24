@@ -42,8 +42,8 @@ test('three paid plans disclose their terms without offering checkout', () => {
   assert.match(pricing, /价格预告 · 暂未开放购买/);
   const offers = [
     [/¥10<\/b>/, /\$25 模型额度/, /value="0\.40" id="payg-unit-price">¥0\.40/, /独立钱包，跨期保留/],
-    [/¥29<\/b><span>\/ 30 天/, /\$100 模型额度/, /每 \$1 额度 ¥0\.29/, /从购买日起 30 天/],
-    [/¥69<\/b><span>\/ 30 天/, /\$300 模型额度/, /每 \$1 额度 ¥0\.23/, /从购买日起 30 天/],
+    [/<data id="pro-price" value="29">¥29<\/data><\/b><span>\/ 30 天/, /<data id="pro-allowance" value="100">\$100<\/data> 模型额度/, /每 \$1 额度 ¥0\.29/, /从购买日起 30 天/],
+    [/<data id="max-price" value="69">¥69<\/data><\/b><span>\/ 30 天/, /<data id="max-allowance" value="300">\$300<\/data> 模型额度/, /每 \$1 额度 ¥0\.23/, /从购买日起 30 天/],
   ];
   for (const [index, card] of plans.entries()) {
     for (const term of offers[index]) assert.match(card, term);
@@ -77,7 +77,12 @@ test('ordinary-context model rates and the worked example match the published in
 test('the local calculator counts input, cache hits and output at the selected model rate', () => {
   const fields = new EventTarget();
   const select = Object.assign(new EventTarget(), { options: [], value: '0', append(option) { this.options.push(option); } });
-  const output = {};
+  const summary = { textContent: '' };
+  const recommendation = { textContent: '' };
+  const output = {
+    querySelector: (selector) => ({ '[data-usage-summary]': summary, '[data-usage-recommendation]': recommendation })[selector],
+    get textContent() { return [summary.textContent, recommendation.textContent].filter(Boolean).join(' '); },
+  };
   const tokens = ['10000', '0', '1000'].map((value) => ({ value, validity: { valid: true } }));
   const modelRows = models.map(({ name, rates }) => ({
     querySelector: () => ({ textContent: name }),
@@ -87,16 +92,18 @@ test('the local calculator counts input, cache hits and output at the selected m
     querySelector: (selector) => ({ 'fieldset': fields, '[data-usage-select]': select, '[data-usage-result]': output })[selector],
     querySelectorAll: (selector) => selector === '[data-usage-model]' ? modelRows : tokens,
   };
-  const paygRate = pricing.match(/<data value="([^"]+)" id="payg-unit-price">/)[1];
+  const planData = [...pricing.matchAll(/<data id="([^"]+)" value="([^"]+)">/g)];
+  const values = Object.fromEntries(planData.map(([, id, value]) => [id, value]));
+  values['payg-unit-price'] = pricing.match(/<data value="([^"]+)" id="payg-unit-price">/)[1];
   const document = {
     querySelector: () => wrapper,
-    getElementById: () => ({ value: paygRate }),
+    getElementById: (id) => ({ value: values[id] }),
     createElement: () => ({}),
   };
   runInNewContext(estimator, { document });
   assert.equal(fields.hidden, false);
   assert.equal(output.hidden, false);
-  assert.match(output.textContent, /预计每月消耗 \$0\.03 模型额度，按量约 [¥￥]0\.012/);
+  assert.match(output.textContent, /预计每月消耗 \$0\.03 模型额度，按量约 [¥￥]0\.012。 建议按量/);
 
   select.value = '1';
   select.dispatchEvent(new Event('change'));
@@ -107,5 +114,23 @@ test('the local calculator counts input, cache hits and output at the selected m
   tokens[1].value = '-1';
   fields.dispatchEvent(new Event('input'));
   assert.equal(output.textContent, '请输入零或正整数 token 数。');
+
+  select.value = '0';
+  tokens[0].value = tokens[1].value = '0';
+  for (const [outputTokens, expected] of [
+    [0, /\$0\.00 模型额度，无需购买/],
+    [7_249_000, /\$72\.49 模型额度.*建议按量/],
+    [7_250_000, /\$72\.50 模型额度，按量约 [¥￥]29\.00。 建议按量/],
+    [7_500_000, /\$75\.00 模型额度.*建议 Pro，约 [¥￥]29\.00/],
+    [20_000_000, /\$200\.00 模型额度.*建议 Pro，约 [¥￥]69\.00/],
+    [20_100_000, /\$201\.00 模型额度.*建议 Max，约 [¥￥]69\.00/],
+    [30_000_000, /\$300\.00 模型额度.*建议 Max，约 [¥￥]69\.00/],
+    [31_000_000, /\$310\.00 模型额度.*建议 Max，约 [¥￥]73\.00/],
+  ]) {
+    tokens[2].value = String(outputTokens);
+    fields.dispatchEvent(new Event('input'));
+    assert.match(output.textContent, expected);
+  }
+  assert.match(pricing, /超额部分按自行补量估算，实际预充值金额可能不同。系统不会自动扣款/);
   assert.doesNotMatch(estimator, /\bfetch\b|localStorage|XMLHttpRequest/);
 });
