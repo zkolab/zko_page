@@ -1,143 +1,83 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="字库 AI 编程手柄新手使用说明：Windows、Ubuntu 与 macOS 安装，蓝牙配对、三台电脑切换、宏键、AutoClipboard 与故障排查。">
-  <meta name="theme-color" content="#292756">
-  <title>使用说明 · 字库 ZKO AI 编程手柄</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="字库手柄的首次连接、蓝牙配对、按键配置、多主机与常见问题。">
+  <meta name="theme-color" content="#0c1916">
+  <title>使用指南 · ZKOLAB 字库</title>
+  <link rel="canonical" href="https://zkolab.com/guide.html">
   <link rel="icon" href="assets/favicon.ico?v=20260811-pixel">
   <link rel="icon" href="assets/favicon.svg?v=20260812-ziku" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260811-pixel">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="pixel-preview.css?v=20260813-docs-center-v1">
+  <link rel="stylesheet" href="site.css?v=20261224-one-v1">
   <script src="account-config.js?v=20261224-homelab-account-v1" defer></script>
-  <script src="script.js?v=20261224-download-0.3.90" defer></script>
-  <script src="pixel-preview.js?v=20260812-theme-deck-v1" defer></script>
+  <script src="script.js?v=20261224-one-download-v1" defer></script>
+  <script src="site.js?v=20261224-one-v1" defer></script>
 </head>
-<body class="pixel-site pixel-subpage page page--guide">
+<body class="zko-site">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
-
-  <div class="pixel-ticker" aria-hidden="true">
-    <div>ZKO PLAYER MANUAL // CONNECT · CONFIGURE · CREATE // GUIDE MODE ONLINE // ZKO PLAYER MANUAL //</div>
-  </div>
-
-  <header class="pixel-header" data-header>
-    <a class="pixel-brand" href="index.html" aria-label="ZKO 字库首页">
-      <span class="pixel-brand__mark"><img class="pixel-brand__logo" src="ZKO_logo_vector.svg" alt="ZKO 品牌标志" width="1095" height="360"></span>
-      <span><strong>字库控制台</strong><small>CONTROL DECK / 2026</small></span>
-    </a>
-    <button class="pixel-menu" type="button" data-pixel-menu aria-expanded="false" aria-controls="pixel-nav">MENU</button>
-    <nav class="pixel-nav" id="pixel-nav" data-pixel-nav aria-label="主要导航">
-      <a href="index.html" data-public-site-link="index.html">首页</a>
-      <a href="index.html#quick-start" data-public-site-link="index.html#quick-start">立即使用</a>
-      <a href="voice.html" data-public-site-link="voice.html">语音</a>
-      <a href="skill.html" data-public-site-link="skill.html">AI 一键配置</a>
-      <a href="index.html#release-downloads" data-public-site-link="index.html#release-downloads">下载</a>
-      <a href="index.html#quests" data-public-site-link="index.html#quests">能力</a>
-      <a href="index.html#gallery" data-public-site-link="index.html#gallery">图鉴</a>
-      <a href="guide.html" aria-current="page" data-public-site-link="guide.html">使用说明</a>
-      <a href="docs.html" data-public-site-link="docs.html">文档</a>
-    </nav>
-    <a class="pixel-account" href="account.html" data-header-account>
-      <span class="pixel-account__avatar"><img src="assets/favicon-pixel.png?v=20260811-pixel" width="32" height="32" alt="账户头像" hidden data-header-account-image><span data-header-account-initial>Z</span></span>
-      <span><small data-header-account-eyebrow>PLAYER</small><strong data-header-account-name>登录 / 注册</strong></span>
-    </a>
+  <header class="site-header" data-header>
+    <div class="site-shell site-header__inner">
+      <a class="site-brand" href="index.html" aria-label="ZKOLAB 字库首页">
+        <img src="assets/favicon-pixel.png?v=20260811-pixel" width="32" height="32" alt="">
+        <span>ZKOLAB <small>字库</small></span>
+      </a>
+      <nav class="site-nav" id="pixel-nav" data-global-nav aria-label="主要导航">
+          <a href="index.html#release-downloads">下载</a>
+          <a href="guide.html" aria-current="page">使用指南</a>
+          <a href="voice.html">语音输入</a>
+          <a href="docs.html">文档</a>
+          <a href="pricing.html">套餐</a>
+      </nav>
+      <a class="site-account" href="account.html" data-header-account>
+        <img src="assets/favicon-pixel.png?v=20260811-pixel" width="22" height="22" alt="" data-header-account-image data-default-avatar="assets/favicon-pixel.png?v=20260811-pixel">
+        <span data-header-account-name>登录 / 注册</span>
+      </a>
+      <button class="site-menu" type="button" aria-controls="pixel-nav" aria-expanded="false" data-menu-toggle>菜单</button>
+    </div>
   </header>
 
-  <main id="main-content">
-    <section class="guide-hero" aria-labelledby="guide-title">
-      <div data-reveal><p class="kicker">BEGINNER GUIDE</p><h1 id="guide-title">第一次使用，从这里开始</h1><p>先选对安装包，再完成蓝牙配对，最后在纯文本输入框里测试一次宏键。Windows 和 Ubuntu 已成熟测试；macOS 已提供安装包，目前仍在测试中。</p><div class="inline-actions"><a class="button" href="skill.html">让 Codex 一键配置</a><a class="text-link" data-windows-download-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">Windows 直接下载（Gitee）</a><a class="text-link" data-windows-download-fallback href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GitHub 备用下载</a><a class="text-link" href="#platforms">其他系统安装包</a></div></div>
-      <figure data-reveal><img src="assets/images/hero.webp" alt="字库 AI 编程手柄使用说明产品概览" width="1122" height="1402" loading="eager" fetchpriority="high"></figure>
+  <main id="main-content" class="site-shell">
+    <section class="panel page-intro" aria-labelledby="guide-title">
+      <h1 id="guide-title">第一次连接字库手柄</h1>
+      <p class="lead">配对、测试宏键、打开 AutoClipboard。首次使用无需更新固件或删除已有配对。</p>
+      <div class="actions"><a class="button primary" href="#quick-start">开始连接</a><a class="button" href="index.html#release-downloads">下载软件</a></div>
     </section>
-
-    <div class="guide-layout">
-      <aside class="guide-toc" aria-label="使用说明目录">
-        <strong>目录</strong>
-        <a href="#platforms">选择系统</a>
-        <a href="#quick-start">6 步首次使用</a>
-        <a href="#hardware">认识手柄</a>
-        <a href="#bluetooth">蓝牙连接</a>
-        <a href="#multi-host">三台电脑</a>
-        <a href="#controls">常用操作</a>
-        <a href="#software">AutoClipboard</a>
-        <a href="#troubleshooting">遇到问题</a>
-      </aside>
-
-      <article class="guide-content">
-        <section id="platforms" data-reveal>
-          <p class="kicker">SUPPORTED SYSTEMS</p>
-          <h2>选择你的系统</h2>
-          <p>三个系统都可以下载 AutoClipboard，但测试成熟度不同。请只下载与你的电脑系统对应的桌面软件安装包。</p>
-          <div class="platform-status-grid">
-            <article class="platform-status-card">
-              <h3>Windows</h3>
-              <span class="support-badge support-badge--stable">成熟测试</span>
-              <p>下载 <code>AutoClipboardSetup-&lt;version&gt;.exe</code>，双击后按安装向导完成安装。</p>
-            </article>
-            <article class="platform-status-card">
-              <h3>Ubuntu</h3>
-              <span class="support-badge support-badge--stable">成熟测试</span>
-              <p>下载 <code>auto-clipboard_&lt;version&gt;_&lt;arch&gt;.deb</code>，使用系统软件安装器安装。</p>
-            </article>
-            <article class="platform-status-card">
-              <h3>macOS</h3>
-              <span class="support-badge support-badge--testing">测试中</span>
-              <p>下载 <code>AutoClipboard-&lt;version&gt;-macOS.dmg</code>。安装包已经提供，但兼容性仍在继续测试。</p>
-            </article>
-          </div>
-          <div class="platform-guide-grid">
-            <article class="platform-guide-card"><h3>Windows 怎么装</h3><ol><li>下载 EXE 安装包。</li><li>双击运行并完成安装。</li><li>确认应用列表里出现 AutoClipboard；先按下方首次使用流程测试蓝牙宏键，再启动软件使用完整功能。</li></ol></article>
-            <article class="platform-guide-card"><h3>Ubuntu 怎么装</h3><ol><li>下载与你架构相符的 DEB 安装包。</li><li>使用系统软件安装器打开并安装。</li><li>先用图形化蓝牙设置连接手柄；只有看不到设备名称时再查阅仓库中的 Ubuntu 进阶排障。</li></ol></article>
-            <article class="platform-guide-card"><h3>macOS 怎么装</h3><ol><li>打开 DMG 安装包。</li><li>把 AutoClipboard 放入“应用程序”。</li><li>首次启动和连接仍属于测试范围；遇到问题时请记录 macOS 版本、软件版本和错误截图。</li></ol></article>
-          </div>
-          <div class="guide-table-wrap"><table><thead><tr><th>文件类型</th><th>是什么</th><th>普通用户是否需要</th></tr></thead><tbody><tr><td><code>.exe</code> / <code>.deb</code> / <code>.dmg</code></td><td>AutoClipboard 桌面软件</td><td>根据自己的系统选择一个</td></tr><tr><td>固件 ZIP</td><td>手柄内部程序</td><td>首次使用不需要</td></tr><tr><td>Skill ZIP</td><td>给支持 Agent Skills 的大模型使用</td><td>可选</td></tr></tbody></table></div>
-          <p class="plain-language-note"><strong>CH343 是 Windows 串口驱动。</strong>日常蓝牙配对不需要安装它；只有 Windows 插入数据 Type-C 线后仍没有出现 COM 端口时，才需要查看驱动说明。</p>
-        </section>
-
-        <section id="quick-start" data-reveal>
-          <p class="kicker">QUICK START</p>
-          <h2>6 步完成首次使用</h2>
-          <p>下面六步只做第一次连接需要的事情。先不要更新固件，也不要急着删除蓝牙记录。</p>
-          <ol class="step-list">
-            <li><span>1</span><div><h3>下载正确的桌面软件</h3><p>Windows 选择 EXE，Ubuntu 选择 DEB，macOS 选择 DMG。浏览器显示下载完成，并且文件后缀与你的系统一致，就可以继续。</p></div></li>
-            <li><span>2</span><div><h3>安装 AutoClipboard</h3><p>按照系统安装向导完成安装。能在应用列表里看到 AutoClipboard 就算成功；暂时不用打开，也不要进入固件更新。</p></div></li>
-            <li><span>3</span><div><h3>给手柄充电并唤醒</h3><p>接上 USB Type-C 供电，打开或拿起手柄。小屏亮起并显示蓝牙状态就可以继续；只有需要串口诊断时，才必须使用支持数据传输的线。</p></div></li>
-            <li><span>4</span><div><h3>连接 CommunistKB-XXXX</h3><p>打开电脑的蓝牙设置，选择扫描到的完整名称。系统显示“已连接”或“已配对”就算成功；末尾四位编号不需要自己输入。</p></div></li>
-            <li><span>5</span><div><h3>确认从 PAIR 变成 LINK</h3><p>小屏显示 <code>PAIR</code> 表示可以配对；连接成功后会显示 <code>LINK</code>。如果显示 <code>WAIT</code>，手柄正在等待已经保存的电脑。</p></div></li>
-            <li><span>6</span><div><h3>在纯文本输入框中测试，再打开完整功能</h3><p>打开记事本或其他纯文本编辑器，按一下 <code>Enter</code> 或 <code>Ctrl+V</code> 对应的宏键。能产生输入，说明蓝牙键盘功能已经正常；再启动 AutoClipboard 使用状态显示、配置和其他完整功能。</p></div></li>
-          </ol>
-        </section>
-
-        <section id="hardware" data-reveal>
-          <p class="kicker">HARDWARE</p>
-          <h2>先认识最常用的部件</h2>
-          <div class="guide-table-wrap"><table><thead><tr><th>部件</th><th>用最简单的话说明</th></tr></thead><tbody><tr><td>USB Type-C</td><td>充电；使用数据线时还可以诊断设备和更新固件</td></tr><tr><td>彩色小屏</td><td>告诉你当前使用场景、蓝牙、电量和 Agent 状态（编程助手当前处于工作、等待或完成等状态）</td></tr><tr><td>波轮</td><td>平时切换使用场景配置（Profile），在菜单里上下移动</td></tr><tr><td>波轮中键</td><td>单击确认，双击进入 Settings，长按返回或退出</td></tr><tr><td>侧面 4 枚宏按键</td><td>发送当前 Profile 保存的四个快捷键宏</td></tr><tr><td>正面灯环</td><td>用颜色和动画提示输入、工作、等待、完成或警告</td></tr></tbody></table></div>
-        </section>
-
-        <section id="bluetooth" data-reveal>
-          <p class="kicker">BLUETOOTH</p>
-          <h2>看懂三个蓝牙状态</h2>
-          <p>手柄的完整蓝牙名称是 <code>CommunistKB-XXXX</code>。<code>XXXX</code> 是每台手柄自己的四位编号，系统扫描时已经包含在名称里。</p>
+    <section class="section guide-section" id="quick-start" aria-labelledby="connect-title">
+      <div class="section-heading"><div><h2 id="connect-title">连接和测试</h2><p>Windows、Ubuntu 和 macOS 都从系统蓝牙设置开始。</p></div></div>
+      <ol class="panel steps">
+        <li><strong>充电并唤醒</strong><p>接上 Type-C 电源或拿起手柄，小屏显示 <code>PAIR</code> 时可添加电脑。</p></li>
+        <li><strong>添加手柄</strong><p>打开系统蓝牙设置，选择完整名称 <code>CommunistKB-XXXX</code>，等小屏显示 <code>LINK</code>。</p></li>
+        <li><strong>验证按键</strong><p>打开记事本测试 <code>Enter</code> 或 <code>Ctrl+V</code> 对应的宏键，再打开 AutoClipboard 进行高级配置。</p></li>
+      </ol>
+      <nav class="jump-list" aria-label="指南章节"><a href="#platforms">各系统安装</a><a href="#multi-host">切换电脑</a><a href="#controls">按键说明</a><a href="#troubleshooting">连接排查</a></nav>
+    <details class="disclosure" id="platforms">
+      <summary>选择系统和安装方式</summary>
+      <div class="detail-content">
+        <dl class="platform-notes">
+          <div><dt>Windows 10 / 11</dt><dd>打开 x64 EXE，按安装向导继续。</dd></div>
+          <div><dt>Ubuntu / Debian</dt><dd>用软件安装器打开 amd64 DEB。</dd></div>
+          <div><dt>macOS Apple Silicon</dt><dd>打开未公证预览 DMG，将 AutoClipboard 拖入「应用程序」，再按发布说明操作。</dd></div>
+        </dl>
+        <p>首次使用只需桌面安装包。日常蓝牙配对无需安装 CH343；Windows 通过数据线仍找不到 COM 端口时，可查看 <a href="https://www.wch.cn/downloads/CH343SER_EXE.html" target="_blank" rel="noopener noreferrer">CH343 官方驱动 <span aria-hidden="true">↗</span></a>。</p>
+        <div class="actions"><a href="index.html#release-downloads">所有系统下载</a><a data-windows-download-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">直接下载 Windows（Gitee）</a><a data-windows-download-fallback href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GitHub 备用</a></div>
+      </div>
+    </details>
+    </section>
+    <section class="section guide-section" aria-labelledby="advanced-title">
+      <div class="section-heading"><div><h2 id="advanced-title">设备与进阶设置</h2><p>展开对应的说明，按需要设置。</p></div></div>
+      <details class="disclosure" id="bluetooth"><summary>看懂三个蓝牙状态</summary><div class="detail-content"><p>手柄的完整蓝牙名称是 <code>CommunistKB-XXXX</code>。<code>XXXX</code> 是每台手柄自己的四位编号，系统扫描时已经包含在名称里。</p>
           <div class="state-row"><div><strong>PAIR</strong><span>现在可以添加新的电脑</span></div><div><strong>LINK</strong><span>已经连接当前电脑，可以测试宏键</span></div><div><strong>WAIT</strong><span>正在等待某台已保存的电脑重新连接</span></div></div>
-          <ol><li>打开 Windows、Ubuntu 或 macOS 的系统蓝牙设置。</li><li>选择“添加设备”，等待手柄显示 <code>PAIR</code>。</li><li>选择完整的 <code>CommunistKB-XXXX</code>。</li><li>配对后等待小屏显示 <code>LINK</code>，再去纯文本输入框测试宏键。</li></ol>
-        </section>
-
-        <section id="multi-host" data-reveal>
-          <p class="kicker">MULTI HOST</p>
-          <h2>在三台电脑之间正确切换</h2>
-          <p>手柄提供 3 个主机槽位。只在旧电脑上点击“断开”不会自动切换手柄槽位；每次换电脑，都要先在手柄的 <code>BLE Hosts</code> 页面选择目标槽位。</p>
+          <ol><li>打开 Windows、Ubuntu 或 macOS 的系统蓝牙设置。</li><li>选择“添加设备”，等待手柄显示 <code>PAIR</code>。</li><li>选择完整的 <code>CommunistKB-XXXX</code>。</li><li>配对后等待小屏显示 <code>LINK</code>，再去纯文本输入框测试宏键。</li></ol></div></details>
+      <details class="disclosure" id="multi-host"><summary>在三台电脑之间正确切换</summary><div class="detail-content"><p>手柄提供 3 个主机槽位。只在旧电脑上点击“断开”不会自动切换手柄槽位；每次换电脑，都要先在手柄的 <code>BLE Hosts</code> 页面选择目标槽位。</p>
           <h3>切回已经配对过的电脑</h3>
           <ol><li>双击波轮中键进入 <code>Settings</code>。</li><li>拨动到 <code>BLE Hosts</code>，单击进入。</li><li>找到目标电脑对应的 <code>SAVED</code> 槽位并短按。</li><li>小屏会先显示 <code>WAIT</code>；打开目标电脑蓝牙后，连接成功会变成 <code>LINK</code>。</li></ol>
           <h3>连接一台从未配对的新电脑</h3>
           <ol><li>进入 <code>Settings &gt; BLE Hosts</code>。</li><li>选择一个 <code>EMPTY</code> 空槽位并短按。</li><li>看到 <code>PAIR</code> 后，在 120 秒内打开新电脑的系统蓝牙设置。</li><li>添加完整名称 <code>CommunistKB-XXXX</code>，并等待手柄显示 <code>LINK</code>。</li></ol>
-          <p class="notice">三个槽位都已占用时，只长按删除确认不再使用的 <code>SAVED</code> 槽位，再短按变成的 <code>EMPTY</code> 槽位进行配对。开机时按住中键约 5 秒会清空全部槽位，仅用于恢复出厂，不是日常切换操作。清槽只会删除手柄端密钥；电脑仍可能保留旧密钥，必须先在系统蓝牙设置中忽略或移除对应的 <code>CommunistKB-XXXX</code>，再让手柄保持 <code>PAIR</code> 并重新添加。</p>
-        </section>
-
-        <section id="controls" data-reveal>
-          <p class="kicker">CONTROLS</p>
-          <h2>波轮与小屏操作</h2>
-          <p>波轮用于切换 Profile 和移动菜单，中键用于确认、进入设置或返回；小屏会同步显示当前 Profile、蓝牙状态和菜单提示。</p>
+          <p class="notice">三个槽位都已占用时，只长按删除确认不再使用的 <code>SAVED</code> 槽位，再短按变成的 <code>EMPTY</code> 槽位进行配对。开机时按住中键约 5 秒会清空全部槽位，仅用于恢复出厂，不是日常切换操作。清槽只会删除手柄端密钥；电脑仍可能保留旧密钥，必须先在系统蓝牙设置中忽略或移除对应的 <code>CommunistKB-XXXX</code>，再让手柄保持 <code>PAIR</code> 并重新添加。</p></div></details>
+      <details class="disclosure" id="hardware"><summary>先认识最常用的部件</summary><div class="detail-content"><div class="guide-table-wrap"><table><thead><tr><th>部件</th><th>用最简单的话说明</th></tr></thead><tbody><tr><td>USB Type-C</td><td>充电；使用数据线时还可以诊断设备和更新固件</td></tr><tr><td>彩色小屏</td><td>告诉你当前使用场景、蓝牙、电量和 Agent 状态（编程助手当前处于工作、等待或完成等状态）</td></tr><tr><td>波轮</td><td>平时切换使用场景配置（Profile），在菜单里上下移动</td></tr><tr><td>波轮中键</td><td>单击确认，双击进入 Settings，长按返回或退出</td></tr><tr><td>侧面 4 枚宏按键</td><td>发送当前 Profile 保存的四个快捷键宏</td></tr><tr><td>正面灯环</td><td>用颜色和动画提示输入、工作、等待、完成或警告</td></tr></tbody></table></div></div></details>
+      <details class="disclosure" id="controls"><summary>波轮与小屏操作</summary><div class="detail-content"><p>波轮用于切换 Profile 和移动菜单，中键用于确认、进入设置或返回；小屏会同步显示当前 Profile、蓝牙状态和菜单提示。</p>
           <figure class="guide-figure" data-source-figure="21.png"><img src="assets/images/guide-hardware.jpg" alt="字库手柄 USB Type-C 接口、开关、波轮和中键标注" width="1672" height="941" loading="lazy"><figcaption>波轮与中键位于手柄背面；配合小屏提示完成 Profile 切换和 Settings 操作。</figcaption></figure>
           <div class="guide-table-wrap"><table><thead><tr><th>操作</th><th>平时看到主界面时</th><th>进入 Settings 后</th></tr></thead><tbody><tr><td>向上或向下拨动</td><td>切换 Profile</td><td>移动选项或调整数值</td></tr><tr><td>单击中键</td><td>打开 Profile 绑定的应用、快捷方式或网页</td><td>进入项目、开始编辑、确认或保存</td></tr><tr><td>双击中键</td><td>进入 Settings</td><td>通常不需要</td></tr><tr><td>长按中键</td><td>也可以进入 Settings</td><td>取消、返回上一页或退出</td></tr></tbody></table></div>
           <p class="notice">不要尝试按住中键同时拨动波轮；机械结构不支持这种组合动作。</p>
@@ -148,23 +88,15 @@
           <p>新版默认配置让三个 Profile 分别承担导航、审批和鼠标控制。Gauss 的四向键属于标准蓝牙键盘输入；Compute 与 Einstein 的审批和相对鼠标动作需要 AutoClipboard 保持运行。</p>
           <div class="guide-table-wrap"><table><thead><tr><th>Profile</th><th>按键 1</th><th>按键 2</th><th>按键 3</th><th>按键 4</th></tr></thead><tbody><tr><td><strong>Gauss</strong></td><td>上</td><td>下</td><td>左</td><td>右</td></tr><tr><td><strong>Compute</strong></td><td>Right Alt / 语音</td><td>Enter</td><td>接受审批</td><td>拒绝审批</td></tr><tr><td><strong>Einstein</strong></td><td>Right Alt / 语音</td><td>Enter</td><td>按住移动鼠标</td><td>鼠标左键</td></tr></tbody></table></div>
           <p class="plain-language-note"><strong>Einstein 移动的是系统相对鼠标，不是演讲光圈，也不是把姿态固定映射到绝对屏幕坐标。</strong>按住第三键相当于按下离合器：AutoClipboard 只计算相邻姿态帧的增量，并用启动/停止双阈值、逐帧重锚、重复帧与异常跳变丢弃来抑制漂移；松开后立即停止，不会继续滑行。第四键始终在鼠标当前位置执行左键点击。</p>
-          <p class="notice">Compute 的接受/拒绝按键只在 Agent 当前存在审批授权请求时生效；没有审批请求时会安全地不执行任何操作。</p>
-        </section>
-
-        <section id="software" data-reveal>
-          <p class="kicker">AUTOCLIPBOARD</p>
-          <h2>宏键能用，不代表软件已经连接</h2>
-          <p>系统把手柄当作蓝牙键盘后，四枚宏键就可以发送快捷键。AutoClipboard 使用另一条软件连接来读取状态、修改设置和显示 Agent 信息，所以两者可能一条正常、另一条还没有就绪。</p>
+          <p class="notice">Compute 的接受/拒绝按键只在 Agent 当前存在审批授权请求时生效；没有审批请求时会安全地不执行任何操作。</p></div></details>
+      <details class="disclosure" id="software"><summary>宏键能用，不代表软件已经连接</summary><div class="detail-content"><p>系统把手柄当作蓝牙键盘后，四枚宏键就可以发送快捷键。AutoClipboard 使用另一条软件连接来读取状态、修改设置和显示 Agent 信息，所以两者可能一条正常、另一条还没有就绪。</p>
           <div class="guide-image-grid"><img src="assets/images/autoclipboard-main.webp" alt="AutoClipboard 主界面" width="1311" height="1062" loading="lazy"><img src="assets/images/autoclipboard-settings.webp" alt="AutoClipboard 设备设置界面" width="2082" height="1527" loading="lazy"></div>
           <p class="plain-language-note"><strong>基础蓝牙宏不依赖 AutoClipboard。</strong>Agent 状态、Profile 快开、Compute 审批、Einstein 相对鼠标、惯性测量单元（IMU）姿态预览、演讲光圈和深度设置需要 AutoClipboard 保持运行。这里的 Agent 状态连接配置，就是把编程助手的工作状态发送给 AutoClipboard，再显示到手柄上。</p>
-          <div class="download-panel"><div><h3>软件、完整说明和 Windows 驱动</h3><p>Windows 用户可直接下载 AutoClipboard v0.3.90；国内默认使用 Gitee，GitHub 作为备用。其他系统、完整使用指南和固件仍在发布仓库中提供。</p></div><div class="inline-actions"><a class="button button--dark" href="skill.html">AI 一键配置</a><a class="text-link" data-windows-download-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">Windows 直接下载</a><a class="text-link" data-windows-download-fallback href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GitHub 备用</a><a class="text-link" data-gitee-release-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases" target="_blank" rel="noopener noreferrer">其他系统与全部版本</a><a class="text-link" href="https://www.wch.cn/downloads/CH343SER_EXE.html" target="_blank" rel="noopener noreferrer">Windows CH343 官方驱动</a></div></div>
-        </section>
-
-        <section id="troubleshooting" data-reveal>
-          <p class="kicker">TROUBLESHOOTING</p>
-          <h2>先按现象排查，不要急着重置</h2>
-          <p>删除配对、重置蓝牙和更新固件都不应该是第一步。先找到属于你的现象，再做下面的低风险检查。</p>
-          <details><summary>从另一台电脑切换后，新电脑连接不上</summary><p>旧电脑“断开”不等于手柄已经切换。双击波轮中键进入 <code>Settings &gt; BLE Hosts</code>：如果新电脑以前配对过，短按它对应的 <code>SAVED</code> 槽位，等待 <code>WAIT → LINK</code>；如果从未配对，短按 <code>EMPTY</code> 槽位，看到 <code>PAIR</code> 后再在 120 秒内从新电脑添加 <code>CommunistKB-XXXX</code>。不要把开机按住中键 5 秒清空全部槽位当作普通切换。</p></details>
+          <div class="download-panel"><div><h3>软件、完整说明和 Windows 驱动</h3><p>Windows 用户可直接下载 AutoClipboard v0.3.90；国内默认使用 Gitee，GitHub 作为备用。其他系统、完整使用指南和固件仍在发布仓库中提供。</p></div><div class="inline-actions"><a class="button button--dark" href="skill.html">AI 一键配置</a><a class="text-link" data-windows-download-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">Windows 直接下载</a><a class="text-link" data-windows-download-fallback href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GitHub 备用</a><a class="text-link" data-gitee-release-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases" target="_blank" rel="noopener noreferrer">其他系统与全部版本</a><a class="text-link" href="https://www.wch.cn/downloads/CH343SER_EXE.html" target="_blank" rel="noopener noreferrer">Windows CH343 官方驱动</a></div></div></div></details>
+    </section>
+    <section class="section guide-section" id="troubleshooting" aria-labelledby="troubleshooting-title">
+      <div class="section-heading"><div><h2 id="troubleshooting-title">按现象排查</h2><p>先确认小屏和系统蓝牙状态。保留已知可用的配对记录。</p></div></div>
+      <details><summary>从另一台电脑切换后，新电脑连接不上</summary><p>旧电脑“断开”不等于手柄已经切换。双击波轮中键进入 <code>Settings &gt; BLE Hosts</code>：如果新电脑以前配对过，短按它对应的 <code>SAVED</code> 槽位，等待 <code>WAIT → LINK</code>；如果从未配对，短按 <code>EMPTY</code> 槽位，看到 <code>PAIR</code> 后再在 120 秒内从新电脑添加 <code>CommunistKB-XXXX</code>。不要把开机按住中键 5 秒清空全部槽位当作普通切换。</p></details>
           <details><summary>清空手柄槽位后，macOS 显示 PAIR 仍连接失败</summary><p>清槽会删除手柄中的蓝牙密钥，但 Mac 仍可能保留原来的配对密钥。打开 macOS 系统设置的蓝牙页面，只对当前完整名称 <code>CommunistKB-XXXX</code> 选择“忽略此设备”或移除；不要再次清空手柄。保持第一个空槽显示 <code>PAIR</code>，并在 120 秒内重新添加该设备，成功后等待小屏变为 <code>LINK</code>。</p></details>
           <details><summary>系统里搜不到 CommunistKB-XXXX</summary><p>先唤醒手柄并靠近电脑。进入 <code>Settings &gt; BLE Hosts</code>，选择 <code>EMPTY</code>，确认小屏出现 <code>PAIR</code> 后再重新扫描。如果三个槽位都已占用，先确认哪台电脑不再需要，再删除对应槽位。</p></details>
           <details><summary>已经配对，但宏键不能输入</summary><p>确认小屏显示 <code>LINK</code>，然后在记事本等纯文本编辑器里测试 <code>Enter</code> 或 <code>Ctrl+V</code>。先不要删除配对；也要确认当前 Profile 确实配置了这些宏。</p></details>
@@ -174,18 +106,16 @@
           <details><summary>Ubuntu 蓝牙列表只显示无名地址</summary><p>先确认手柄正在显示 <code>PAIR</code>，并优先重试系统图形蓝牙设置。按地址识别设备需要额外核对，不要随便选择一个无名地址；请按照正式发布仓库完整指南中的 Ubuntu / BlueZ 流程操作。</p></details>
           <details><summary>macOS 测试版无法启动或连接</summary><p>确认下载的是 DMG，而不是 Windows 或 Ubuntu 安装包。重新记录 macOS 版本、AutoClipboard 版本、完整蓝牙名称和错误截图，再通过发布仓库反馈；macOS 当前仍处于测试阶段。</p></details>
           <details><summary>软件提示可以更新固件</summary><p>首次使用不需要更新固件。只有确认实体手柄板型、目标版本和固件包完全匹配后，才按照正式发布仓库的受控流程操作；不要尝试其他板型固件或整片擦除。</p></details>
-        </section>
-
-        <section class="guide-ending" data-reveal><h2>需要更详细的步骤？</h2><p>官网说明负责帮助你快速开始；发布仓库继续维护完整用户指南、Ubuntu 进阶蓝牙排障、Agent 状态配置、驱动和固件维护说明。</p><div class="inline-actions"><a class="button" data-gitee-release-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases" target="_blank" rel="noopener noreferrer">Gitee 完整说明</a><a class="button" data-download-link href="https://github.com/Lijinzh/Communist-Manifesto-Releases" target="_blank" rel="noopener noreferrer">GitHub 完整说明</a></div></section>
-      </article>
-    </div>
+      <p class="actions"><a href="docs.html">打开完整文档</a><a href="skill.html">让 Agent 协助配置</a></p>
+    </section>
   </main>
 
-  <footer class="pixel-footer">
-    <div class="pixel-footer__brand"><span>ZKO</span><strong>字库玩家说明书</strong><p>先连接，再配置，最后把 AI 工作流变成肌肉记忆。</p></div>
-    <nav aria-label="页脚导航"><a href="index.html">像素主页</a><a href="docs.html">文档中心</a><a href="skill.html">AI 一键配置</a><a href="#quick-start">首次使用</a><a href="#troubleshooting">遇到问题</a></nav>
-    <div class="pixel-footer__status"><span><i></i> GUIDE MODE ONLINE</span><small>完整系统说明、驱动与固件维护仍以正式发布仓库为准。</small></div>
-    <p class="pixel-footer__bottom">MADE BY ZKO LAB // © 2026 ZKO 字库 // ALL RIGHTS RESERVED</p>
+  <footer class="site-footer site-shell">
+    <span>© 2026 ZKO Lab · All rights reserved</span>
+    <nav aria-label="页脚导航">
+      <a href="guide.html#troubleshooting">问题排查</a>
+      <a href="skill.html">AI 一键配置</a>
+    </nav>
   </footer>
 </body>
 </html>

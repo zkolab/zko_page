@@ -1,317 +1,124 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ZKO 字库 AI 编程手柄：配置实体宏键、语音输入、Agent 审批、四向导航与相对鼠标。">
-  <meta name="theme-color" content="#302d67">
-  <meta property="og:title" content="ZKO 字库 · PIXEL CONTROL DECK">
-  <meta property="og:description" content="编程手柄的配置、按键映射与使用说明。">
-  <meta property="og:type" content="website">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="下载 AutoClipboard，连接字库蓝牙编程手柄，查看语音输入与新手指南。">
+  <meta name="theme-color" content="#0c1916">
+  <title>ZKOLAB 字库 · 编程手柄与 AutoClipboard</title>
   <link rel="canonical" href="https://zkolab.com/">
-  <title>ZKO 字库 · AI 编程手柄</title>
   <link rel="icon" href="assets/favicon.ico?v=20260811-pixel">
   <link rel="icon" href="assets/favicon.svg?v=20260812-ziku" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260811-pixel">
-  <link rel="stylesheet" href="pixel-preview.css?v=20260817-profile-control-v1">
+  <link rel="stylesheet" href="site.css?v=20261224-one-v1">
   <script src="account-config.js?v=20261224-homelab-account-v1" defer></script>
-  <script src="script.js?v=20261224-download-0.3.90" defer></script>
-  <script src="pixel-preview.js?v=20260812-theme-deck-v1" defer></script>
+  <script src="script.js?v=20261224-one-download-v1" defer></script>
+  <script src="site.js?v=20261224-one-v1" defer></script>
 </head>
-<body class="pixel-site">
+<body class="zko-site">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
-
-  <div class="pixel-ticker" aria-hidden="true">
-    <div>ZKO CONTROL DECK // HUMAN INPUT · AGENT OUTPUT // READY PLAYER 01 // ZKO CONTROL DECK //</div>
-  </div>
-
-  <header class="pixel-header" data-header>
-    <a class="pixel-brand" href="index.html" aria-label="ZKO 字库首页">
-      <span class="pixel-brand__mark"><img class="pixel-brand__logo" src="ZKO_logo_vector.svg" alt="ZKO 品牌标志" width="1095" height="360"></span>
-      <span><strong>字库控制台</strong><small>CONTROL DECK / 2026</small></span>
-    </a>
-
-    <button class="pixel-menu" type="button" data-pixel-menu aria-expanded="false" aria-controls="pixel-nav">MENU</button>
-    <nav class="pixel-nav" id="pixel-nav" data-pixel-nav aria-label="主要导航">
-      <a href="index.html" aria-current="page" data-public-site-link="index.html">首页</a>
-      <a href="index.html#quick-start" data-public-site-link="index.html#quick-start">立即使用</a>
-      <a href="voice.html" data-public-site-link="voice.html">语音</a>
-      <a href="skill.html" data-public-site-link="skill.html">AI 一键配置</a>
-      <a href="index.html#release-downloads" data-public-site-link="index.html#release-downloads">下载</a>
-      <a href="index.html#quests" data-public-site-link="index.html#quests">能力</a>
-      <a href="index.html#gallery" data-public-site-link="index.html#gallery">图鉴</a>
-      <a href="guide.html" data-public-site-link="guide.html">使用说明</a>
-      <a href="docs.html" data-public-site-link="docs.html">文档</a>
-    </nav>
-
-    <a class="pixel-account" href="account.html" data-header-account>
-      <span class="pixel-account__avatar">
-        <img src="assets/favicon-pixel.png?v=20260811-pixel" width="32" height="32" alt="账户头像" hidden data-header-account-image>
-        <span data-header-account-initial>Z</span>
-      </span>
-      <span><small data-header-account-eyebrow>PLAYER</small><strong data-header-account-name>登录 / 注册</strong></span>
-    </a>
+  <header class="site-header" data-header>
+    <div class="site-shell site-header__inner">
+      <a class="site-brand" href="index.html" aria-label="ZKOLAB 字库首页">
+        <img src="assets/favicon-pixel.png?v=20260811-pixel" width="32" height="32" alt="">
+        <span>ZKOLAB <small>字库</small></span>
+      </a>
+      <nav class="site-nav" id="pixel-nav" data-global-nav aria-label="主要导航">
+          <a href="#release-downloads">下载</a>
+          <a href="guide.html">使用指南</a>
+          <a href="voice.html">语音输入</a>
+          <a href="docs.html">文档</a>
+          <a href="pricing.html">套餐</a>
+      </nav>
+      <a class="site-account" href="account.html" data-header-account>
+        <img src="assets/favicon-pixel.png?v=20260811-pixel" width="22" height="22" alt="" data-header-account-image data-default-avatar="assets/favicon-pixel.png?v=20260811-pixel">
+        <span data-header-account-name>登录 / 注册</span>
+      </a>
+      <button class="site-menu" type="button" aria-controls="pixel-nav" aria-expanded="false" data-menu-toggle>菜单</button>
+    </div>
   </header>
 
-  <main id="main-content">
-    <section class="pixel-quickstart" id="quick-start" aria-labelledby="quick-start-title" data-platform-recommendation>
-      <header class="pixel-quickstart__header">
-        <p class="pixel-kicker"><span>QUICK START</span> 有 Agent，先让 Agent 替你完成</p>
-        <h2 id="quick-start-title">复制一句话，<br>让 Agent 全部配好。</h2>
-        <p>如果你正在使用 Codex、Claude Code、Gemini CLI 或其他 Agent，请优先复制第一张卡片的提示词。Agent 会安装 ZKO Skill，并继续检查 AutoClipboard、Hook、手柄型号和按键配置；通常不需要你先手动下载安装包。</p>
-      </header>
-
-      <div class="pixel-quickstart__grid">
-        <article class="pixel-quick-card pixel-quick-card--skill pixel-quick-card--primary">
-          <span class="pixel-quick-card__number">01 / AGENT FIRST</span>
-          <small>ZKO-AI-CODING-HANDLE</small>
-          <h3>复制一句话配置提示词</h3>
-          <p>推荐给已有大模型 Agent 的用户：粘贴一次，让 Agent 自动安装 Skill，并完成软件、Hook、设备和按键检查。</p>
-          <button class="pixel-button pixel-button--primary" type="button" data-copy-install="agent-prompt" data-copy-success="一句话配置提示词已复制。打开 Codex、Claude Code 或其他 Agent 后直接粘贴即可。">复制给我的 Agent</button>
-          <a class="pixel-quick-card__link" href="skill.html">查看支持的 Agent 与完整安装方式 →</a>
-        </article>
-
-        <article class="pixel-quick-card pixel-quick-card--download pixel-quick-card--secondary">
-          <span class="pixel-quick-card__number">02 / MANUAL DOWNLOAD</span>
-          <small data-platform-recommendation-eyebrow>正在识别当前系统</small>
-          <h3>没有 Agent？手动下载</h3>
-          <p data-platform-recommendation-detail>备用方式：AutoClipboard · 自动推荐 Windows、macOS 或 Linux</p>
-          <a class="pixel-button" data-platform-recommendation-primary href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">Windows 推荐下载（Gitee）</a>
-          <a class="pixel-quick-card__link" href="#release-downloads">其他系统、备用源与历史版本 →</a>
-        </article>
-
-        <article class="pixel-quick-card pixel-quick-card--api">
-          <span class="pixel-quick-card__number">03 / API SETUP</span>
-          <small>SAFE CONFIG PROMPT</small>
-          <h3>需要时再配置 API</h3>
-          <p>让 Codex 帮你检查 CC-Switch、模型供应商和连接状态；真实 API Key 始终由你在本机填写。</p>
-          <button class="pixel-button" type="button" data-copy-install="api-prompt" data-copy-success="API 配置提示词已复制。打开 Codex 或其他 Agent 后直接粘贴即可。">复制 API 提示词</button>
-          <a class="pixel-quick-card__link" href="pricing.html">ZKOLAB One 套餐 · 新用户赠 $10 →</a>
-        </article>
+  <main id="main-content" class="site-shell">
+    <section class="panel home-hero" id="overview" aria-labelledby="pixel-title">
+      <div class="hero-copy">
+        <p class="label"><span class="indicator"></span> V3 蓝牙编程手柄</p>
+        <h1 id="pixel-title">连接你的<br>字库手柄</h1>
+        <p class="lead">先把手柄连上电脑，再用 AutoClipboard 配置四枚宏键、语音快捷键和 Agent 状态灯。</p>
+        <div class="actions"><a class="button primary" href="#release-downloads">下载 AutoClipboard <span aria-hidden="true">↓</span></a><a class="button" href="guide.html#quick-start">查看连接步骤</a></div>
       </div>
-      <p class="pixel-quickstart__status" role="status" aria-live="polite" data-copy-status>推荐顺序：有 Agent → 复制第一条提示词；没有 Agent → 再手动下载。提示词只会写入剪贴板，不会读取或上传 API Key。</p>
+      <figure class="hero-stage">
+        <div class="circuit-lines" aria-hidden="true"></div><div class="stage-orbit" aria-hidden="true"></div>
+        <img src="assets/images/zko-v3.png" width="900" height="1100" alt="银色字库 V3 手柄，带彩色小屏、薄荷色灯环和四枚侧键" fetchpriority="high">
+        <figcaption>ZKO V3 蓝牙手柄</figcaption>
+      </figure>
     </section>
 
-    <section class="pixel-hero" id="overview" aria-labelledby="pixel-title">
-      <img class="pixel-hero__art" src="assets/images/pixel-hero.webp?v=20260812-white-zko-mic-mark" alt="像素风 ZKO 字库 AI 编程手柄与带白色 ZKO 标志的麦克风搭配示意图" width="1536" height="1024" fetchpriority="high">
-      <div class="pixel-hero__shade" aria-hidden="true"></div>
-
-      <div class="pixel-hero__copy" data-pixel-reveal>
-        <p class="pixel-kicker"><span>PLAYER_01</span> ZKO AI CODING HANDLE</p>
-        <h1 id="pixel-title">编程手柄<br><em>使用指南</em></h1>
-        <p class="pixel-hero__lead">从 USB 或蓝牙连接开始，按步骤设置语音输入、四向导航、Agent 审批和相对鼠标。</p>
-        <p class="pixel-hero__disclaimer">麦克风仅作搭配示意。图中白色 ZKO 标志为视觉合成，不代表该麦克风由 ZKO 生产。</p>
-
-        <div class="pixel-actions">
-          <a class="pixel-button pixel-button--primary" href="#quick-start">立即下载与配置</a>
-          <a class="pixel-button" href="guide.html#quick-start">首次连接说明</a>
-          <a class="pixel-button pixel-button--quiet" href="skill.html">查看 Skill 详情</a>
-        </div>
-
-        <div class="pixel-terminal" aria-label="设备状态演示">
-          <div class="pixel-terminal__top"><span>DEVICE_MONITOR.EXE</span><span class="pixel-terminal__lights"><i></i><i></i><i></i></span></div>
-          <div class="pixel-terminal__screen" aria-live="polite">
-            <p>&gt; DEVICE&nbsp;&nbsp;<strong>ONLINE</strong></p>
-            <p>&gt; MODE&nbsp;&nbsp;&nbsp;&nbsp;<strong data-mode-label>AGENT CONTROL</strong></p>
-            <p>&gt; STATUS&nbsp;&nbsp;<strong data-mode-status>WAITING FOR COMMAND</strong></p>
-            <div class="pixel-meter"><span data-mode-meter></span></div>
-          </div>
-          <div class="pixel-mode-switch" aria-label="切换状态演示">
-            <button type="button" class="is-active" data-pixel-mode="agent" aria-pressed="true">AGENT</button>
-            <button type="button" data-pixel-mode="voice" aria-pressed="false">VOICE</button>
-            <button type="button" data-pixel-mode="macro" aria-pressed="false">MACRO</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="pixel-hero__stamp" aria-hidden="true"><span>ZKO</span><strong>READY</strong><small>FOR BUILDERS</small></div>
-    </section>
-
-    <section class="pixel-stats" aria-label="产品概要">
-      <article><span class="pixel-icon">04</span><div><strong>实体宏键</strong><small>一按即达</small></div></article>
-      <article><span class="pixel-icon">AI</span><div><strong>Agent 状态</strong><small>灯环 + 小屏</small></div></article>
-      <article><span class="pixel-icon">VO</span><div><strong>语音输入</strong><small>说完即发送</small></div></article>
-      <article><span class="pixel-icon">PC</span><div><strong>跨平台</strong><small>Win / macOS / Linux</small></div></article>
-    </section>
-
-    <section class="pixel-voice-feature" id="voice-feature" aria-labelledby="voice-feature-title">
-      <div class="pixel-voice-feature__copy" data-pixel-reveal>
-        <p class="pixel-kicker"><span>NEW / VOICE</span> AUTOCLIPBOARD 语音功能</p>
-        <h2 id="voice-feature-title">说出来，<br><em>直接变成好文字。</em></h2>
-        <p>免费版调用系统听写，设置快捷键就能直接使用；高级版边说边识别，再自动处理口头词、重复、改口和松散表达。</p>
-        <ul aria-label="高级语音能力">
-          <li>实时识别与快速响应</li>
-          <li>九种写作和翻译模式</li>
-          <li>可用键盘快捷键或手柄按键控制</li>
-        </ul>
-        <div class="pixel-actions">
-          <a class="pixel-button pixel-button--primary" href="voice.html">选择免费版或高级版</a>
-          <a class="pixel-button" href="voice-premium.html">看看高级版如何成文</a>
-        </div>
-      </div>
-
-      <a class="pixel-voice-feature__demo" href="voice-premium.html" data-pixel-reveal aria-label="查看高级语音口述整理示例">
-        <div class="pixel-voice-feature__demo-top"><span><i></i> VOICE_PIPELINE.EXE</span><strong>PREMIUM</strong></div>
-        <div class="pixel-voice-feature__raw"><small>原始口述</small><p><del>嗯，那个，</del>帮我把测试跑一下，<del>跑一下，所有测试都跑一下。</del></p></div>
-        <div class="pixel-voice-feature__arrow" aria-hidden="true">↓</div>
-        <div class="pixel-voice-feature__result"><small>智能整理后</small><p>运行全部测试。</p></div>
-        <div class="pixel-voice-feature__demo-foot"><span>去口头词</span><span>合并重复</span><span>直接进入当前光标</span></div>
-      </a>
-    </section>
-
-    <section class="pixel-profile-feature" id="profile-controls" aria-labelledby="profile-controls-title">
-      <header class="pixel-profile-feature__header" data-pixel-reveal>
-        <div>
-          <p class="pixel-kicker"><span>NEW / HANDLE MODES</span> GAUSS · COMPUTE · EINSTEIN</p>
-          <h2 id="profile-controls-title">切换按键模式，<br><em>查看默认映射。</em></h2>
-        </div>
-        <p>四枚实体按键不再只负责复制粘贴。切换 Profile 后，它们可以承担方向导航、Agent 审批和真正的系统相对鼠标移动。</p>
-      </header>
-
-      <div class="pixel-profile-feature__grid">
-        <article class="pixel-profile-card" data-pixel-reveal>
-          <div class="pixel-profile-card__top"><span>PROFILE_01</span><strong>GAUSS</strong></div>
-          <h3>四向导航</h3>
-          <div class="pixel-profile-card__keys" aria-label="Gauss 默认按键">
-            <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>
-          </div>
-          <p>四枚按键对应上、下、左、右。离开键盘也能在列表、菜单、补全项和审批选项之间移动。</p>
-          <small>KEYBOARD HID / ALWAYS READY</small>
-        </article>
-
-        <article class="pixel-profile-card" data-pixel-reveal>
-          <div class="pixel-profile-card__top"><span>PROFILE_02</span><strong>COMPUTE</strong></div>
-          <h3>语音与审批</h3>
-          <div class="pixel-profile-card__keys pixel-profile-card__keys--labels" aria-label="Compute 默认按键">
-            <kbd>R.ALT</kbd><kbd>ENTER</kbd><kbd>ALLOW</kbd><kbd>REJECT</kbd>
-          </div>
-          <p>前两键继续负责语音输入与确认；后两键在 Agent 发出授权请求时接受或拒绝审批，没有请求时不会误触发。</p>
-          <small>PERMISSION AWARE / SAFE NO-OP</small>
-        </article>
-
-        <article class="pixel-profile-card pixel-profile-card--einstein" data-pixel-reveal>
-          <div class="pixel-profile-card__top"><span>PROFILE_03</span><strong>EINSTEIN</strong></div>
-          <h3>手柄变成相对鼠标</h3>
-          <div class="pixel-profile-card__keys pixel-profile-card__keys--labels" aria-label="Einstein 默认按键">
-            <kbd>R.ALT</kbd><kbd>ENTER</kbd><kbd>HOLD MOVE</kbd><kbd>L.CLICK</kbd>
-          </div>
-          <p>按住第三键作为离合器，转动手柄即可发送系统相对鼠标增量；第四键执行左键点击。松开后立即停止，不把手柄姿态硬映射到某个屏幕坐标。</p>
-          <div class="pixel-profile-card__guard" aria-label="Einstein 防漂移机制">
-            <span>逐帧重锚</span><span>双阈值死区</span><span>异常帧丢弃</span><span>无尾移</span>
-          </div>
-        </article>
-      </div>
-
-      <div class="pixel-profile-feature__status" data-pixel-reveal>
-        <span><i></i> RELATIVE_MOUSE ONLINE</span>
-        <strong>NO ABSOLUTE CURSOR WARP</strong>
-        <small>Einstein 与 Compute 的软件动作需要 AutoClipboard 保持运行；Gauss 四向键属于标准蓝牙键盘输入。</small>
-        <a href="guide.html#controls">查看按键表与使用方式 →</a>
-      </div>
-    </section>
-
-    <section class="pixel-manifesto" aria-labelledby="manifesto-title">
-      <div class="pixel-manifesto__index" aria-hidden="true">01 / 04</div>
-      <div data-pixel-reveal>
-        <p class="pixel-manifesto__english">INPUT MAPPING</p>
-        <h2 id="manifesto-title">按键如何对应<br>屏幕上的操作</h2>
-      </div>
-      <p data-pixel-reveal>在 AutoClipboard 中选择配置文件，再检查按键映射。使用 Agent 审批前，请先连接状态服务。</p>
-    </section>
-
-    <section class="pixel-section pixel-quests" id="quests" aria-labelledby="quests-title">
-      <header class="pixel-section__header" data-pixel-reveal>
-        <p class="pixel-kicker"><span>QUEST LOG</span> 选择你的工作方式</p>
-        <h2 id="quests-title">按键、语音、状态与扩展</h2>
-        <p>按功能查找设置方法和对应的操作示例。</p>
-      </header>
-
-      <div class="pixel-quest-grid">
-        <article class="pixel-quest" data-pixel-reveal>
-          <div class="pixel-quest__badge" aria-hidden="true">A</div>
-          <div><p>QUEST 01</p><h3>按键即指令</h3><span>四枚实体宏键可映射方向、语音、审批、相对鼠标与自定义动作，减少窗口之间的反复切换。</span></div>
-          <strong>+40% FLOW</strong>
-        </article>
-        <article class="pixel-quest" data-pixel-reveal>
-          <div class="pixel-quest__badge" aria-hidden="true">V</div>
-          <div><p>QUEST 02</p><h3>语音变输入</h3><span>配合 AutoClipboard，把语音结果快速送入 Codex、Claude Code、Cursor 等工作流。</span></div>
-          <strong>VOICE READY</strong>
-        </article>
-        <article class="pixel-quest" data-pixel-reveal>
-          <div class="pixel-quest__badge" aria-hidden="true">!</div>
-          <div><p>QUEST 03</p><h3>状态可感知</h3><span>工作、等待、需要确认、完成等状态，由小屏、灯环和手柄提醒共同表达。</span></div>
-          <strong>NO MISSED PING</strong>
-        </article>
-        <article class="pixel-quest" data-pixel-reveal>
-          <div class="pixel-quest__badge" aria-hidden="true">∞</div>
-          <div><p>QUEST 04</p><h3>技能可扩展</h3><span>通过 ZKO Skill 与插件配置，把同一套实体交互接入更多编程 Agent 和个人流程。</span></div>
-          <strong>MOD FRIENDLY</strong>
-        </article>
-      </div>
-    </section>
-
-    <section class="pixel-section pixel-gallery" id="gallery" aria-labelledby="gallery-title">
-      <header class="pixel-section__header pixel-section__header--split" data-pixel-reveal>
-        <div>
-          <p class="pixel-kicker"><span>ITEM CODEX</span> 硬件图解</p>
-          <h2 id="gallery-title">按键位置与屏幕示例</h2>
-        </div>
-        <p>对照下图查看按键布局、状态指示和软件界面。</p>
-      </header>
-
-      <div class="pixel-gallery__grid">
-        <figure class="pixel-card pixel-card--large" data-pixel-reveal>
-          <div class="pixel-card__screen"><img src="assets/images/product-macros.webp" alt="字库手柄实体宏按键" width="1122" height="1402" loading="lazy"></div>
-          <figcaption><span>ITEM 001</span><strong>四键实体控制区</strong><small>确认 / 取消 / 发送 / 自定义</small></figcaption>
-        </figure>
-        <figure class="pixel-card" data-pixel-reveal>
-          <div class="pixel-card__screen"><img src="assets/images/product-status.webp" alt="字库手柄状态屏和灯环" width="1122" height="1402" loading="lazy"></div>
-          <figcaption><span>ITEM 002</span><strong>状态屏与灯环</strong><small>让 Agent 的下一步一眼可见</small></figcaption>
-        </figure>
-        <figure class="pixel-card" data-pixel-reveal>
-          <div class="pixel-card__screen"><img src="assets/images/product-workflow.webp" alt="字库手柄完整 AI 工作流" width="1122" height="1402" loading="lazy"></div>
-          <figcaption><span>ITEM 003</span><strong>桌面工作流套装</strong><small>硬件、软件和 Agent 串联</small></figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="pixel-section pixel-route" aria-labelledby="route-title">
-      <header class="pixel-section__header" data-pixel-reveal>
-        <p class="pixel-kicker"><span>START ROUTE</span> 三步开局</p>
-        <h2 id="route-title">装好软件，绑定动作，开始控制</h2>
-      </header>
-      <ol class="pixel-route__list">
-        <li data-pixel-reveal><span>01</span><div><strong>连接字库</strong><p>USB 或蓝牙连接设备，确认小屏进入待机界面。</p></div></li>
-        <li data-pixel-reveal><span>02</span><div><strong>安装 AutoClipboard</strong><p>自动推荐当前系统，也可手动选择 Windows、macOS 或 Linux 安装包。</p></div></li>
-        <li data-pixel-reveal><span>03</span><div><strong>配置 Agent Skill</strong><p>让 Codex 或其他 Agent 自动检查软件、Hook 与按键映射。</p></div></li>
+    <section class="section home-start" id="quick-start" aria-labelledby="quick-start-title">
+      <div class="section-heading"><div><h2 id="quick-start-title">第一次使用</h2><p>看到小屏显示 <code>LINK</code>，就可以测试宏键。</p></div><a href="guide.html#quick-start">展开连接指南 <span aria-hidden="true">→</span></a></div>
+      <ol class="panel steps">
+        <li><strong>唤醒手柄</strong><p>打开手柄，确认小屏显示 <code>PAIR</code>。</p></li>
+        <li><strong>在系统里配对</strong><p>在蓝牙设置中选择 <code>CommunistKB-XXXX</code>。</p></li>
+        <li><strong>测试一次宏键</strong><p>看到 <code>LINK</code> 后，在记事本里按一次 Enter 对应的键。</p></li>
       </ol>
     </section>
 
-    <section class="pixel-download" id="release-downloads" aria-labelledby="download-title">
-      <div class="pixel-download__copy" data-pixel-reveal>
-        <div class="pixel-download__identity"><img class="pixel-download__app-icon" src="assets/autoclipboard-icon.png?v=20260812-rgb8" width="160" height="160" alt="AutoClipboard 多彩八灯像素图标"><p class="pixel-kicker"><span>DOWNLOAD STATION</span> AUTOCLIPBOARD / MULTI-OS</p></div>
-        <h2 id="download-title">控制软件已就绪，下一局从这里开始</h2>
-        <p>自动识别 Windows、macOS 或 Linux，国内用户优先使用 Gitee；全部平台仍可手动选择。</p>
+    <section class="section" id="release-downloads" aria-labelledby="download-title">
+      <div class="section-heading"><div><h2 id="download-title">下载 AutoClipboard</h2><p>当前版本 v0.3.90。国内网络可优先使用 Gitee。</p></div></div>
+      <div class="panel download-recommendation" data-platform-recommendation hidden>
+        <div class="download-identity"><img src="assets/autoclipboard-icon.png?v=20260812-rgb8" width="42" height="42" alt=""><div><small class="label" data-platform-recommendation-eyebrow></small><strong data-platform-recommendation-title></strong><p data-platform-recommendation-detail></p></div></div>
+        <div class="actions"><a class="button primary" data-platform-recommendation-primary rel="noopener noreferrer">推荐下载（Gitee）</a><a class="button" data-platform-recommendation-fallback rel="noopener noreferrer">GitHub 备用下载</a></div>
       </div>
-      <div class="pixel-download__actions" data-pixel-reveal data-platform-recommendation>
-        <div class="pixel-download__detected"><span data-platform-recommendation-eyebrow>SCANNING OPERATING SYSTEM...</span><strong data-platform-recommendation-title>推荐下载 Windows 版</strong><small data-platform-recommendation-detail>AutoClipboard v0.3.90 · EXE 安装包</small></div>
-        <a class="pixel-button pixel-button--light" data-platform-recommendation-primary href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">Windows 推荐下载（Gitee）</a>
-        <a class="pixel-button pixel-button--ghost" data-platform-recommendation-fallback href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GitHub 备用下载</a>
-        <a class="pixel-text-link" data-gitee-release-link href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases" target="_blank" rel="noopener noreferrer">打开完整 RELEASE ARCHIVE →</a>
+      <div class="panel download-handoff" data-download-handoff>
+        <p>请在电脑上安装，或复制官网链接发到电脑打开。</p>
+        <button class="button" type="button" data-copy-download-link="https://zkolab.com/#release-downloads" hidden>复制官网链接</button>
+        <p class="download-copy-status" role="status" data-download-copy-status></p>
       </div>
-      <div class="pixel-download__platforms" aria-label="手动选择 AutoClipboard 系统版本" data-pixel-reveal>
-        <article><span>OS_01</span><strong>Windows</strong><small>v0.3.90 · EXE · 56.4 MB</small><div><a data-windows-download-link data-platform-download="windows" data-download-source="gitee" href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GITEE</a><a data-windows-download-fallback data-platform-download="windows" data-download-source="github" href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GITHUB</a></div></article>
-        <article><span>OS_02</span><strong>macOS</strong><small>v0.3.90 · Apple Silicon 未公证 DMG 预览版 · 56.9 MB</small><div><a data-platform-download="macos" data-download-source="gitee" href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" download="AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" rel="noopener noreferrer">GITEE</a><a data-platform-download="macos" data-download-source="github" href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" download="AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" rel="noopener noreferrer">GITHUB</a></div></article>
-        <article><span>OS_03</span><strong>Ubuntu / Linux</strong><small>v0.3.90 · DEB x86_64 · 87.8 MB</small><div><a data-platform-download="linux" data-download-source="gitee" href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/auto-clipboard_0.3.90_amd64.deb" download="auto-clipboard_0.3.90_amd64.deb" rel="noopener noreferrer">GITEE</a><a data-platform-download="linux" data-download-source="github" href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/auto-clipboard_0.3.90_amd64.deb" download="auto-clipboard_0.3.90_amd64.deb" rel="noopener noreferrer">GITHUB</a></div></article>
+      <div class="cards three download-systems" aria-label="手动选择系统">
+          <article class="panel system-card" data-download-card="windows">
+            <div class="system-title"><h3>Windows</h3><span>EXE</span></div>
+            <p>Windows 10 / 11 · x64</p>
+            <div class="system-links"><a class="install-link" data-platform-download="windows" data-download-source="gitee" aria-label="Windows Gitee 下载" href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">Gitee</a><a class="install-link" data-platform-download="windows" data-download-source="github" aria-label="Windows GitHub 下载" href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboardSetup-0.3.90.exe" download="AutoClipboardSetup-0.3.90.exe" rel="noopener noreferrer">GitHub</a></div>
+          </article>
+          <article class="panel system-card" data-download-card="macos">
+            <div class="system-title"><h3>macOS</h3><span>DMG</span></div>
+            <p>Apple Silicon · 未公证预览版</p>
+            <div class="system-links"><a class="install-link" data-platform-download="macos" data-download-source="gitee" aria-label="macOS Gitee 下载" href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" download="AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" rel="noopener noreferrer">Gitee</a><a class="install-link" data-platform-download="macos" data-download-source="github" aria-label="macOS GitHub 下载" href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" download="AutoClipboard-0.3.90-macOS-unnotarized-preview.dmg" rel="noopener noreferrer">GitHub</a></div>
+          </article>
+          <article class="panel system-card" data-download-card="linux">
+            <div class="system-title"><h3>Linux</h3><span>DEB</span></div>
+            <p>Ubuntu / Debian · amd64</p>
+            <div class="system-links"><a class="install-link" data-platform-download="linux" data-download-source="gitee" aria-label="Linux Gitee 下载" href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases/releases/download/v0.3.90/auto-clipboard_0.3.90_amd64.deb" download="auto-clipboard_0.3.90_amd64.deb" rel="noopener noreferrer">Gitee</a><a class="install-link" data-platform-download="linux" data-download-source="github" aria-label="Linux GitHub 下载" href="https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/v0.3.90/auto-clipboard_0.3.90_amd64.deb" download="auto-clipboard_0.3.90_amd64.deb" rel="noopener noreferrer">GitHub</a></div>
+          </article>
       </div>
+      <details class="disclosure">
+        <summary>固件、校验文件与历史版本</summary>
+        <p>首次安装只需桌面安装包。固件、Skill、SHA-256 和历史版本在发布仓库。</p>
+        <div class="actions"><a href="https://gitee.com/shan-yujun/Communist-Manifesto-Releases" data-gitee-release-link target="_blank" rel="noopener noreferrer">Gitee 发布仓库 ↗</a><a href="https://github.com/Lijinzh/Communist-Manifesto-Releases" data-download-link target="_blank" rel="noopener noreferrer">GitHub 发布仓库 ↗</a></div>
+      </details>
+    </section>
+
+    <section class="section" id="quests" aria-labelledby="quests-title">
+      <div class="section-heading"><div id="route-title"><h2 id="quests-title">按需要继续设置</h2></div></div>
+      <div class="cards three">
+        <article class="panel topic-card" id="voice-feature"><h3 id="voice-feature-title">语音输入</h3><p>使用系统听写，或查看高级版的实时识别与九种整理模式。</p><a href="voice.html">选择语音方式 <span aria-hidden="true">→</span></a></article>
+        <article class="panel topic-card" id="profile-controls"><h3 id="profile-controls-title">按键与配置</h3><p>查阅 Profile、宏键、多个蓝牙主机和 Agent 状态。</p><a href="guide.html#controls">按键说明 <span aria-hidden="true">→</span></a></article>
+        <article class="panel topic-card"><h3>模型套餐</h3><p>查看 Codex 体验额度和套餐说明。</p><a href="pricing.html">查看套餐 <span aria-hidden="true">→</span></a></article>
+      </div>
+      <details class="disclosure" id="gallery">
+        <summary id="gallery-title">手柄与软件说明</summary>
+        <h3 id="manifesto-title">基础宏键可以直接使用</h3>
+        <p>系统连接后即可使用蓝牙键盘宏。设备设置、Agent 状态和部分 Profile 专用控制需要打开 AutoClipboard。</p>
+        <div class="actions"><a href="guide.html#hardware">了解手柄部件</a><a href="guide.html#software">查看软件界面</a><a href="skill.html">让 Agent 帮忙配置</a></div>
+      </details>
     </section>
   </main>
 
-  <footer class="pixel-footer">
-    <div class="pixel-footer__brand"><span>ZKO</span><strong>字库 AI 编程手柄</strong><p>按键配置、语音输入与 Agent 工作流说明。</p></div>
-    <nav aria-label="页脚导航"><a href="pricing.html">ZKOLAB One 套餐</a><a href="voice.html">语音输入</a><a href="docs.html">文档中心</a><a href="guide.html">使用说明</a><a href="skill.html">AI 一键配置</a><a href="old-page.html">查看经典版首页</a></nav>
-    <div class="pixel-footer__status"><span><i></i> SYSTEM ONLINE</span><small>像素控制台现已成为 ZKO 正式主页。</small></div>
-    <p class="pixel-footer__bottom">MADE BY ZKO LAB // © 2026 ZKO 字库 // ALL RIGHTS RESERVED</p>
+  <footer class="site-footer site-shell">
+    <span>© 2026 ZKO Lab · All rights reserved</span>
+    <nav aria-label="页脚导航">
+      <a href="guide.html#troubleshooting">问题排查</a>
+      <a href="skill.html">AI 一键配置</a>
+    </nav>
   </footer>
 </body>
 </html>

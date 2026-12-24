@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="540" height="360" viewBox="0 0 540 360" fill="none" stroke="#42bd93" stroke-width="1.25" stroke-linejoin="round">
+  <!-- Two banks of copper tracks. Keep the centre clear for the V3 silhouette. -->
+  <defs>
+    <g id="via">
+      <circle r="3.4" stroke-width="1.8"/>
+      <circle r="1.05" stroke="none" fill="#61dbaa"/>
+    </g>
+    <g id="pads" stroke-width="3" stroke-linecap="round">
+      <path d="M0 0h7m-7 6h7m-7 6h7m-7 6h7"/>
+    </g>
+  </defs>
+  <g opacity=".68">
+    <path d="M0 62h57l28 28h42l23 23h18M0 70h54l28 28h42l23 23h7M0 78h51l28 28h30"/>
+    <path d="M0 133h48l13-13h21M0 141h51l13-13h31"/>
+    <path d="M39 216h44l25-25h13M24 252h41l29-29h33l12-12h10M0 260h68l29-29h33l12-12h19"/>
+    <path d="M0 306h86l27-27h19M75 326h24l31-31h19l20-20h13"/>
+    <path d="M540 39h-52l-21 21h-26l-24 24h-16M540 47h-49l-21 21h-26l-24 24h-31"/>
+    <path d="M540 109h-40l-25 25h-26l-14 14h-23M540 117h-37l-25 25h-26l-14 14h-14M540 125h-34l-25 25h-13"/>
+    <path d="M540 195h-57l-19-19h-23M540 203h-60l-19-19h-30l-13 13h-9"/>
+    <path d="M540 276h-45l-32-32h-39l-17-17h-16M540 284h-48l-32-32h-36M540 292h-51l-32-32h-17"/>
+    <path d="M503 314h-56l-32-32h-24l-16-16h-11"/>
+  </g>
+  <g>
+    <use xlink:href="#via" x="171" y="113"/><use xlink:href="#via" x="157" y="121"/>
+    <use xlink:href="#via" x="112" y="106"/><use xlink:href="#via" x="85" y="120"/>
+    <use xlink:href="#via" x="98" y="128"/><use xlink:href="#via" x="124" y="191"/>
+    <use xlink:href="#via" x="152" y="211"/><use xlink:href="#via" x="164" y="219"/>
+    <use xlink:href="#via" x="135" y="279"/><use xlink:href="#via" x="185" y="275"/>
+    <use xlink:href="#via" x="398" y="84"/><use xlink:href="#via" x="386" y="92"/>
+    <use xlink:href="#via" x="409" y="148"/><use xlink:href="#via" x="421" y="156"/>
+    <use xlink:href="#via" x="465" y="150"/><use xlink:href="#via" x="438" y="176"/>
+    <use xlink:href="#via" x="406" y="197"/><use xlink:href="#via" x="388" y="227"/>
+    <use xlink:href="#via" x="421" y="252"/><use xlink:href="#via" x="437" y="260"/>
+    <use xlink:href="#via" x="361" y="266"/>
+  </g>
+  <g opacity=".48">
+    <use xlink:href="#pads" x="43" y="162"/>
+    <use xlink:href="#pads" x="69" y="162"/>
+    <rect x="54" y="157" width="11" height="28" rx="1.5"/>
+    <path d="M0 186h21l12-12h10m33-6h12l16-16h22M0 194h24l14-14h5m33-6h15l16-16h12"/>
+    <use xlink:href="#pads" transform="translate(493 68) rotate(90)"/>
+    <path d="M487 75v6l-18 18h-22l-17 17h-16M493 75v9l-21 21h-16"/>
+    <use xlink:href="#pads" x="501" y="222"/>
+    <path d="M508 228h32m-32 6h32m-39-12h-17l-11-11h-27"/>
+    <path d="M46 34h38l20 20h29l19 19h31M302 331h36l21-21h39l16 16h56" opacity=".7"/>
+  </g>
+</svg>

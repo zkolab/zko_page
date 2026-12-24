@@ -61,20 +61,40 @@
   const kicker = document.querySelector('[data-voice-preview-kicker]');
   const title = document.querySelector('[data-voice-preview-title]');
   const body = document.querySelector('[data-voice-preview-body]');
+  const output = document.querySelector('#voice-output');
 
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      const preview = previews[button.dataset.voiceMode];
-      if (!preview) return;
-      for (const item of buttons) {
-        const selected = item === button;
-        item.classList.toggle('is-active', selected);
-        item.setAttribute('aria-selected', String(selected));
+  function selectMode(button) {
+    const preview = previews[button.dataset.voiceMode];
+    if (!preview) return;
+    for (const item of buttons) {
+      const selected = item === button;
+      item.classList.toggle('is-active', selected);
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    }
+    if (label) label.textContent = preview.label;
+    if (kicker) kicker.textContent = preview.kicker;
+    if (title) title.textContent = preview.title;
+    if (body) body.textContent = preview.body;
+    if (output) output.setAttribute('aria-labelledby', button.id);
+  }
+
+  for (const [index, button] of buttons.entries()) {
+    button.addEventListener('click', () => selectMode(button));
+    button.addEventListener('keydown', (event) => {
+      let next;
+      switch (event.key) {
+        case 'ArrowDown':
+        case 'ArrowRight': next = (index + 1) % buttons.length; break;
+        case 'ArrowUp':
+        case 'ArrowLeft': next = (index + buttons.length - 1) % buttons.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = buttons.length - 1; break;
+        default: return;
       }
-      if (label) label.textContent = preview.label;
-      if (kicker) kicker.textContent = preview.kicker;
-      if (title) title.textContent = preview.title;
-      if (body) body.textContent = preview.body;
+      event.preventDefault();
+      selectMode(buttons[next]);
+      buttons[next].focus();
     });
   }
 })();

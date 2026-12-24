@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('shared pixel theme picker exposes all backgrounds and persistence', () => {
+test('local account compatibility theme keeps its existing assets and persistence', () => {
   const script = read('pixel-preview.js');
   const css = read('pixel-preview.css');
   const assets = readdirSync(new URL('../assets/themes/', import.meta.url)).filter((name) => name.endsWith('.webp'));
@@ -19,10 +19,14 @@ test('shared pixel theme picker exposes all backgrounds and persistence', () => 
   assert.match(css, /--theme-scene/);
 });
 
-test('public pixel pages use the current shared style and theme-deck script versions', () => {
-  for (const page of ['index.html', 'account.html', 'guide.html', 'docs.html', 'skill.html']) {
+test('the public site uses one shared accessible green theme', () => {
+  for (const page of ['index.html', 'guide.html', 'docs.html', 'skill.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'pricing.html', 'old-page.html']) {
     const html = read(page);
-    assert.match(html, /pixel-preview\.css\?v=(?:20260813-docs-center-v1|20260817-profile-control-v1)/);
-    assert.match(html, /pixel-preview\.js\?v=20260812-theme-deck-v1/);
+    assert.match(html, /site\.css\?v=20261224-one-v1/, page);
+    assert.doesNotMatch(html, /pixel-preview\.js|zko-theme-panel/, page);
   }
+  const css = read('site.css');
+  assert.match(css, /--bg:\s*#0c1916/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });

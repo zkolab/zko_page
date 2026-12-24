@@ -71,10 +71,11 @@ function detectDownloadPlatform(navigatorObject = globalThis.navigator ?? {}) {
     navigatorObject.userAgent,
   ].filter(Boolean).join(' ').toLowerCase();
 
-  if (/iphone|ipad|ipod|android/.test(platform)) return 'other';
-  if (/macintosh|macintel|macppc|mac68k|mac os/.test(platform)) return 'macos';
+  const isMac = /macintosh|macintel|macppc|mac68k|mac os/.test(platform);
+  if (navigatorObject.userAgentData?.mobile || /iphone|ipad|ipod|android|windows phone|cros|chrome os/.test(platform)) return 'other';
+  if (isMac) return navigatorObject.maxTouchPoints > 1 ? 'other' : 'macos';
   if (/windows|win32|win64|wow64/.test(platform)) return 'windows';
-  if (!/android/.test(platform) && /linux|x11/.test(platform)) return 'linux';
+  if (/linux|x11/.test(platform)) return 'linux';
   return 'other';
 }
 
@@ -86,14 +87,17 @@ function configureDirectDownload(link, url, filename) {
 
 function renderPlatformRecommendation() {
   const detectedPlatform = detectDownloadPlatform();
-  const recommendedPlatform = detectedPlatform === 'other' ? 'windows' : detectedPlatform;
-  const download = AUTOCLIPBOARD_PLATFORM_DOWNLOADS[recommendedPlatform];
+  const download = AUTOCLIPBOARD_PLATFORM_DOWNLOADS[detectedPlatform];
 
   for (const panel of queryAll('[data-platform-recommendation]')) {
-    panel.setAttribute?.('data-detected-platform', detectedPlatform);
+    panel.hidden = !download;
   }
+  for (const handoff of queryAll('[data-download-handoff]')) handoff.hidden = Boolean(download);
+  for (const card of queryAll('[data-download-card]')) card.hidden = card.dataset.downloadCard === detectedPlatform;
+  if (!download) return;
+
   for (const element of queryAll('[data-platform-recommendation-eyebrow]')) {
-    element.textContent = detectedPlatform === 'other' ? '未识别当前系统 · 显示常用版本' : `已识别 ${download.name}`;
+    element.textContent = `已识别 ${download.name}`;
   }
   for (const element of queryAll('[data-platform-recommendation-title]')) {
     element.textContent = `推荐下载 ${download.name} 版`;
@@ -250,7 +254,7 @@ for (const link of queryAll('[data-platform-download]')) {
 
 renderPlatformRecommendation();
 
-async function copyInstallText(text) {
+async function copyText(text) {
   if (globalThis.navigator?.clipboard?.writeText) {
     await globalThis.navigator.clipboard.writeText(text);
     return true;
@@ -269,6 +273,16 @@ async function copyInstallText(text) {
   return copied;
 }
 
+for (const button of queryAll('[data-copy-download-link]')) {
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const copied = await copyText(button.dataset.copyDownloadLink).catch(() => false);
+    for (const status of queryAll('[data-download-copy-status]')) {
+      status.textContent = copied ? '链接已复制，可发到电脑打开。' : '复制失败，请手动复制地址栏中的网址。';
+    }
+  });
+}
+
 for (const button of queryAll('[data-copy-install]')) {
   button.addEventListener?.('click', async () => {
     const key = button.dataset?.copyInstall;
@@ -277,7 +291,7 @@ for (const button of queryAll('[data-copy-install]')) {
 
     let copied = false;
     try {
-      copied = await copyInstallText(text);
+      copied = await copyText(text);
     } catch {
       copied = false;
     }

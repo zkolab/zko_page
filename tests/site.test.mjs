@@ -22,19 +22,8 @@ const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
-const allPublicPageFiles = [...pageFiles, 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'account.html', 'old-page.html'];
-const pixelPageFiles = ['index.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'skill.html', 'guide.html', 'docs.html', 'account.html'];
-const sharedPixelNavigation = [
-  ['首页', 'index.html'],
-  ['立即使用', 'index.html#quick-start'],
-  ['语音', 'voice.html'],
-  ['AI 一键配置', 'skill.html'],
-  ['下载', 'index.html#release-downloads'],
-  ['能力', 'index.html#quests'],
-  ['图鉴', 'index.html#gallery'],
-  ['使用说明', 'guide.html'],
-  ['文档', 'docs.html'],
-];
+const redesignedPages = [...pageFiles, 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
+const allPublicPageFiles = [...redesignedPages, 'account.html'];
 const buyerKitDir = 'buyer-kit-7q4m9x2k6p8n3r5v';
 const buyerPageFiles = [
   `${buyerKitDir}/index.html`,
@@ -102,20 +91,14 @@ function openingTags(html, tagName) {
   return html.match(new RegExp(`<${tagName}\\b[^>]*>`, 'gi')) ?? [];
 }
 
-function pixelNavigation(html) {
-  const nav = html.match(/<nav\b[^>]*class="[^"]*pixel-nav[^"]*"[^>]*>([^]*?)<\/nav>/i)?.[1];
-  assert.ok(nav, 'page should expose the shared pixel navigation');
-  return [...nav.matchAll(/<a\b([^>]*)>([^<]+)<\/a>/gi)].map((match) => ({
-    text: match[2].trim(),
-    href: attributeValue(`<a ${match[1]}>`, 'href'),
-    current: attributeValue(`<a ${match[1]}>`, 'aria-current'),
-  }));
-}
-
 test('required public files exist', () => {
   for (const path of [
     ...allPublicPageFiles,
     'styles.css',
+    'site.css',
+    'site.js',
+    'assets/circuit.svg',
+    'assets/images/zko-v3.png',
     'script.js',
     'account.js',
     'admin.html',
@@ -142,103 +125,40 @@ test('required public files exist', () => {
   ]) requireFile(path);
 });
 
-test('voice home routes free and premium visitors to separate pages', () => {
+test('voice home lets readers choose between separate free and premium pages', () => {
   const html = stripHtmlComments(read('voice.html'));
-  for (const phrase of [
-    '选择你的',
-    '语音版本',
-    '无需账户 · 简单直接',
-    '实时识别 · 智能成文',
-    '实时识别 / STREAMING',
-    '下载后直接使用',
-    '实时识别与口述整理',
-    '自动剔除口头词、重复与临时改口',
-    '九种写作与翻译模式、个人热词',
-    '使用手柄快捷键',
-    '软件可以单独使用',
-    '原始口述',
-    '高级版整理后',
-  ]) assert.match(html, new RegExp(escapeRegExp(phrase)));
-
+  assert.match(html, /AutoClipboard 语音输入/);
+  assert.match(html, /免费版 · 系统听写/);
+  assert.match(html, /高级版 · 识别与整理/);
   assert.match(html, /href="voice-free\.html"/);
-  assert.match(html, /href="voice-premium\.html"/);
+  assert.match(html, /href="voice-premium\.html(?:#how-it-works)?"/);
   assert.match(html, /href="index\.html#release-downloads"/);
   assert.match(html, /href="account\.html"/);
-  assert.match(html, /<del>[^<]+<\/del>/);
-  assert.doesNotMatch(html, /腾讯云官方说明/);
+  assert.doesNotMatch(html, /data-voice-mode=/);
 });
 
-test('free voice page stays simple and explains platform boundaries', () => {
+test('free voice page describes system dictation, account and platform boundaries', () => {
   const html = stripHtmlComments(read('voice-free.html'));
-  for (const phrase of [
-    '免费版，',
-    '打开就能用',
-    '不需要登录 ZKO 账户',
-    '不需要激活码或云端权益',
-    'Windows、macOS 直接使用系统听写',
-    'Microsoft 系统语音输入',
-    'macOS 系统听写',
-    'Ubuntu 暂无 AutoClipboard',
-    '设置一个键',
-    '高级版会省下整理时间',
-    '软件可以单独使用',
-  ]) assert.match(html, new RegExp(escapeRegExp(phrase)));
-
+  for (const phrase of ['免登录', 'Windows', 'macOS', 'Ubuntu 暂无', '不读取或保存系统听写正文']) {
+    assert.ok(html.includes(phrase), phrase);
+  }
   assert.match(html, /href="voice\.html"/);
   assert.match(html, /href="voice-premium\.html"/);
   assert.match(html, /href="index\.html#release-downloads"/);
   assert.doesNotMatch(html, /data-voice-mode=/);
 });
 
-test('premium voice page presents recognition, cleanup, modes, and product boundaries', () => {
+test('premium voice explains the real service and exposes a microphone-free mode demo', () => {
   const html = stripHtmlComments(read('voice-premium.html'));
-  for (const phrase of [
-    '你负责表达',
-    '它负责成文',
-    '全局快捷键',
-    '九种完整使用模式',
-    '去掉口头词',
-    '合并重复',
-    '采用改口后的表达',
-    '识别临时改口',
-    '重组松散指令',
-    '实时识别',
-    '快速响应',
-    '高精度整理',
-    '识别准确率',
-    '毫秒级时延',
-    '边说边出文字',
-    '边说边识别',
-    '识别效果更好',
-    '结果更准确可用',
-    'AI 与编程指令',
-    '技术清洗',
-    '通用整理',
-    '日常聊天',
-    '商务邮件',
-    '文档与笔记',
-    '会议纪要',
-    '翻译为中文',
-    '翻译为英文',
-    'DeepSeek 负责清理口语',
-    '高级语音识别基于腾讯云实时语音识别',
-    'ZKO 不接收录音',
-    '不记录正文',
-    '密钥不下发',
-    '实际可用状态以 AutoClipboard',
-  ]) assert.match(html, new RegExp(escapeRegExp(phrase)));
-
+  for (const phrase of ['实时识别', 'DeepSeek', '剪贴板', '热词', '权益有效', '不会开启麦克风', '客户端不会接收', '不记录转写']) {
+    assert.ok(html.includes(phrase), phrase);
+  }
   assert.match(html, /href="index\.html#release-downloads"/);
-  assert.match(html, /href="account\.html"/);
+  assert.match(html, /href="account\.html#plans"/);
   assert.match(html, /href="voice-free\.html"/);
   assert.match(html, /https:\/\/cloud\.tencent\.com\/product\/asr/);
-  assert.match(html, /data-voice-mode="tech"/);
-  assert.match(html, /data-voice-mode="ai"/);
-  assert.match(html, /data-voice-mode="translateZh"/);
-  assert.match(html, /data-voice-mode="translateEn"/);
-  assert.match(html, /data-voice-preview-title/);
-  assert.match(html, /<del>[^<]+<\/del>/);
-  assert.match(html, /<mark>[^<]+<\/mark>/);
+  assert.equal(openingTags(html, 'button').filter((tag) => hasAttribute(tag, 'data-voice-mode')).length, 9);
+  assert.match(html, /id="voice-output" role="tabpanel"/);
 });
 
 test('voice mode preview exposes all nine modes and updates the output', () => {
@@ -292,28 +212,25 @@ test('all pages expose the shared ZKO favicon', () => {
 test('all public pages credit ZKO Lab and reserve site rights', () => {
   for (const page of allPublicPageFiles) {
     const html = read(page);
-    assert.match(html, /Made by ZKO Lab/i, `${page} should credit ZKO Lab`);
+    assert.match(html, /ZKO Lab/i, `${page} should credit ZKO Lab`);
     assert.match(html, /All Rights Reserved/i, `${page} should reserve site rights`);
   }
 });
 
-test('pixel homepage keeps a substantial hero crop and reveals more product on scroll', () => {
-  const css = read('pixel-preview.css');
-  const script = read('pixel-preview.js');
-  assert.match(css, /min-height:\s*clamp\(760px,\s*74vw,\s*980px\)/);
-  assert.match(css, /@media \(min-width:\s*1600px\)/);
-  assert.match(css, /--hero-art-scale/);
-  assert.match(css, /object-fit:\s*contain/);
-  assert.match(css, /object-position:\s*right top/);
-  assert.match(script, /const isWideHero = \(\) => window\.innerWidth >= 1600/);
-  assert.match(script, /const progress = Math\.min\(1, Math\.max\(0, -rect\.top/);
-  assert.match(script, /requestAnimationFrame\(updateHeroArt\)/);
-  assert.match(script, /1\.12 - progress \* 0\.1/);
+test('homepage shows the supplied V3 art on a stationary mint circuit stage', () => {
+  const html = read('index.html');
+  const css = read('site.css');
+  assert.match(html, /src="assets\/images\/zko-v3\.png" width="900" height="1100"/);
+  assert.match(css, /\.home-hero[\s\S]*grid-template-columns:\s*minmax/);
+  assert.match(css, /url\("assets\/circuit\.svg"\)/);
+  assert.match(css, /\.hero-stage img\s*\{[^}]*object-fit:\s*contain;/);
+  assert.doesNotMatch(css, /\.hero-stage img\s*\{[^}]*rotate/);
+  assert.doesNotMatch(html, /pixel-preview\.js/);
 });
 
-test('home download station shows the current AutoClipboard app icon', () => {
+test('home download station displays the current AutoClipboard icon', () => {
   const html = read('index.html');
-  assert.match(html, /<img[^>]+class="pixel-download__app-icon"[^>]+src="assets\/autoclipboard-icon\.png\?v=20260812-rgb8"/i);
+  assert.match(html, /class="download-identity"><img src="assets\/autoclipboard-icon\.png\?v=20260812-rgb8"/i);
   assert.ok(statSync(fileUrl('assets/autoclipboard-icon.png')).size > 5_000);
 });
 
@@ -335,34 +252,26 @@ test('all pages expose the shared navigation destinations', () => {
   }
 });
 
-test('pixel pages keep one immutable top navigation and only change the current-page marker', () => {
-  const expected = sharedPixelNavigation.map(([text, href]) => ({ text, href }));
-  const expectedCurrent = new Map([
-    ['index.html', '首页'],
-    ['voice.html', '语音'],
-    ['voice-free.html', '语音'],
-    ['voice-premium.html', '语音'],
-    ['skill.html', 'AI 一键配置'],
-    ['guide.html', '使用说明'],
-    ['docs.html', '文档'],
-  ]);
-
-  for (const page of pixelPageFiles) {
-    const navigation = pixelNavigation(stripHtmlComments(read(page)));
-    assert.deepEqual(
-      navigation.map(({ text, href }) => ({ text, href })),
-      expected,
-      `${page} should keep the same navigation text, order, and destinations`,
-    );
-
-    const currentItems = navigation.filter(({ current }) => current === 'page').map(({ text }) => text);
-    const currentLabel = expectedCurrent.get(page);
-    assert.deepEqual(currentItems, currentLabel ? [currentLabel] : [], `${page} should only mark its current destination`);
+test('redesigned pages have a single short navigation and one header account entry', () => {
+  const expected = ['index.html#release-downloads', 'guide.html', 'voice.html', 'docs.html', 'pricing.html'];
+  for (const page of redesignedPages) {
+    const html = stripHtmlComments(read(page));
+    const header = html.match(/<header\b[^>]*class="site-header"[^>]*>([\s\S]*?)<\/header>/i)?.[1];
+    assert.ok(header, page);
+    const nav = header.match(/<nav\b[^>]*data-global-nav[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
+    assert.ok(nav, page);
+    const expectedHrefs = page === 'index.html' ? ['#release-downloads', ...expected.slice(1)] : expected;
+    assert.deepEqual(openingTags(nav, 'a').map((a) => attributeValue(a, 'href')), expectedHrefs, page);
+    const account = openingTags(header, 'a').filter((a) => hasAttribute(a, 'data-header-account'));
+    assert.equal(account.length, 1, page);
+    assert.equal(attributeValue(account[0], 'href'), 'account.html', page);
+    const menu = openingTags(header, 'button').find((a) => hasAttribute(a, 'data-menu-toggle'));
+    assert.match(header, new RegExp('id="' + attributeValue(menu, 'aria-controls') + '"'), page);
   }
 });
 
 test('pixel pages load the versioned account routing config', () => {
-  for (const page of pixelPageFiles) {
+  for (const page of allPublicPageFiles) {
     assert.match(
       read(page),
       /<script\b[^>]*src="account-config\.js\?v=20261224-homelab-account-v1"[^>]*>/i,
@@ -371,41 +280,18 @@ test('pixel pages load the versioned account routing config', () => {
   }
 });
 
-test('all pages expose a Gitee-first direct Windows download with GitHub backup', () => {
-  for (const page of pageFiles) {
-    const html = stripHtmlComments(read(page));
-    const anchors = openingTags(html, 'a');
-    assert.match(html, new RegExp(escapeRegExp(giteeReleaseUrl)), `${page} should link Gitee`);
-    assert.match(html, new RegExp(escapeRegExp(downloadUrl)), `${page} should link GitHub`);
-    const giteeDirectLinks = anchors.filter((tag) => hasAttribute(tag, 'data-windows-download-link'));
-    assert.ok(giteeDirectLinks.length >= 1, `${page} should expose a direct Windows download`);
-    for (const anchor of giteeDirectLinks) {
-      assert.equal(attributeValue(anchor, 'href'), giteeWindowsDownloadUrl);
-    }
-  }
-
+test('quick downloads prefer Gitee and keep the published GitHub fallback', () => {
   const home = stripHtmlComments(read('index.html'));
-  assert.match(home, /id=["']release-downloads["']/);
-  const releaseButtons = openingTags(home, 'a').filter((tag) =>
-    hasAttribute(tag, 'data-platform-recommendation-primary')
-      || hasAttribute(tag, 'data-platform-recommendation-fallback'),
-  );
-  assert.equal(releaseButtons.length, 3, 'homepage should expose a top-level primary download plus release primary and fallback buttons');
-  assert.deepEqual(
-    new Set(releaseButtons.map((tag) => attributeValue(tag, 'href'))),
-    new Set([giteeWindowsDownloadUrl, githubWindowsDownloadUrl]),
-  );
-  assert.equal(attributeValue(releaseButtons[0], 'href'), giteeWindowsDownloadUrl);
-  assert.match(home, /国内用户优先使用 Gitee/);
-
   const guide = stripHtmlComments(read('guide.html'));
-  const githubFallbacks = openingTags(guide, 'a').filter((tag) =>
-    hasAttribute(tag, 'data-windows-download-fallback'),
-  );
-  assert.ok(githubFallbacks.length >= 1, 'guide should expose a GitHub direct-download fallback');
-  for (const anchor of githubFallbacks) {
-    assert.equal(attributeValue(anchor, 'href'), githubWindowsDownloadUrl);
-  }
+  const skill = stripHtmlComments(read('skill.html'));
+  const windowsLinks = openingTags(home, 'a').filter((tag) => attributeValue(tag, 'data-platform-download') === 'windows');
+  const [primary, fallback] = windowsLinks;
+  assert.equal(attributeValue(primary, 'href'), giteeWindowsDownloadUrl);
+  assert.equal(attributeValue(fallback, 'href'), githubWindowsDownloadUrl);
+  assert.ok(guide.includes(giteeWindowsDownloadUrl));
+  assert.ok(guide.includes(githubWindowsDownloadUrl));
+  assert.ok(skill.includes(giteeWindowsDownloadUrl));
+  assert.match(skill, /href="index\.html#release-downloads"/);
 });
 
 test('both homepages expose automatic recommendations plus every desktop platform', () => {
@@ -424,6 +310,8 @@ test('both homepages expose automatic recommendations plus every desktop platfor
     assert.match(html, /data-platform-recommendation/);
     assert.match(html, /data-platform-recommendation-primary/);
     assert.match(html, /data-platform-recommendation-fallback/);
+    assert.match(html, /data-platform-recommendation hidden/);
+    assert.match(html, /data-copy-download-link="https:\/\/zkolab\.com\/#release-downloads"/);
     assert.match(html, /未公证[^<]{0,40}(?:DMG|预览版)|DMG[^<]{0,40}未公证/);
 
     for (const [key, download] of expectedDownloads) {
@@ -443,7 +331,7 @@ test('both homepages expose automatic recommendations plus every desktop platfor
     for (const selector of ['data-platform-recommendation-primary', 'data-platform-recommendation-fallback']) {
       const recommendation = anchors.find((tag) => hasAttribute(tag, selector));
       assert.ok(recommendation, `${page} should expose ${selector}`);
-      assert.equal(attributeValue(recommendation, 'download'), windowsFilename);
+      assert.equal(attributeValue(recommendation, 'href'), undefined);
       assert.equal(attributeValue(recommendation, 'target'), undefined);
     }
 
@@ -458,16 +346,24 @@ test('both homepages expose automatic recommendations plus every desktop platfor
   assert.match(legacyPreview, /rel="canonical" href="https:\/\/zkolab\.com\/"/);
 });
 
-test('download recommendation detects Windows, macOS, and Linux without hiding manual choices', () => {
+test('download recommendation removes desktop duplicates and leaves all choices on mobile and unknown systems', () => {
   const script = read('script.js');
   const cases = [
     { platform: 'Win32', expectedKey: 'windows', expectedName: 'Windows', expectedUrl: giteeWindowsDownloadUrl },
     { platform: 'MacIntel', expectedKey: 'macos', expectedName: 'macOS', expectedUrl: giteeMacosDownloadUrl },
     { platform: 'Linux x86_64', expectedKey: 'linux', expectedName: 'Ubuntu / Linux', expectedUrl: giteeLinuxDownloadUrl },
+    { platform: 'Linux armv8l', userAgent: 'Android Mobile', expectedKey: 'other' },
+    { platform: 'iPhone', userAgent: 'iPhone OS', expectedKey: 'other' },
+    { platform: 'MacIntel', userAgent: 'Macintosh; Intel Mac OS X', maxTouchPoints: 5, expectedKey: 'other' },
+    { platform: 'Linux x86_64', userAgentData: { platform: 'Linux', mobile: true }, expectedKey: 'other' },
+    { platform: 'Linux x86_64', userAgent: 'X11; CrOS x86_64', expectedKey: 'other' },
+    { platform: 'Unknown', expectedKey: 'other' },
   ];
 
   for (const testCase of cases) {
-    const panel = { setAttribute(name, value) { this[name] = value; } };
+    const panel = {};
+    const handoff = {};
+    const cards = ['windows', 'macos', 'linux'].map((downloadCard) => ({ dataset: { downloadCard } }));
     const eyebrow = { textContent: '' };
     const title = { textContent: '' };
     const detail = { textContent: '' };
@@ -481,6 +377,8 @@ test('download recommendation detects Windows, macOS, and Linux without hiding m
     const fallback = createDownloadLink();
     const selectors = new Map([
       ['[data-platform-recommendation]', [panel]],
+      ['[data-download-handoff]', [handoff]],
+      ['[data-download-card]', cards],
       ['[data-platform-recommendation-eyebrow]', [eyebrow]],
       ['[data-platform-recommendation-title]', [title]],
       ['[data-platform-recommendation-detail]', [detail]],
@@ -496,7 +394,12 @@ test('download recommendation detects Windows, macOS, and Linux without hiding m
     };
     const context = {
       document,
-      navigator: { platform: testCase.platform, userAgent: testCase.platform },
+      navigator: {
+        platform: testCase.platform,
+        userAgent: testCase.userAgent ?? testCase.platform,
+        maxTouchPoints: testCase.maxTouchPoints,
+        userAgentData: testCase.userAgentData,
+      },
       matchMedia() { return { matches: true }; },
       addEventListener() {},
       requestAnimationFrame(callback) { callback(); return 1; },
@@ -508,7 +411,15 @@ test('download recommendation detects Windows, macOS, and Linux without hiding m
     runInNewContext(`${script}\n;globalThis.__detectedPlatform = detectDownloadPlatform();`, context);
 
     assert.equal(context.__detectedPlatform, testCase.expectedKey);
-    assert.equal(panel['data-detected-platform'], testCase.expectedKey);
+    const desktop = testCase.expectedKey !== 'other';
+    assert.equal(panel.hidden, !desktop);
+    assert.equal(handoff.hidden, desktop);
+    for (const card of cards) assert.equal(card.hidden, card.dataset.downloadCard === testCase.expectedKey);
+    if (!desktop) {
+      assert.equal(primary.href, '');
+      assert.equal(fallback.href, '');
+      continue;
+    }
     assert.match(eyebrow.textContent, new RegExp(escapeRegExp(testCase.expectedName)));
     assert.match(title.textContent, new RegExp(escapeRegExp(testCase.expectedName)));
     assert.equal(primary.href, testCase.expectedUrl);
@@ -519,6 +430,24 @@ test('download recommendation detects Windows, macOS, and Linux without hiding m
     assert.equal(fallback.download, primary.download);
     assert.equal(fallback.target, undefined);
   }
+});
+
+test('download handoff copies the public installer page with its section anchor', async () => {
+  const url = 'https://zkolab.com/#release-downloads';
+  let click;
+  let clipboard;
+  const button = { hidden: true, dataset: { copyDownloadLink: url }, addEventListener(name, listener) { if (name === 'click') click = listener; } };
+  const status = {};
+  const selectors = new Map([['[data-copy-download-link]', [button]], ['[data-download-copy-status]', [status]]]);
+  runInNewContext(read('script.js'), {
+    document: { querySelectorAll: (selector) => selectors.get(selector) ?? [] },
+    navigator: { clipboard: { async writeText(value) { clipboard = value; } } },
+  });
+
+  assert.equal(button.hidden, false);
+  await click();
+  assert.equal(clipboard, url);
+  assert.match(status.textContent, /链接已复制/);
 });
 
 test('external links use safe new-window attributes', () => {
@@ -560,59 +489,42 @@ test('pages have unique titles, main landmarks, and skip links', () => {
     titles.push(title);
     assert.match(html, /<main\b[^>]*id="main-content"/i);
     assert.match(html, /<a\b[^>]*class="skip-link"[^>]*href="#main-content"/i);
-    assert.match(html, /<footer\b[^>]*class="(?:site-footer|pixel-footer)"/i);
+    assert.match(html, /<footer\b[^>]*class="(?:site-footer|pixel-footer)(?: [^"]*)?"/i);
   }
   assert.equal(new Set(titles).size, allPublicPageFiles.length, 'page titles should be unique');
 });
 
-test('account, guide, docs, and AI configuration routes use the shared pixel theme', () => {
-  const themedPages = [
-    ['account.html', '账户'],
-    ['guide.html', '使用说明'],
-    ['docs.html', '文档'],
-    ['skill.html', 'AI 一键配置'],
-  ];
+test('production account redirect runs before the existing local account resources', () => {
+  const html = read('account.html');
+  const early = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(early);
+  assert.ok(html.indexOf(early) < html.indexOf('assets/vendor/cloudbase'));
+  assert.ok(html.indexOf(early) < html.indexOf('pixel-preview.css'));
+  assert.ok(html.indexOf('account-config.js') < html.indexOf(early));
 
-  for (const [page, currentLabel] of themedPages) {
-    const html = stripHtmlComments(read(page));
-    assert.match(html, /<body\b[^>]*class="[^"]*pixel-site[^"]*pixel-subpage[^"]*"/i);
-    assert.match(html, /<link\b[^>]*href="pixel-preview\.css\?v=20260813-docs-center-v1"[^>]*>/i);
-    assert.match(html, /<script\b[^>]*src="pixel-preview\.js\?v=20260812-theme-deck-v1"[^>]*>/i);
-    assert.match(html, /<header\b[^>]*class="pixel-header"/i);
-    assert.match(html, /<footer\b[^>]*class="pixel-footer"/i);
-    assert.match(html, new RegExp(`<a\\b[^>]*aria-current="page"[^>]*>${escapeRegExp(currentLabel)}<\\/a>|<a\\b[^>]*aria-current="page"[^>]*data-header-account`, 'i'));
+  const config = { hostedAccountUrl: 'https://account.zkolab.com/account.html', hostedAccountVersion: 'new' };
+  for (const hostname of ['zkolab.com', 'www.zkolab.com', 'account.zkolab.com', 'localhost']) {
+    const destinations = [];
+    const location = {
+      hostname, search: '?desktop=1&state=a%2Bb&v=original&next=%2Fguide&next=%2Fdocs',
+      hash: '#plans', replace(dest) { destinations.push(dest); },
+    };
+    runInNewContext(early, { URL, location, ZKO_ACCOUNT_CONFIG: config });
+    assert.deepEqual(destinations, ['zkolab.com', 'www.zkolab.com'].includes(hostname)
+      ? [config.hostedAccountUrl + location.search + location.hash] : []);
   }
-
-  const home = stripHtmlComments(read('index.html'));
-  assert.match(home, /href="guide\.html"[^>]*>使用说明<\/a>/i);
-  assert.match(home, /href="docs\.html"[^>]*>文档<\/a>/i);
-  assert.match(home, /href="skill\.html"/i);
-  assert.match(home, /href="account\.html"/i);
 });
 
-test('documentation center exposes six complete areas and mirrored canonical sources', () => {
+test('documentation center keeps all six reference areas and both document mirrors', () => {
   const html = stripHtmlComments(read('docs.html'));
-  for (const phrase of [
-    'Getting Started',
-    'Using',
-    'Features',
-    'Guides and Tutorials',
-    'Developer Guide',
-    'Reference',
-    '5 分钟完成首次连接',
-    'ZH-CN ↔ EN',
-    '短路径在官网，完整正文在发布仓库',
-  ]) assert.match(html, new RegExp(escapeRegExp(phrase)));
-
-  const cards = [...html.matchAll(/<article class="docs-card"[^>]*>([^]*?)<\/article>/gi)];
-  assert.equal(cards.length, 6);
-  for (const [, card] of cards) {
-    assert.match(card, /<h3>/);
-    assert.match(card, /<ul>/);
-    assert.match(card, /href="https:\/\/(?:gitee\.com|github\.com)\//);
+  for (const slug of ['getting-started', 'using', 'features', 'guides-and-tutorials', 'developer-guide', 'reference']) {
+    assert.ok(html.includes('/docs/zh-CN/' + slug + '/index.md'), slug);
   }
-  assert.match(html, /docs\/zh-CN\/index\.md/);
-  assert.match(html, /docs\/en\/index\.md/);
+  assert.ok(html.includes(giteeReleaseUrl + '/blob/main/docs/zh-CN/index.md'));
+  assert.ok(html.includes(downloadUrl + '/blob/main/docs/zh-CN/index.md'));
+  assert.ok(html.includes(downloadUrl + '/blob/main/docs/en/index.md'));
+  assert.match(html, /href="guide\.html#quick-start"/);
+  assert.match(html, /href="guide\.html#troubleshooting"/);
 });
 
 test('account page exposes password login by email, username or phone plus OTP fallback and registration', () => {
@@ -827,13 +739,13 @@ test('vendored CloudBase SDK is local, pinned, and carries license notices', () 
   assert.match(read('assets/vendor/cloudbase-3.7.1.LICENSE.txt'), /Apache License/);
 });
 
-test('all pixel page headers use the supplied vector ZKO logo', () => {
-  for (const file of pixelPageFiles) {
-    const html = read(file);
-    assert.match(html, /class="pixel-brand__logo"/);
-    assert.match(html, /src="ZKO_logo_vector\.svg"/);
-    assert.doesNotMatch(html, /<span class="pixel-brand__mark">ZKO<\/span>/);
+test('public headers use the supplied ZKO mark with an accessible home link', () => {
+  for (const page of redesignedPages) {
+    const html = read(page);
+    assert.match(html, /class="site-brand" href="index\.html" aria-label="ZKOLAB 字库首页"/, page);
+    assert.match(html, /src="assets\/favicon-pixel\.png[^"]*"/, page);
   }
+  assert.match(read('account.html'), /src="ZKO_logo_vector\.svg"/);
 });
 
 test('header logo is converted to a high-contrast light mark', () => {
@@ -842,63 +754,28 @@ test('header logo is converted to a high-contrast light mark', () => {
   assert.match(logoRule, /filter:\s*brightness\(0\)\s+invert\(1\)/);
 });
 
-test('homepage presents a technical setup guide', () => {
+test('homepage takes users straight to download, pairing help, and key product routes', () => {
   const html = stripHtmlComments(read('index.html'));
-  for (const id of ['overview', 'voice-feature', 'profile-controls', 'manifesto-title', 'quests', 'gallery', 'release-downloads']) {
-    assert.match(html, new RegExp(`id=["']${id}["']`), `homepage should expose #${id}`);
-  }
-  assert.match(html, /编程手柄<br><em>使用指南/);
-  assert.match(html, /INPUT MAPPING/);
-  assert.match(html, /四枚实体宏键/);
-  assert.match(html, /Agent 状态/);
-  assert.match(html, /AutoClipboard/);
-  assert.match(html, /说出来，/);
-  assert.match(html, /直接变成好文字/);
-  assert.match(html, /免费版调用系统听写/);
-  assert.match(html, /高级版边说边识别/);
-  assert.match(html, /href="voice\.html"/);
-  assert.match(html, /href="voice-premium\.html"/);
-  assert.match(html, /pixel-voice-feature__demo/);
-  assert.match(html, /GAUSS · COMPUTE · EINSTEIN/);
-  assert.match(html, /系统相对鼠标增量/);
-  assert.match(html, /NO ABSOLUTE CURSOR WARP/);
-  assert.match(html, /逐帧重锚/);
-  assert.match(html, /双阈值死区/);
-  assert.match(html, /pixel-hero\.webp/);
-  assert.match(html, /product-macros\.webp/);
-  assert.match(html, /product-status\.webp/);
-  assert.match(html, /old-page\.html/);
+  const ids = ['overview', 'quick-start', 'voice-feature', 'voice-feature-title', 'profile-controls',
+    'profile-controls-title', 'manifesto-title', 'quests', 'gallery', 'gallery-title', 'release-downloads'];
+  for (const id of ids) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.match(html, /class="button primary" href="#release-downloads"/);
+  assert.match(html, /href="guide\.html#quick-start"/);
+  assert.match(html, /CommunistKB-XXXX/);
+  assert.match(html, /<code>PAIR<\/code>/);
+  assert.match(html, /<code>LINK<\/code>/);
+  for (const page of ['voice', 'pricing', 'skill']) assert.ok(html.includes('href="' + page + '.html"'), page);
+  assert.match(read('docs.html'), /<a href="old-page.html">经典版存档<\/a>/);
 });
 
-test('profile control update documents the shipped default mappings and drift guard', () => {
-  const home = stripHtmlComments(read('index.html'));
+test('the control guide retains shipped Profile mappings and drift guard details', () => {
+  const menu = read('index.html');
   const guide = stripHtmlComments(read('guide.html'));
-  const css = read('pixel-preview.css');
-
+  assert.match(menu, /href="guide\.html#controls"/);
   for (const phrase of [
-    '四向导航',
-    '语音与审批',
-    '手柄变成相对鼠标',
-    'HOLD MOVE',
-    'L.CLICK',
-    'RELATIVE_MOUSE ONLINE',
-  ]) assert.match(home, new RegExp(escapeRegExp(phrase)));
-
-  for (const phrase of [
-    'Gauss、Compute 与 Einstein 的专用控制',
-    '接受审批',
-    '拒绝审批',
-    '按住移动鼠标',
-    '系统相对鼠标',
-    '不是演讲光圈',
-    '启动/停止双阈值',
-    '松开后立即停止',
-    '没有审批请求时会安全地不执行任何操作',
-  ]) assert.match(guide, new RegExp(escapeRegExp(phrase)));
-
-  assert.match(css, /\.pixel-profile-feature\s*\{/);
-  assert.match(css, /\.pixel-profile-card--einstein\s*\{/);
-  assert.match(css, /grid-template-columns:\s*repeat\(3,/);
+    'Gauss、Compute 与 Einstein 的专用控制', '接受审批', '拒绝审批', '按住移动鼠标',
+    '系统相对鼠标', '不是演讲光圈', '启动/停止双阈值', '松开后立即停止', '没有审批请求时会安全地不执行任何操作',
+  ]) assert.ok(guide.includes(phrase), phrase);
 });
 
 test('current public surfaces use the ZKO 字库 brand name', () => {
@@ -911,7 +788,7 @@ test('current public surfaces use the ZKO 字库 brand name', () => {
   ];
   const combined = currentFiles.map((file) => read(file)).join('\n');
   assert.match(combined, /ZKO 字库/);
-  assert.match(read('index.html'), /字库控制台/);
+  assert.match(read('index.html'), /V3 蓝牙编程手柄/);
   assert.match(read('script.js'), /ZKO 字库一键配置/);
   assert.doesNotMatch(combined, /苍虬|苍穹/);
 });
@@ -926,8 +803,7 @@ test('shared account header uses the pixel favicon when no custom avatar exists'
 test('classic homepage remains available as a separate archived page', () => {
   const html = stripHtmlComments(read('old-page.html'));
   assert.match(html, /<title>字库 ZKO · 经典版主页<\/title>/);
-  assert.match(html, /href=["']index\.html["'][^>]*>像素主页<\/a>/);
-  assert.match(html, /href=["']old-page\.html["'][^>]*aria-current=["']page["']/);
+  assert.match(html, /href=["']index\.html["'][^>]*>返回首页<\/a>/);
   for (const id of ['overview', 'macros', 'status', 'software', 'compatibility', 'support']) {
     assert.match(html, new RegExp(`id=["']${id}["']`), `classic homepage should preserve #${id}`);
   }
@@ -980,86 +856,32 @@ test('pixel shop stylesheet defines responsive player-store layouts', () => {
   assert.match(css, /@media \(max-width:\s*700px\)/);
 });
 
-test('guide explains supported operating systems and package choices', () => {
+test('guide identifies the relevant package and first-use boundaries for every OS', () => {
   const html = stripHtmlComments(read('guide.html'));
-  const platformCards = html.match(/<article class=["']platform-status-card["'][^>]*>[\s\S]*?<\/article>/gi) ?? [];
-  assert.equal(platformCards.length, 3, 'guide should expose one status card per platform');
-
-  const windowsCard = platformCards.find((card) => /<h3>Windows<\/h3>/i.test(card));
-  const ubuntuCard = platformCards.find((card) => /<h3>Ubuntu<\/h3>/i.test(card));
-  const macCard = platformCards.find((card) => /<h3>macOS<\/h3>/i.test(card));
-  assert.ok(windowsCard, 'guide should expose a Windows status card');
-  assert.ok(ubuntuCard, 'guide should expose an Ubuntu status card');
-  assert.ok(macCard, 'guide should expose a macOS status card');
-  assert.match(windowsCard, /support-badge--stable[^>]*>成熟测试/);
-  assert.match(ubuntuCard, /support-badge--stable[^>]*>成熟测试/);
-  assert.match(macCard, /support-badge--testing[^>]*>测试中/);
-  assert.doesNotMatch(macCard, /成熟测试/, 'macOS must not be described as mature');
-  assert.match(html, /AutoClipboardSetup-&lt;version&gt;\.exe/);
-  assert.match(html, /auto-clipboard_&lt;version&gt;_&lt;arch&gt;\.deb/);
-  assert.match(html, /AutoClipboard-&lt;version&gt;-macOS\.dmg/);
-  assert.match(html, /CH343[\s\S]{0,220}Windows/);
+  assert.match(html, /Windows 10 \/ 11[\s\S]*?x64 EXE/);
+  assert.match(html, /Ubuntu \/ Debian[\s\S]*?amd64 DEB/);
+  assert.match(html, /macOS Apple Silicon[\s\S]*?未公证预览 DMG/);
+  assert.match(html, /首次使用只需桌面安装包/);
+  assert.match(html, /日常蓝牙配对无需安装 CH343/);
+  assert.ok(html.includes(officialDriverUrl));
+  assert.match(html, /href="index\.html#release-downloads"/);
 });
 
-test('guide presents a plain-language beginner flow and symptom-first help', () => {
+test('guide keeps connection success signals and symptom-first legacy anchors', () => {
   const html = stripHtmlComments(read('guide.html'));
-  const quickStart = html.match(/<ol class=["']step-list["'][^>]*>([\s\S]*?)<\/ol>/i)?.[1] ?? '';
-  const steps = quickStart.match(/<li><span>\d<\/span>[\s\S]*?<\/li>/gi) ?? [];
-  assert.equal(steps.length, 6, 'quick start should contain exactly six steps');
-  const successSignals = [
-    '下载完成',
-    '应用列表里看到 AutoClipboard',
-    '小屏亮起',
-    '已连接',
-    'LINK',
-    '能产生输入',
-  ];
-  for (const [index, signal] of successSignals.entries()) {
-    assert.match(steps[index], new RegExp(escapeRegExp(signal)), `step ${index + 1} should explain what success looks like`);
-  }
-  assert.doesNotMatch(steps[1], /启动 AutoClipboard/);
-  assert.match(steps[5], /能产生输入[\s\S]*再启动 AutoClipboard/);
-  for (const phrase of [
-    '第一次使用，从这里开始',
-    '选择你的系统',
-    '6 步完成首次使用',
-    'CommunistKB-XXXX',
-    'BLE Hosts',
-    '3 个主机槽位',
-    '只在旧电脑上点击“断开”不会自动切换手柄槽位',
-    '找到目标电脑对应的',
-    'SAVED',
-    'EMPTY',
-    '120 秒内',
-    'WAIT → LINK',
-    '开机时按住中键约 5 秒会清空全部槽位',
-    '电脑仍可能保留旧密钥',
-    '清空手柄槽位后，macOS 显示 PAIR 仍连接失败',
-    '忽略此设备',
-    '从另一台电脑切换后，新电脑连接不上',
-    'PAIR',
-    'LINK',
-    'WAIT',
-    '在纯文本输入框中测试',
-    '基础蓝牙宏不依赖 AutoClipboard',
-    '宏键能输入，但 AutoClipboard 显示未连接',
-    'Right Alt',
-    'Ctrl+V',
-    'Agent 状态（编程助手当前处于工作、等待或完成等状态）',
-    '惯性测量单元（IMU）',
-    'Windows CH343 官方驱动',
-  ]) {
-    assert.match(html, new RegExp(escapeRegExp(phrase)), `guide should mention ${phrase}`);
+  const section = html.match(/<section\b[^>]*id="quick-start"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  assert.match(section, /<code>PAIR<\/code>[\s\S]*CommunistKB-XXXX[\s\S]*<code>LINK<\/code>[\s\S]*记事本/);
+  for (const phrase of ['SAVED', 'EMPTY', 'WAIT', 'PAIR', 'LINK', 'CH343', 'COM 端口', 'Ubuntu 蓝牙列表只显示无名地址', '宏键能输入，但 AutoClipboard 显示未连接']) {
+    assert.ok(html.includes(phrase), phrase);
   }
   for (const id of ['platforms', 'quick-start', 'hardware', 'bluetooth', 'multi-host', 'controls', 'software', 'troubleshooting']) {
-    assert.match(html, new RegExp(`id=["']${id}["']`), `guide should expose #${id}`);
+    assert.ok(html.includes('id="' + id + '"'), id);
   }
-  assert.match(html, new RegExp(escapeRegExp(officialDriverUrl)));
 });
 
 test('guide maps the approved wheel and macro figures to their matching explanations', () => {
   const html = stripHtmlComments(read('guide.html'));
-  const controls = html.match(/<section id=["']controls["'][^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? '';
+  const controls = html.match(/<details\b[^>]*id=["']controls["'][^>]*>([\s\S]*?)<\/details>/i)?.[1] ?? '';
   const profileCopy = '默认的 Vibe Coding Profile 将四枚按键设置为 Right Alt、Enter、Ctrl+V 和 Ctrl+Alt+0。这四个按键都可以在 AutoClipboard 中重新配置。';
 
   assert.match(controls, /波轮与小屏操作[\s\S]*data-source-figure=["']21\.png["'][\s\S]*assets\/images\/guide-hardware\.jpg/);
@@ -1096,21 +918,17 @@ test('software screenshot assets retain approved sizes and dimensions when displ
   }
 });
 
-test('all page images are local, accessible, dimensioned, and present', () => {
-  for (const page of pageFiles) {
+test('all images are local and dimensioned, with alt text on content images', () => {
+  for (const page of redesignedPages) {
     const html = stripHtmlComments(read(page));
-    const images = openingTags(html, 'img');
-    assert.ok(images.length >= 2, `${page} should contain product or guide imagery`);
-
-    for (const image of images) {
+    for (const image of openingTags(html, 'img')) {
       const src = attributeValue(image, 'src');
       const alt = attributeValue(image, 'alt');
-      const width = attributeValue(image, 'width');
-      const height = attributeValue(image, 'height');
-      assert.ok(src && !/^https?:\/\//i.test(src), `${page} image should be local: ${src}`);
-      assert.ok(alt?.trim(), `${page} image should have useful alt text`);
-      assert.match(width ?? '', /^\d+$/, `${src} should declare numeric width`);
-      assert.match(height ?? '', /^\d+$/, `${src} should declare numeric height`);
+      assert.ok(src && !/^https?:\/\//i.test(src), page);
+      assert.match(attributeValue(image, 'width') ?? '', /^\d+$/, src);
+      assert.match(attributeValue(image, 'height') ?? '', /^\d+$/, src);
+      assert.notEqual(alt, undefined, src);
+      if (src.startsWith('assets/images/')) assert.ok(alt.trim(), src);
       requireFile(src);
     }
   }
@@ -1125,13 +943,12 @@ test('pages do not copy DJI-hosted media or brand assets', () => {
   }
 });
 
-test('homepage hero replaces third-party marks with a disclosed ZKO visual composite', () => {
+test('homepage hero depicts the ZKO hand controller without accessory imagery', () => {
   const html = stripHtmlComments(read('index.html'));
-  assert.match(html, /pixel-hero\.webp\?v=20260812-white-zko-mic-mark/);
-  assert.match(html, /麦克风仅作搭配示意/);
-  assert.match(html, /白色 ZKO 标志为视觉合成/);
-  assert.match(html, /不代表该麦克风由 ZKO 生产/);
-  assert.doesNotMatch(html, />\s*(?:DJI|大疆)\s*</i);
+  const hero = html.match(/<figure class="hero-stage">([\s\S]*?)<\/figure>/)?.[1] ?? '';
+  assert.match(hero, /assets\/images\/zko-v3\.png/);
+  assert.match(hero, /alt="[^"]*字库 V3 手柄/);
+  assert.doesNotMatch(hero, /麦克风|DJI|大疆|pixel-hero/);
 });
 
 test('styles define flagship layouts, responsive behavior, focus, and reduced motion', () => {
@@ -1219,28 +1036,17 @@ test('script defines reviewed release destinations', () => {
   assert.equal(githubWindowsLinks[0].target, undefined);
 });
 
-test('homepage links the prominent Agent install flow and Skill page keeps it copyable', async () => {
+
+test('homepage links the Agent setup page and installation requests remain copyable', async () => {
   const home = stripHtmlComments(read('index.html'));
   const skill = stripHtmlComments(read('skill.html'));
-  const skillPromptIndex = home.indexOf('data-copy-install="agent-prompt"');
-  const manualDownloadIndex = home.indexOf('data-platform-recommendation-primary');
-  const apiPromptIndex = home.indexOf('data-copy-install="api-prompt"');
-  assert.match(home, /复制一句话/);
-  assert.match(home, /有 Agent/);
-  assert.match(home, /通常不需要你先手动下载安装包/);
-  assert.match(home, /没有 Agent？手动下载/);
-  assert.match(home, /data-platform-recommendation-primary/);
-  assert.match(home, /data-copy-install=["']api-prompt["']/);
-  assert.match(home, /data-copy-install=["']agent-prompt["']/);
-  assert.ok(skillPromptIndex >= 0 && skillPromptIndex < manualDownloadIndex, 'Agent prompt should appear before manual download');
-  assert.ok(manualDownloadIndex < apiPromptIndex, 'manual download should appear before optional API setup');
-  assert.match(home, /复制给我的 Agent/);
-  assert.match(home, /data-copy-status/);
-  assert.match(home, /href=["']skill\.html["']/);
-  assert.match(read('script.js'), /'api-prompt'/);
-  assert.match(read('script.js'), /不要让我把真实 API Key 发到聊天里/);
+  assert.match(home, /href="skill\.html"/);
+  assert.match(home, /href="#release-downloads"/);
+  assert.match(skill, /data-copy-install="agent-prompt"/);
+  assert.match(skill, /data-copy-install="codex-gitee"/);
+  assert.match(skill, /data-copy-install="codex-github"/);
+  assert.match(skill, /data-copy-install="all-agents"/);
   assert.match(skill, /zko-ai-coding-handle@zko-lab/);
-  assert.match(skill, /--agent '\*' -g -y --copy/);
   assert.match(skill, /Gitee 国内源/);
 
   let clickHandler;

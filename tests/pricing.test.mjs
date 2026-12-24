@@ -9,7 +9,8 @@ test('One entrypoints point to the account portal and avoid the retired store', 
   assert.match(read('account.html'), /https:\/\/account\.zkolab\.com\/assets\/one\/index\.html/)
   assert.match(pricing,/href="https:\/\/account\.zkolab\.com\/assets\/one\/index\.html#register"/)
   assert.match(pricing,/href="https:\/\/account\.zkolab\.com\/assets\/one\/index\.html"/)
-  assert.doesNotMatch(pricing, /<form|<script|shop\.html|checkout|openai\.com|api[_-]?key|goofish\.com/i)
+  assert.doesNotMatch(pricing, /<form|shop\.html|checkout|openai\.com|api[_-]?key|goofish\.com/i)
+  assert.equal((pricing.match(/href="https:\/\/account\.zkolab\.com\/assets\/one\/index\.html"/g) ?? []).length, 2)
 })
 test('Trial is one-time, verified and Codex only, monthly plans are display-only', () => {
   const cards = [...pricing.matchAll(/<article\b[^>]*>([\s\S]+?)<\/article>/g)].map(m=>m[1])
@@ -26,5 +27,5 @@ test('Trial is one-time, verified and Codex only, monthly plans are display-only
     assert.match(cards[i],/<button[^>]* disabled[^>]*>暂未开放购买/)
     assert.doesNotMatch(cards[i],/<a\s|\$[0-9]|¥[0-9]/)
   }
-  assert.match(read('pricing.css'),/prefers-reduced-motion/)
+  assert.match(read('site.css'),/prefers-reduced-motion/)
 })
