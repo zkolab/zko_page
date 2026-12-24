@@ -200,9 +200,9 @@ try {
   if (handedOff) {
     initialAccountProfile = decodeAccountProfile(handedOff) || initialAccountProfile;
     current.searchParams.delete('_zko_profile');
-    history.replaceState?.(null, '', current.href);
     if (initialAccountProfile) persistAccountProfile(initialAccountProfile);
   }
+  if (signedOut || handedOff) history.replaceState?.(null, '', current.href);
 } catch { /* URL cleanup is best effort. */ }
 renderHeaderAccount(initialAccountProfile || { signedIn: false });
 
@@ -329,9 +329,19 @@ if (
     }
   };
 
-  menuButton.addEventListener('click', () => {
-    setMenuOpen(menuButton.getAttribute?.('aria-expanded') !== 'true');
+  menuButton.addEventListener('click', (event) => {
+    const opening = menuButton.getAttribute?.('aria-expanded') !== 'true';
+    setMenuOpen(opening);
+    // In the collapsed header, navigation links precede their toggle in the DOM.
+    if (opening && event?.detail === 0) globalNav.querySelector?.('a')?.focus();
   });
+
+  function closeOutsideMenu(event) {
+    if (menuButton.getAttribute?.('aria-expanded') !== 'true') return;
+    if (!globalNav.contains(event.target) && !menuButton.contains(event.target)) setMenuOpen(false);
+  }
+  document.addEventListener('focusin', closeOutsideMenu);
+  document.addEventListener('click', closeOutsideMenu);
 
   for (const link of globalNav.querySelectorAll?.('a') ?? []) {
     link.addEventListener?.('click', () => setMenuOpen(false));

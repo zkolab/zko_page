@@ -270,7 +270,38 @@ test('redesigned pages have a single short navigation and one header account ent
   }
 });
 
-test('pixel pages load the versioned account routing config', () => {
+test('mobile menu supports keyboard entry, Escape and leaving the header', () => {
+  let expanded = 'false', focused, toggle;
+  const listeners = {};
+  const button = {
+    getAttribute: () => expanded,
+    setAttribute(name, value) { if (name === 'aria-expanded') expanded = value; },
+    addEventListener(type, handler) { if (type === 'click') toggle = handler; },
+    contains: target => target === button,
+    focus() { focused = button; },
+  };
+  const link = { focus() { focused = link; } };
+  const nav = { querySelector: () => link, contains: target => target === link };
+  const document = {
+    querySelector: selector => ({ '[data-global-nav]': nav, '[data-menu-toggle]': button })[selector],
+    querySelectorAll: () => [],
+    addEventListener(name, handler) { listeners[name] = handler; },
+  };
+  runInNewContext(read('script.js'), {document});
+  toggle({detail: 0});
+  assert.equal(expanded, 'true');
+  assert.equal(focused, link);
+  listeners.keydown({key: 'Escape'});
+  assert.equal(expanded, 'false');
+  assert.equal(focused, button);
+  toggle({detail: 1});
+  listeners.click({target: link});
+  assert.equal(expanded, 'true');
+  listeners.focusin({target: {}});
+  assert.equal(expanded, 'false');
+});
+
+test('public pages load the versioned account routing config', () => {
   for (const page of allPublicPageFiles) {
     assert.match(
       read(page),
@@ -1043,6 +1074,7 @@ test('homepage links the Agent setup page and installation requests remain copya
   assert.match(home, /href="skill\.html"/);
   assert.match(home, /href="#release-downloads"/);
   assert.match(skill, /data-copy-install="agent-prompt"/);
+  assert.match(skill, /data-copy-install="api-prompt"/);
   assert.match(skill, /data-copy-install="codex-gitee"/);
   assert.match(skill, /data-copy-install="codex-github"/);
   assert.match(skill, /data-copy-install="all-agents"/);
@@ -1087,6 +1119,9 @@ test('homepage links the Agent setup page and installation requests remain copya
   assert.match(copiedText, /Lijinzh\/Communist-Manifesto-Releases/);
   assert.equal(button.textContent, '已复制，粘贴给 Agent');
   assert.match(status.textContent, /安装内容已复制/);
+  button.dataset.copyInstall = 'api-prompt';
+  await clickHandler();
+  assert.match(copiedText, /不要让我把真实 API Key 发到聊天里/);
 });
 
 test('script color selector updates pressed state and selected label', () => {
