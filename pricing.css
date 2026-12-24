@@ -1,0 +1,106 @@
+:root{
+  font:16px/1.55 Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --text:#142c29;--muted:#536963;--accent:#007365;--bg:#f7f9f7;--paper:#fff;
+  --rule:#dce6e2;--mint:#e0f5ed;--gray:#eef2f0;--neutral:#546b65;--line:#8ecdba;
+  color:var(--text);background:var(--bg)
+}
+*{box-sizing:border-box}
+body{margin:0;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse 50% 460px at 50% 0,#dff4ed96,transparent)}
+p,h1,h2,ul{margin:0}
+a{color:inherit;text-decoration:none}
+a:not(.button,.brand):hover{text-decoration:underline;text-underline-offset:.23em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header,footer{width:min(1200px,92%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}
+header{display:grid;grid-template-columns:1fr auto 1fr}
+.brand,nav,.button,.card-top,.eyebrow,.price,li{display:flex;align-items:center}
+.brand{font-size:21px;letter-spacing:-.05em;gap:5px;font-weight:750;justify-self:start}
+.brand span{font-weight:500;color:var(--accent)}
+.brand svg{width:35px;fill:#008371;margin-right:6px}
+nav{font-size:14px;gap:32px;color:var(--muted)}
+[aria-current=page]{color:var(--accent);font-weight:650}
+.button{justify-content:center;gap:9px;border-radius:14px;min-height:49px;font:inherit;font-weight:600;text-align:center;transition:transform .18s,background .18s}
+.button span{font-size:16px}
+.button.outline{font-size:14px;min-height:40px;padding:0 18px;border:1px solid var(--rule);background:var(--paper);justify-self:end}
+a.button:hover{transform:translateY(-2px)}
+.button.outline:hover{border-color:var(--line)}
+main{width:min(1120px,92%);margin:auto}
+.intro{text-align:center;padding:50px 0 42px}
+.eyebrow{justify-content:center;gap:10px;font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+.eyebrow span{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px var(--mint)}
+h1{font-size:clamp(34px,4.4vw,54px);line-height:1.2;letter-spacing:-.05em;margin:17px auto 16px}
+h1+p{font-size:18px;text-wrap:balance}
+strong{color:var(--accent)}
+.quiet,.card>p,.note,.faq p,footer{color:var(--muted)}
+.quiet{font-size:14px;margin-top:6px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{display:flex;flex-direction:column;min-width:0;padding:30px 31px 28px;background:var(--paper);border:1px solid var(--rule);border-radius:26px;box-shadow:0 9px 32px #1e493706}
+.trial{background:linear-gradient(156deg,var(--mint),var(--paper) 66%);border-color:var(--line);box-shadow:0 12px 42px #1675530e}
+.card-top{justify-content:space-between}
+.card svg{width:40px;color:var(--accent)}
+.card:nth-child(2) svg{color:#6676be}
+.card:nth-child(3) svg{color:#997043}
+.wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{background:var(--gray);color:var(--neutral);padding:4px 12px;border-radius:24px;font-size:12px;font-weight:600}
+.trial .tag{background:#007668;color:#fff}
+h2{font-size:30px;line-height:1.25;letter-spacing:-.035em}
+.card h2{margin:18px 0 7px}
+.card>p{font-size:14px}
+.price{gap:12px;align-items:baseline;margin:22px 0 4px;min-height:60px}
+.price b{font-size:50px;line-height:60px;letter-spacing:-.045em;font-weight:650}
+.price.pending b{font-size:35px}
+.price span{font-size:14px;color:var(--muted)}
+.card p.credits{font-size:15px;color:var(--text)}
+.action{margin:23px 0;background:#007768;color:white;border:none}
+.action:disabled{background:var(--gray);color:var(--neutral);opacity:1;cursor:default}
+.trial .action:hover{background:#00594f}
+ul{display:grid;gap:11px;list-style:none;font-size:14px;border-top:1px solid var(--rule);padding:22px 0 0}
+li{gap:11px;align-items:flex-start}
+li::before{content:"";flex:0 0 auto;width:10px;height:5px;border:solid var(--accent);border-width:0 0 1.7px 1.7px;transform:rotate(-45deg);margin:6px 2px 0}
+.note{text-align:center;font-size:14px;margin:28px 0}
+.note a,.faq a{color:var(--accent);font-weight:600}
+.faq{display:grid;grid-template-columns:1fr 2fr;gap:24px;padding:64px 0 90px;border-top:1px solid var(--rule);margin-top:76px}
+.faq h2{font-size:34px}
+details{border-bottom:1px solid var(--rule);padding-bottom:21px}
+details+details{padding-top:21px}
+summary{cursor:pointer;list-style:none;font-size:17px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+.faq p{font-size:15px;line-height:1.9;margin-top:14px;padding-right:35px}
+footer{font-size:13px;padding:28px 0 36px;border-top:1px solid var(--rule);flex-wrap:wrap}
+footer a:first-child{margin-right:auto}
+@media(max-width:1000px){.card{padding:24px 20px}.plans{gap:12px}.card>p,li{font-size:13px}.card p.credits{font-size:14px}}
+@media(max-width:800px){
+  header{display:flex;gap:12px;padding:18px 0}
+  .brand{font-size:18px}
+  .brand svg{width:30px}
+  .button.outline{font-size:13px;padding:0 13px;margin-left:auto}
+  nav{display:none}
+  .intro{padding:34px 0 28px}
+  h1{margin:14px auto}
+  h1+p{font-size:16px}
+  .quiet{font-size:13px}
+  .plans,.faq{grid-template-columns:1fr}
+  main{max-width:480px}
+  .plans{gap:18px}
+  .card{padding:24px;border-radius:21px}
+  .card h2{font-size:26px;margin:14px 0 5px}
+  .price{margin-top:15px;min-height:48px}
+  .price b{font-size:42px;line-height:48px}
+  .price.pending b{font-size:30px}
+  .card svg{width:34px}
+  .card>p,li{font-size:14px}
+  .action{margin:19px 0}
+  ul{padding-top:18px;gap:10px}
+  .faq{margin:48px 0 0;padding:40px 0 64px;gap:36px}
+  .faq h2{font-size:28px}
+  .faq p{padding-right:0}
+  footer{gap:14px}
+  footer a:first-child{width:100%}
+}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--text:#eff6f3;--bg:#101817;--muted:#a9bcb7;--accent:#75dfc1;--paper:#192624;--rule:#354742;--mint:#164539;--gray:#293c37;--neutral:#c1d2ce;--line:#357864}
+  body{background:radial-gradient(ellipse 50% 460px at 50% 0,#195c483a,transparent)}
+  .card:nth-child(2) svg{color:#a0abee}.card:nth-child(3) svg{color:#d9b78b}
+}
+@media(prefers-reduced-motion:reduce){.button{transition:none}a.button:hover{transform:none}}
