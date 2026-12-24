@@ -358,6 +358,7 @@ pre { margin-block: .65rem; padding: .8rem .9rem; border: 1px solid var(--line);
 }
 .usage-fields :is(input, select):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 [data-usage-result] { display: block; color: var(--mint); font-variant-numeric: tabular-nums; }
+.usage-recommendation { display: inline-block; max-width: 100%; }
 @media (max-width: 680px) {
   .usage-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .usage-fields label:has(select) { grid-column: 1 / -1; }
