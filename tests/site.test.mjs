@@ -858,6 +858,8 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
     assert.ok(guide.includes(phrase), phrase);
   }
   assert.match(guide, /ZKOHandle-XXXX[\s\S]*末四位与小屏一致[\s\S]*旧设备可能仍显示 <code>CommunistKB-XXXX/);
+  const bluetoothHelp = guide.match(/<details\b[^>]*id="bluetooth-help"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
+  assert.match(bluetoothHelp, /旧版手柄的微信选项默认收起。需要时，展开「连接蓝牙」下方的「旧版手柄设置」/);
   assert.match(guide, /id="controls"[\s\S]*<kbd>5<\/kbd> 查看滚轮[\s\S]*<kbd>6<\/kbd> 查看中键[\s\S]*双击进入小屏设置/);
   const voice = guide.match(/<details\b[^>]*id="voice"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
   assert.match(voice, /微信档[\s\S]*<kbd>Ctrl<\/kbd> \+ <kbd>Win<\/kbd>[\s\S]*松开结束/);
