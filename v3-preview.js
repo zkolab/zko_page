@@ -1,0 +1,515 @@
+// Small, self-contained viewer for the normalized V3 display mesh.
+// Controls are GLB primitives, so picking, shading and labels use one pose.
+(() => {
+  'use strict';
+  const root = document.querySelector('[data-v3-viewer]');
+  if (!root) return;
+  const figure = root.closest('figure');
+  const poster = root.querySelector('img');
+  const toolbar = figure.querySelector('.v3-tools');
+  const profile = toolbar.querySelector('select');
+  const labels = root.querySelector('.v3-labels');
+  const status = root.querySelector('[role="status"]');
+  const defaultYaw = -0.566,
+    roll = 0.466;
+  const c = Math.cos(roll),
+    s = Math.sin(roll);
+  const url = new URL('assets/zko-v3.glb', document.baseURI);
+
+  function unpack(buffer) {
+    const view = new DataView(buffer);
+    const read = (offset) => view.getUint32(offset, true);
+    if (read(0) !== 0x46546c67 || read(4) !== 2 || read(8) !== buffer.byteLength)
+      throw new Error('Invalid V3 model');
+    const size = read(12);
+    const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, size)));
+    const [vb, ib] = doc.bufferViews;
+    const n = doc.accessors[0].count;
+    const start = size + 28;
+    const vertices = new Uint8Array(buffer, start + vb.byteOffset, vb.byteLength);
+    const indices = new Uint16Array(buffer, start + ib.byteOffset, ib.byteLength / 2);
+    const groups = doc.meshes[0].primitives.map(({ extras, indices: id }) => {
+      const a = doc.accessors[id];
+      return { key: extras.key, start: a.byteOffset / 2, count: a.count };
+    });
+    if (
+      vb.byteStride !== 16 ||
+      n * 16 !== vb.byteLength ||
+      groups.length !== 6 ||
+      groups.some((g) => g.start + g.count > indices.length) ||
+      indices.some((i) => i >= n)
+    )
+      throw new Error('Unexpected V3 vertex layout');
+    return { vertices, indices, groups, n };
+  }
+
+  // Column-major rotation. Yaw turns the handle, pitch tips it toward the viewer.
+  function orientation(yaw, pitch) {
+    const a = Math.cos(yaw),
+      b = Math.sin(yaw),
+      d = Math.cos(pitch),
+      e = Math.sin(pitch);
+    return [
+      c * a - s * b * e,
+      -s * a - c * b * e,
+      b * d,
+      s * d,
+      c * d,
+      e,
+      -c * b - s * a * e,
+      s * b - c * a * e,
+      a * d,
+    ];
+  }
+
+  function webgl(gl, mesh) {
+    const program = gl.createProgram();
+    function attach(kind, source) {
+      const shader = gl.createShader(kind);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error('V3 shader unavailable');
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    attach(
+      gl.VERTEX_SHADER,
+      `
+      attribute vec3 position, normal;
+      attribute vec4 paint;
+      varying vec4 tint;
+      varying vec3 axis;
+      varying vec2 point;
+      uniform mat3 turn;
+      uniform vec2 scale;
+      void main() {
+        vec3 p = turn * position;
+        axis = turn * normal;
+        point = vec2(p.x, position.y);
+        tint = paint;
+        gl_Position = vec4(p.xy * scale, -p.z * .75, 1.);
+      }`,
+    );
+    attach(
+      gl.FRAGMENT_SHADER,
+      `
+      precision mediump float;
+      varying vec4 tint;
+      varying vec3 axis;
+      varying vec2 point;
+      uniform float active;
+      float boxLight(float x) { return exp(-x*x); }
+      void main() {
+        vec3 N = normalize(axis);
+        if (N.z < 0.) N = -N;
+        float key = max(0., dot(N, vec3(-.486,.608,.637)));
+        float fill = max(0., dot(N, vec3(.48,.602,.637)));
+        float rim = (1.-N.z)*(1.-N.z);
+        float light = .44+.535*key+.158*fill+.058*point.y+.055*boxLight((point.y-.47)/.25);
+        if (point.y < -.85) light *= .72;
+        vec2 R = 2.*N.z*N.xy;
+        float overhead = boxLight((R.y+point.y*.42-.42)/.4)*boxLight((R.x+point.x*.22+.36)/1.02);
+        float edge = boxLight((R.x+point.x*.12-.785)/.12);
+        float front = boxLight((R.y+point.y*.45+.14)/.48)*boxLight((R.x+point.x*.15-.77)/.52);
+        float sheen = overhead*.24 + edge*.18 + front*.067 + rim*.27;
+        if (tint.g < .25) sheen *= .19;
+        bool lamp = tint.g > .97;
+        if (lamp || tint.r > .97) sheen *= .56;
+        vec3 rgb = lamp ? vec3(.07,1.,.714) : tint.rgb * light;
+        if (tint.r > .97) rgb.r += .095;
+        rgb += sheen * vec3(1.,1.05,1.1) + rim * vec3(.03,.1,.09);
+        rgb *= lamp ? .65+.35*tint.a : tint.a;
+        gl_FragColor = vec4(mix(rgb, vec3(.98,1.,.77),.65*active),1.);
+      }`,
+    );
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('V3 linker unavailable');
+    gl.useProgram(program);
+    gl.enable(gl.DEPTH_TEST);
+    for (const [kind, data] of [
+      [gl.ARRAY_BUFFER, mesh.vertices],
+      [gl.ELEMENT_ARRAY_BUFFER, mesh.indices],
+    ]) {
+      gl.bindBuffer(kind, gl.createBuffer());
+      gl.bufferData(kind, data, gl.STATIC_DRAW);
+    }
+    for (const [name, type, count, offset] of [
+      ['position', gl.SHORT, 3, 0],
+      ['normal', gl.BYTE, 3, 8],
+      ['paint', gl.UNSIGNED_BYTE, 4, 12],
+    ]) {
+      const loc = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, count, type, true, 16, offset);
+    }
+    const uniform = (name) => gl.getUniformLocation(program, name);
+    const turn = uniform('turn'),
+      scale = uniform('scale'),
+      active = uniform('active');
+    return (width, height, matrix, ratio, key) => {
+      gl.viewport(0, 0, width, height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix3fv(turn, false, matrix);
+      gl.uniform2f(scale, (ratio * height) / width, ratio);
+      for (const group of mesh.groups) {
+        gl.uniform1f(active, group.key === key ? 1 : 0);
+        gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, group.start * 2);
+      }
+    };
+  }
+
+  // Browsers without WebGL still get the same indexed triangles and depth buffer.
+  function software(context, { vertices, n, indices, groups }) {
+    const data = new DataView(vertices.buffer, vertices.byteOffset, vertices.byteLength);
+    const projected = new Float32Array(n * 6);
+    let image, depth;
+    return (w, h, m, ratio, key) => {
+      if (!image || image.width !== w || image.height !== h) {
+        image = context.createImageData(w, h);
+        depth = new Float32Array(w * h);
+      }
+      const frame = image.data,
+        size = h * ratio * 0.5,
+        v = projected;
+      frame.fill(0);
+      depth.fill(-Infinity);
+      for (let i = 0, j = 0; i < n * 16; i += 16, j += 6) {
+        const x = data.getInt16(i, true) / 32767,
+          y = data.getInt16(i + 2, true) / 32767,
+          z = data.getInt16(i + 4, true) / 32767;
+        v[j] = w / 2 + (x * m[0] + y * m[3] + z * m[6]) * size;
+        v[j + 1] = h / 2 - (x * m[1] + y * m[4] + z * m[7]) * size;
+        v[j + 2] = x * m[2] + y * m[5] + z * m[8];
+        const a = data.getInt8(i + 8),
+          b = data.getInt8(i + 9),
+          c = data.getInt8(i + 10);
+        const nz = (a * m[2] + b * m[5] + c * m[8]) / 127;
+        const sign = nz < 0 ? -1 / 127 : 1 / 127;
+        const nx = (a * m[0] + b * m[3] + c * m[6]) * sign,
+          ny = (a * m[1] + b * m[4] + c * m[7]) * sign;
+        const rim = (1 - Math.abs(nz)) ** 2;
+        const light =
+          0.48 +
+          0.54 * Math.max(0, -0.486 * nx + 0.608 * ny + 0.637 * Math.abs(nz)) +
+          0.16 * Math.max(0, 0.48 * nx + 0.602 * ny + 0.637 * Math.abs(nz)) +
+          0.06 * y;
+        const bloom = 61 * Math.exp(-(((2 * nz * nz - 1 - 0.6) / 0.54) ** 2 + ((ny - 0.25) / 0.45) ** 2));
+        const gleam = (bloom + 65 * rim) * (vertices[i + 13] < 64 ? 0.2 : 1);
+        const shade = vertices[i + 15] / 255;
+        if (vertices[i + 13] > 248) {
+          v[j + 3] = 38;
+          v[j + 4] = 255;
+          v[j + 5] = 192;
+        } else {
+          for (let k = 0; k < 3; k++) v[j + 3 + k] = (vertices[i + 12 + k] * light + gleam) * shade;
+        }
+      }
+      for (const group of groups) {
+        const hot = key === group.key;
+        for (let t = group.start; t < group.start + group.count; t += 3) {
+          const a = indices[t] * 6,
+            b = indices[t + 1] * 6,
+            c = indices[t + 2] * 6;
+          const ax = v[a],
+            ay = v[a + 1],
+            az = v[a + 2],
+            bx = v[b] - ax,
+            by = v[b + 1] - ay,
+            cx = v[c] - ax,
+            cy = v[c + 1] - ay;
+          const area = bx * cy - cx * by;
+          if (Math.abs(area) < 1e-6) continue;
+          const x0 = Math.max(0, Math.ceil(Math.min(ax, v[b], v[c]))),
+            x1 = Math.min(w - 1, Math.floor(Math.max(ax, v[b], v[c])));
+          const y0 = Math.max(0, Math.ceil(Math.min(ay, v[b + 1], v[c + 1]))),
+            y1 = Math.min(h - 1, Math.floor(Math.max(ay, v[b + 1], v[c + 1])));
+          for (let y = y0; y <= y1; y++) {
+            let u = ((x0 - ax) * cy - (y - ay) * cx) / area,
+              q = ((y - ay) * bx - (x0 - ax) * by) / area;
+            for (let x = x0, p = y * w + x0; x <= x1; x++, p++, u += cy / area, q -= by / area) {
+              if (u < 0 || q < 0 || u + q > 1) continue;
+              const r = 1 - u - q,
+                z = r * az + u * v[b + 2] + q * v[c + 2];
+              if (depth[p] >= z) continue;
+              depth[p] = z;
+              for (let k = 0; k < 3; k++) {
+                const shade = r * v[a + k + 3] + u * v[b + k + 3] + q * v[c + k + 3];
+                frame[p * 4 + k] = hot ? shade * 0.35 + (k === 2 ? 127 : 163) : shade;
+              }
+              frame[p * 4 + 3] = 255;
+            }
+          }
+        }
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+
+  const keyCenters = [
+    [-0.18, 0.0096, -0.0075],
+    [-0.18, -0.139, -0.0075],
+    [-0.18, -0.2875, -0.0075],
+    [-0.18, -0.4361, -0.0075],
+    [0.174, 0.654, 0.011],
+  ];
+  function bindings() {
+    return [
+      profile.value === 'typeless' ? ['① Typeless', '轻按 右 Alt'] : ['① 微信语音', '按住 Ctrl + Win'],
+      ['② 回车', 'Enter'],
+      ['③ 粘贴', 'Ctrl + V'],
+      ['④ 组合键', 'Ctrl + 左 Alt + 0'],
+      ['滚轮 · 上下拨动', '切换配置'],
+      ['中键 · 双击', '进入设置'],
+    ];
+  }
+
+  function connect(mesh) {
+    let canvas = root.querySelector('canvas'),
+      paint,
+      gpu = false;
+    function useSoftware() {
+      const next = canvas.cloneNode(false);
+      const ctx = next.getContext('2d');
+      if (!ctx) throw Error('No graphics context');
+      canvas.replaceWith(next);
+      canvas = next;
+      paint = software(ctx, mesh);
+      gpu = false;
+    }
+    try {
+      const gl = canvas.getContext('webgl', { antialias: true, alpha: true, powerPreference: 'low-power' });
+      if (!gl) throw Error('No WebGL');
+      paint = webgl(gl, mesh);
+      gpu = true;
+    } catch {
+      useSoftware();
+    }
+
+    let yaw = defaultYaw,
+      pitch = 0,
+      drag = null,
+      show = false,
+      active = 0,
+      pending = 0;
+    function request() {
+      if (!pending) pending = requestAnimationFrame(draw);
+    }
+    function project() {
+      const w = root.clientWidth,
+        h = root.clientHeight,
+        compact = w < 440;
+      const m = orientation(yaw, pitch);
+      const ratio = Math.min(0.96, (1.32 * w) / h);
+      const r = (ratio * h) / 2;
+      const points = keyCenters.map(([x, y, z]) => [
+        w / 2 + r * (m[0] * x + m[3] * y + m[6] * z),
+        h / 2 - r * (m[1] * x + m[4] * y + m[7] * z),
+      ]);
+      return { w, h, m, ratio, points, compact, side: m[2] < 0.12, wheel: m[2] + m[5] > 0.14 };
+    }
+
+    function annotate({ w, h, points, compact, side, wheel }) {
+      const keys = side ? [1, 2, 3, 4] : wheel ? [5, 6] : [];
+      labels.hidden = !show || !keys.length || !!drag?.moved;
+      if (labels.hidden) return;
+      const rows = bindings();
+      labels.toggleAttribute('data-compact', compact);
+      const left = side ? points[1][0] < w / 2 : points[4][0] < w / 2;
+      const pad = compact ? 0 : 7;
+      const box = compact ? Math.max(84, Math.min(108, Math.floor(w * 0.285))) : 122;
+      const x = left ? pad : w - box - pad;
+      const end = left ? x + box : x;
+      const step = compact ? 43 : 54;
+      const top = side
+        ? Math.min(h - step * 3 - step / 2, Math.max(step / 2, points[0][1] - step * 0.66))
+        : compact
+          ? h * 0.56
+          : step * 0.65;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const elements = [];
+      for (const [row, id] of keys.entries()) {
+        const [px, py] = points[Math.min(id, 5) - 1];
+        const y = top + step * row;
+        const item = document.createElement('span');
+        const kbd = document.createElement('kbd');
+        item.className = 'v3-label' + (active === id ? ' is-active' : '');
+        item.style.left = x + 'px';
+        item.style.top = y + 'px';
+        item.style.width = box + 'px';
+        item.textContent = compact && id === 5 ? '拨动滚轮' : rows[id - 1][0];
+        kbd.textContent = compact ? rows[id - 1][1].replaceAll(' + ', '+') : rows[id - 1][1];
+        item.append(kbd);
+        elements.push(item);
+        if (!side && compact && row === 1) continue;
+        const path = document.createElementNS(svg.namespaceURI, 'path');
+        const dot = document.createElementNS(svg.namespaceURI, 'circle');
+        const mid = end + (px - end) * 0.35;
+        path.setAttribute(
+          'd',
+          !side && compact
+            ? 'M' + (x + box / 2) + ' ' + y + 'V' + (py + 18) + 'L' + px + ' ' + py
+            : 'M' + end + ' ' + y + 'H' + mid + 'L' + px + ' ' + py,
+        );
+        dot.setAttribute('cx', px);
+        dot.setAttribute('cy', py);
+        dot.setAttribute('r', active === id ? '4.4' : '2.8');
+        svg.append(path, dot);
+      }
+      labels.replaceChildren(svg, ...elements);
+    }
+
+    function draw() {
+      pending = 0;
+      const frame = project(),
+        { w, h, m, ratio } = frame;
+      if (!w || !h) return;
+      const dpr = gpu ? Math.min(devicePixelRatio || 1, 2) : drag?.moved ? 0.9 : 1.7;
+      const width = Math.round(w * dpr),
+        height = Math.round(h * dpr);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      canvas.dataset.renderer = gpu ? 'webgl' : 'software';
+      if (active) canvas.dataset.key = String(active);
+      else delete canvas.dataset.key;
+      paint(width, height, m, ratio, active ? Math.min(active, 5) : -1);
+      annotate(frame);
+    }
+
+    function choose(id, reveal = true) {
+      if (id === active && show === reveal) return;
+      active = id;
+      show = reveal;
+      status.textContent = !show
+        ? ''
+        : id
+          ? bindings()[id - 1].join('，')
+          : bindings()
+              .slice(0, 4)
+              .map((row) => row.join('，'))
+              .join('。');
+      request();
+    }
+    function pointAt(event) {
+      const rect = canvas.getBoundingClientRect();
+      const { points, side, wheel, h } = project();
+      let nearest = 0,
+        limit = Math.max(event.pointerType === 'touch' ? 19 : 13, h * 0.035);
+      points.forEach(([x, y], i) => {
+        if (i === 4 ? !wheel : !side) return;
+        const distance = Math.hypot(event.clientX - rect.left - x, event.clientY - rect.top - y);
+        if (distance < limit) {
+          nearest = i + 1;
+          limit = distance;
+        }
+      });
+      choose(nearest);
+    }
+    function reset() {
+      yaw = defaultYaw;
+      pitch = 0;
+      drag = null;
+      choose(0, false);
+      request();
+    }
+    function focusControl(id) {
+      yaw = id > 4 ? 0.78 : defaultYaw;
+      pitch = 0;
+      choose(id);
+      request();
+    }
+    function bindCanvas() {
+      canvas.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch, moved: false };
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener('pointermove', (event) => {
+        if (!drag) {
+          if (event.pointerType !== 'touch') pointAt(event);
+          return;
+        }
+        if (drag.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x,
+          dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+        drag.moved = true;
+        yaw = drag.yaw - (dx * 2 * Math.PI) / canvas.clientWidth;
+        pitch = Math.max(-0.68, Math.min(0.68, drag.pitch + (dy * 2.2) / canvas.clientHeight));
+        choose(0, false);
+        request();
+      });
+      canvas.addEventListener('pointerup', (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        const moved = drag.moved;
+        drag = null;
+        if (!moved) pointAt(event);
+        request();
+      });
+      canvas.addEventListener('lostpointercapture', () => {
+        if (!drag) return;
+        drag = null;
+        choose(0, false);
+        request();
+      });
+      canvas.addEventListener('pointerleave', (event) => {
+        if (!drag && event.pointerType !== 'touch') choose(0, false);
+      });
+      canvas.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (/^[1-6]$/.test(event.key)) focusControl(Number(event.key));
+        else if (event.key === 'Home') reset();
+        else if (event.key === 'Escape') choose(0, false);
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          yaw += event.key === 'ArrowRight' ? -0.24 : 0.24;
+          choose(0, true);
+          request();
+        } else return;
+        event.preventDefault();
+      });
+      canvas.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault();
+        drag = null;
+        useSoftware();
+        bindCanvas();
+        request();
+      });
+    }
+
+    bindCanvas();
+    profile.addEventListener('change', () => {
+      active = 0;
+      focusControl(1);
+    });
+    toolbar.querySelector('button').addEventListener('click', reset);
+    document.addEventListener('pointerdown', (e) => {
+      if (show && !figure.contains(e.target)) choose(0, false);
+    });
+    figure.addEventListener('focusout', (e) => {
+      if (!drag && !figure.contains(e.relatedTarget)) choose(0, false);
+    });
+    new ResizeObserver(request).observe(root);
+    draw();
+    poster.hidden = true;
+    canvas.hidden = false;
+    figure.querySelector('[data-v3-fallback]').hidden = true;
+    toolbar.hidden = false;
+  }
+
+  fetch(url)
+    .then((response) => {
+      if (!response.ok) throw Error('V3 unavailable');
+      return response.arrayBuffer();
+    })
+    .then(unpack)
+    .then(connect)
+    .catch(() => {
+      // The static poster and setup guide stay usable when the model is unavailable.
+      root.querySelector('canvas').hidden = true;
+      labels.hidden = true;
+      toolbar.hidden = true;
+      poster.hidden = false;
+      figure.querySelector('[data-v3-fallback]').hidden = false;
+    });
+})();

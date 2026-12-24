@@ -794,7 +794,7 @@ test('vendored CloudBase SDK is local, pinned, and carries license notices', () 
 test('public headers use the supplied ZKO mark with an accessible home link', () => {
   for (const page of redesignedPages) {
     const html = read(page);
-    assert.match(html, /class="site-brand" href="index\.html" aria-label="ZKOLAB 字库首页"/, page);
+    assert.match(html, /class="site-brand" href="index\.html" aria-label="ZKOLAB ONE 首页"/, page);
     assert.match(html, /src="assets\/favicon-pixel\.png[^"]*"/, page);
   }
   assert.match(read('account.html'), /src="ZKO_logo_vector\.svg"/);
@@ -817,7 +817,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.equal(attributeValue(downloads[0], 'href'), `${oneRelease}/download/${oneReleaseTag}/${oneInstaller}`);
   assert.equal(attributeValue(downloads[0], 'download'), oneInstaller);
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
-  assert.match(main, /Windows x64 · 0\.5\.0-preview\.3 · 约 204 MB <span>· 未签名<\/span>/);
+  assert.match(main, /<span>Windows x64 · 0\.5\.0-preview\.3<\/span> <span>约 204 MB · 未签名<\/span>/);
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);

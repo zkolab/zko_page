@@ -4,6 +4,7 @@
 
 ## 文件结构
 
+- 首页用 `v3-preview.js` 和 `assets/zko-v3.glb` 展示可旋转的 V3。鼠标悬停、触屏点按或按 1–6 查看微信和 Typeless 两套默认按键，方向键旋转，Home 复位。网页不访问蓝牙或用户配置。浏览器不支持 WebGL 时用同一个模型进行软件绘制，模型不可用时保留静态图。
 - `index.html` / `one-guide.html`：ZKOLAB One 下载、SHA-256、安装、蓝牙配对、语音试说与账户授权
 - `guide.html`：AutoClipboard 和手柄兼容文档，包括既有配对、按键及故障排查链接
 - `voice.html` / `voice-free.html` / `voice-premium.html` / `voice.js`：免费与高级语音输入说明，以及九种整理模式演示

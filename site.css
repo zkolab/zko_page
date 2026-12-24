@@ -59,9 +59,9 @@ p code, li code { padding: .08em .25em; border-radius: .25em; background: #98edc
   min-height: 69px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px 30px;
 }
 .site-brand, .site-account, .site-nav a { text-decoration: none; }
-.site-brand { display: flex; align-items: center; gap: 9px; color: var(--ink); font-size: 1.14rem; font-weight: 800; white-space: nowrap; }
+.site-brand { display: flex; align-items: center; gap: 9px; color: var(--ink); font: 900 1.23rem/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: -.055em; white-space: nowrap; }
 .site-brand img { border-radius: 7px; }
-.site-brand small { color: var(--muted); font-size: .79em; font-weight: 600; margin-inline-start: .16em; }
+.site-brand small { color: inherit; font-size: inherit; font-weight: 300; letter-spacing: .02em; margin-inline-start: .08em; }
 .site-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 8px; }
 .site-nav a, .site-account, .site-menu, .jump-list a {
   display: inline-flex; min-height: 42px; align-items: center; justify-content: center;
@@ -107,7 +107,7 @@ main > :last-child { margin-bottom: 0; }
 .hero-copy h1 { font-size: clamp(2.6rem, 6vw, 5.25rem); line-height: 1.08; margin-block: 13px 21px; }
 .one-hero .hero-copy h1 { font-size: clamp(2rem, 5.5vw, 4.6rem); white-space: nowrap; margin-top: 0; }
 .one-hero .actions { gap: .6rem; }
-.release-meta { margin-top: .8rem; font-size: .87rem; font-variant-numeric: tabular-nums; }
+.release-meta { display: flex; flex-wrap: wrap; gap: 2px 1em; margin-top: .8rem; font-size: .87rem; font-variant-numeric: tabular-nums; }
 .release-meta span { white-space: nowrap; }
 .download-share { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; font-size: .88rem; color: var(--muted); }
 .download-share [role="status"], .release-details [role="status"] { flex-basis: 100%; }
@@ -136,7 +136,7 @@ main > :last-child { margin-bottom: 0; }
 .button:disabled { cursor: default; color: var(--muted); border-color: var(--line); background: #96d7ba0c; }
 .hero-stage {
   display: grid; place-items: center; min-width: 0; position: relative; isolation: isolate;
-  padding: 20px 26px 32px;
+  padding: 12px 12px 50px;
 }
 .hero-stage::before {
   content: ""; position: absolute; inset: 6% 4%; z-index: -2;
@@ -158,11 +158,53 @@ main > :last-child { margin-bottom: 0; }
   mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
   opacity: .47;
 }
+.v3-view {
+  position: relative; width: 100%; min-width: 0; height: clamp(350px, 40vw, 450px);
+  user-select: none; -webkit-user-select: none;
+}
 .hero-stage img {
-  width: min(100%, 445px); height: clamp(350px, 40vw, 450px); object-fit: contain;
+  width: 100%; height: 100%; object-fit: contain;
   filter: drop-shadow(0 22px 19px #031912a1);
 }
-.hero-stage figcaption { position: absolute; bottom: 10px; right: 19px; color: var(--muted); font-size: .77rem; }
+.hero-stage figcaption { position: absolute; bottom: 10px; inset-inline: 16px; color: var(--muted); font-size: .79rem; text-align: end; }
+.v3-view canvas {
+  width: 100%; height: 100%; display: block; touch-action: pan-y pinch-zoom; cursor: grab;
+  filter: drop-shadow(0 18px 14px #001d17a1); border-radius: 12px;
+}
+.v3-view canvas:active { cursor: grabbing; }
+.v3-view canvas[data-key] { cursor: pointer; }
+.v3-tools { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.5vw, 22px); }
+.v3-tools select, .v3-tools button {
+  font: inherit; color: var(--ink); background: #102d24de; min-height: 34px;
+  border: 1px solid var(--line); border-radius: 9px; cursor: pointer; padding-inline: 7px;
+}
+.v3-tools option { background: #102d24; }
+.v3-tools button { width: 34px; display: grid; place-items: center; }
+.v3-tools :is(button,select):hover { border-color: var(--mint); color: var(--mint); }
+.v3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.v3-labels, .v3-labels svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.v3-labels svg { overflow: visible; }
+.v3-labels path { fill: none; stroke: #a4fcd3bd; stroke-width: 1.2; }
+.v3-labels circle { fill: var(--mint); stroke: #072a20; stroke-width: 1.5; }
+.v3-label {
+  position: absolute; transform: translateY(-50%); padding: 6px 10px; font-size: 12px;
+  border: 1px solid #92e8c353; border-radius: 9px; line-height: 1.38;
+  text-align: start; background: #0c251ff5; color: #c9dbd3; box-shadow: 0 4px 9px #061a1433;
+}
+.v3-label kbd { display: block; color: var(--mint); font: 650 13px/1.4 'Segoe UI', sans-serif; }
+.v3-label.is-active { background: #11392f; border-color: var(--mint); color: #fff; }
+.v3-touch { display: none; }
+.v3-labels[data-compact] .v3-label { font-size: 11px; padding: 3px 5px; border-radius: 7px; }
+.v3-labels[data-compact] kbd { font-size: 11px; white-space: nowrap; }
+@media (max-width: 380px), (min-width: 681px) and (max-width: 790px) {
+  .v3-tools { gap: 6px; font-size: .73rem; }
+  .v3-tools select { padding-inline: 3px; max-width: 6.7rem; }
+}
+@media (pointer: coarse) {
+  .v3-touch { display: inline; }
+  .v3-mouse { display: none; }
+  .v3-tools select, .v3-tools button { min-height: 40px; }
+}
 
 .page-intro {
   position: relative; isolation: isolate; overflow: clip;
@@ -285,7 +327,7 @@ pre { margin-block: .65rem; padding: .8rem .9rem; border: 1px solid var(--line);
   .home-hero { min-height: 405px; }
   .hero-copy { padding-left: 30px; }
   .hero-stage { padding-inline: 12px; }
-  .hero-stage img { height: clamp(280px, 49vw, 390px); }
+  .v3-view { height: clamp(280px, 49vw, 390px); }
 }
 @media (max-width: 800px) {
   .cards.plans { grid-template-columns: 1fr; }
@@ -311,11 +353,11 @@ pre { margin-block: .65rem; padding: .8rem .9rem; border: 1px solid var(--line);
   .hero-copy h1 { font-size: clamp(2.35rem, 9vw, 4rem); margin-block: 10px 12px; }
   .hero-copy h1 br { display: none; }
   .hero-copy .actions { margin-top: 16px; }
-  .hero-stage { padding-block: 6px 23px; }
-  .hero-stage img { height: clamp(222px, 62vw, 350px); }
+  .hero-stage { padding-block: 6px 56px; }
+  .v3-view { height: clamp(245px, 68vw, 350px); }
   .stage-orbit { width: min(58%, 245px); }
   .circuit-lines { background-size: 100% auto; inset: 0; }
-  .hero-stage figcaption { bottom: 6px; right: 10px; }
+  .hero-stage figcaption { bottom: 8px; inset-inline: 8px; }
   .steps, .cards.three, .platform-notes, .state-row { grid-template-columns: minmax(0, 1fr); }
   .steps li { padding: 14px; }
   .steps li + li { border-inline-start: 0; border-top: 1px solid var(--line); }
