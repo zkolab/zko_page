@@ -22,6 +22,7 @@ const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
+const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
 const oneVersion = '0.5.0-preview.4';
 const oneReleaseTag = `one-v${oneVersion}`;
 const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
@@ -275,6 +276,20 @@ test('redesigned pages use One download, guide, docs, plans and the One account'
     assert.equal(attributeValue(account[0], 'href'), oneAccountUrl, page);
     const menu = openingTags(header, 'button').find((a) => hasAttribute(a, 'data-menu-toggle'));
     assert.match(header, new RegExp('id="' + attributeValue(menu, 'aria-controls') + '"'), page);
+  }
+});
+
+test('One pages have one direct quota link with a label independent of login state', () => {
+  for (const page of oneQuotaPages) {
+    const html = stripHtmlComments(read(page));
+    const links = openingTags(html, 'a').filter((tag) => attributeValue(tag, 'href') === oneAccountUrl);
+    assert.equal(links.length, 1, page);
+    assert.ok(hasAttribute(links[0], 'data-header-account'), page);
+
+    const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+    const link = header.match(/<a\b[^>]*\bdata-header-account(?=[\s>])[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? '';
+    assert.match(link, /<span>我的额度<\/span>/, page);
+    assert.doesNotMatch(link, /data-header-account-name/, page);
   }
 });
 
@@ -770,7 +785,7 @@ test('every public page exposes the upper-right account avatar area', () => {
     const html = stripHtmlComments(read(page));
     assert.match(html, /data-header-account/);
     assert.match(html, /data-header-account-image/);
-    assert.match(html, /data-header-account-name/);
+    if (!oneQuotaPages.includes(page)) assert.match(html, /data-header-account-name/);
   }
   const shared = read('script.js');
   assert.match(shared, /ZKO_ACCOUNT_HEADER/);
