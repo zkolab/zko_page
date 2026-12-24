@@ -881,8 +881,10 @@ test('One guide distinguishes local setup from model use and labels preview.6 to
   const guide = stripHtmlComments(read('one-guide.html'));
   assert.match(guide, /安装 One 和直接蓝牙配对不消耗模型额度/);
   const tools = guide.match(/<details class="disclosure" id="desktop-tools">([\s\S]*?)<\/details>/)?.[1] ?? '';
-  for (const phrase of ['preview.6', '微信和 Typeless 的入口并排显示', 'Typeless 或 CC Switch',
-    '最新版安装入口', 'Windows 上启动官方安装向导', '在向导中确认安装', '不消耗模型额度']) {
+  for (const phrase of ['preview.6', '微信和 Typeless 的入口并排显示', 'Typeless 和 CC Switch',
+    '未安装时显示「安装」，已安装时显示「检查更新」', '在你点击后才查询官方稳定版',
+    '提示先退出正在运行的应用', '官方 Windows MSI 未签名', '核对官方 SHA-256 和 MSI 信息',
+    '再请你确认安装', '官方安装向导由你确认后继续', '不消耗模型额度']) {
     assert.ok(tools.includes(phrase), phrase);
   }
   assert.doesNotMatch(tools, /<a\b/);
