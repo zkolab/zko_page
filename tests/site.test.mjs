@@ -23,11 +23,11 @@ const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-R
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
 const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
-const oneVersion = '0.5.0-preview.7';
+const oneVersion = '0.5.0-preview.8';
 const oneReleaseTag = `one-v${oneVersion}`;
 const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
-const oneSha256 = '064bd5bde19b4dd59a814ce860dc3772837a338b47f8f59da686bfd132e487c3';
+const oneSha256 = '2ea359435d919ff17acf9fe5d20088a5da967e21a0eabe0d26a502a9e05b6434';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -836,7 +836,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.equal(attributeValue(downloads[0], 'download'), oneInstaller);
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
   assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 204 MB · 未签名</span>`));
-  assert.match(main, /安装包大小为 213,945,615 字节/);
+  assert.match(main, /安装包大小为 213,950,486 字节/);
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
@@ -862,12 +862,13 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(bluetoothHelp, /旧版手柄的微信选项默认收起。需要时，展开「连接蓝牙」下方的「旧版手柄设置」/);
   assert.match(guide, /id="controls"[\s\S]*<kbd>5<\/kbd> 查看滚轮[\s\S]*<kbd>6<\/kbd> 查看中键[\s\S]*双击进入小屏设置/);
   const voice = guide.match(/<details\b[^>]*id="voice"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(voice, /两档都点按第一键开始说话，再点按一次停止/);
+  assert.match(voice, /手柄固件 0\.3\.83 的双语音默认值。两档都点按第一键开始说话，再点按一次停止。微信档用第二键 <kbd>Enter<\/kbd> 单独发送/);
   assert.match(voice, /<kbd>Ctrl \+ Win \+ Shift<\/kbd><br>开始或停止.*<kbd>右 Alt<\/kbd><br>开始或停止/);
   assert.match(voice, /<th scope="row">2<\/th><td><kbd>Enter<\/kbd><\/td><td><kbd>Enter<\/kbd>/);
   assert.match(voice, /<kbd>Alt \+ A<\/kbd><br>截图.*<kbd>右 Alt \+ 右 Shift<\/kbd><br>翻译/);
   assert.match(voice, /<kbd>Ctrl \+ Alt \+ W<\/kbd><br>显示或隐藏微信.*<kbd>右 Alt \+ 空格<\/kbd><br>问任何问题/);
-  assert.match(voice, /微信的快捷键设置.*<kbd>Ctrl \+ Alt \+ W<\/kbd>，并检查与其他应用有无冲突/);
+  assert.match(voice, /微信的快捷键设置.*<kbd>Ctrl \+ Alt \+ W<\/kbd> 是否与其他应用冲突/);
+  assert.match(voice, /微信发语音消息和 Typeless 听写都用了 <kbd>右 Alt<\/kbd>，请给其中一个换用其他快捷键/);
   assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*旧版手柄可能仍需按住第一键.*安装 One 不会更改手柄固件/);
   assert.doesNotMatch(voice, /光圈|Ctrl \+ V/);
   assert.match(guide, /href="index\.html#one-download"/);
@@ -880,11 +881,11 @@ test('One guide shows the verified chat and extension views for this preview', (
   const images = openingTags(main, 'img');
   const screenshots = [
     ['assets/images/zko-one-chat-guide.png', /首次启动的聊天页.*ZKOLAB 登录.*手柄和工具/],
-    ['assets/images/zko-one-desktop.png', /新用户 \$6\.60 Codex 体验额度.*并排的微信与 Typeless/],
+    ['assets/images/zko-one-desktop.png', /新用户 \$6\.60 Codex 体验额度.*旧版手柄设置.*并排的微信与 Typeless/],
   ];
   assert.equal(images.length, screenshots.length);
   for (const [file, alt] of screenshots) {
-    const image = images.find((tag) => attributeValue(tag, 'src') === `${file}?v=7`);
+    const image = images.find((tag) => attributeValue(tag, 'src') === `${file}?v=8`);
     assert.ok(image, file);
     const png = readFileSync(fileUrl(file));
     assert.equal(png.toString('ascii', 12, 16), 'IHDR');
