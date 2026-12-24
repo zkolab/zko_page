@@ -123,10 +123,7 @@ main > :last-child { margin-bottom: 0; }
 .checksum { overflow-wrap: anywhere; }
 .section-note { margin-top: .75rem; }
 .one-guide-preview { max-width: 860px; margin-top: 1.2rem; }
-.one-guide-preview img {
-  width: 100%; aspect-ratio: 1331 / 704; object-fit: cover; object-position: center bottom;
-  border: 1px solid var(--line); border-radius: 12px;
-}
+.one-guide-preview img { border: 1px solid var(--line); border-radius: 12px; }
 .one-guide-preview figcaption { margin-top: .3rem; color: var(--muted); font-size: .88rem; }
 .lead { max-width: 40em; font-size: clamp(1rem, 1.7vw, 1.13rem); line-height: 1.75; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.05rem; }

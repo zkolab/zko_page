@@ -23,11 +23,11 @@ const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-R
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
 const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
-const oneVersion = '0.5.0-preview.5';
+const oneVersion = '0.5.0-preview.6';
 const oneReleaseTag = `one-v${oneVersion}`;
 const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
-const oneSha256 = 'e4a5cc4fa571b3435c144cd5c219119f360eb02b14e0f6c6a2176f4d43b46ac3';
+const oneSha256 = 'f9616f0b4e070e055a12da08a6a2cfb3788bf0f7e008774dfa94d6014aef6b27';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -862,7 +862,13 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(voice, /<kbd>Enter<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>V<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>左 Alt<\/kbd> \+ <kbd>0<\/kbd>/);
   assert.doesNotMatch(voice, /光圈/);
   assert.match(guide, /href="index\.html#one-download"/);
-  assert.match(guide, /src="assets\/images\/zko-one-desktop\.png\?v=4" width="1331" height="902"/);
+  const screenshot = openingTags(guide, 'img').find((img) => attributeValue(img, 'src') === 'assets/images/zko-one-desktop.png?v=6');
+  assert.ok(screenshot);
+  const png = readFileSync(fileUrl('assets/images/zko-one-desktop.png'));
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+  assert.equal(Number(attributeValue(screenshot, 'width')), png.readUInt32BE(16));
+  assert.equal(Number(attributeValue(screenshot, 'height')), png.readUInt32BE(20));
+  assert.match(attributeValue(screenshot, 'alt'), /新用户 \$6\.60 Codex 体验额度.*并排的微信与 Typeless/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
 });
 

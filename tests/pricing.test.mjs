@@ -19,12 +19,12 @@ test('Pricing explains that one verified account uses the same web and desktop m
 })
 test('The published registration grant is $6.60 and only applies once to newly verified registrations', () => {
   const guide = read('one-guide.html')
-  const announcement = /新规则上线后，新注册并完成邮箱验证的用户可获(?:赠|一次) \$6\.60 Codex 体验额度/
+  const announcement = /新用户注册并验证邮箱后可获一次 \$6\.60 Codex 体验额度/
   assert.match(pricing, announcement)
   assert.match(guide, announcement)
   assert.match(pricing, /含 <strong>\$6\.60<\/strong> 一次性模型额度/)
-  assert.match(pricing, /会自动获赠 \$6\.60 Codex 体验额度/)
-  assert.match(pricing, /注册赠额仅向新规则上线后新注册并完成邮箱验证的用户发放，每人一次，不按月发放/)
+  assert.match(pricing, /\$6\.60 Codex 体验额度会自动到账/)
+  assert.match(pricing, /注册赠额每人一次，不按月发放。老用户原有额度按原规则使用/)
   assert.doesNotMatch(pricing + guide, /\$10\b/)
 })
 test('Trial is one-time, verified and Codex only, monthly plans are display-only', () => {
