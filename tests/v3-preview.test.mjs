@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 const asset = readFileSync(new URL('../assets/zko-v3.glb', import.meta.url));
 const viewer = readFileSync(new URL('../v3-preview.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../site.css', import.meta.url), 'utf8');
 
 test('the local GLB has one shell, a scroll wheel and four separate side buttons', () => {
   assert.equal(asset.toString('ascii', 0, 4), 'glTF');
@@ -54,7 +55,7 @@ test('missing graphics data leaves a usable poster, download and guide', async (
   const poster = { hidden: false },
     canvas = { hidden: true },
     fallback = { hidden: false };
-  const tools = { hidden: true, querySelector: () => ({}) };
+  const tools = { hidden: true, querySelectorAll: () => [] };
   const figure = { querySelector: (s) => (s === '.v3-tools' ? tools : fallback) };
   const root = {
     closest: () => figure,
@@ -80,4 +81,71 @@ test('missing graphics data leaves a usable poster, download and guide', async (
   assert.match(html, /<canvas hidden tabindex="0"/);
   assert.match(html, /href="one-guide.html"/);
   assert.match(html, /data-one-installer/);
+});
+
+test('voice mode selector has two named buttons and one reduced-motion-aware sliding indicator', () => {
+  const tools = html.match(/<div class="v3-tools" hidden>([\s\S]*?)<\/figcaption>/)?.[1] ?? '';
+  assert.match(tools, /role="group" aria-label="选择 V3 按键示例"/);
+  assert.match(tools, /<button type="button" data-v3-profile="wechat" aria-label="微信按键示例" aria-pressed="true"/);
+  assert.match(tools, /<button type="button" data-v3-profile="typeless" aria-label="Typeless 按键示例" aria-pressed="false"/);
+  assert.equal((tools.match(/class="v3-profile-indicator"/g) ?? []).length, 1);
+  assert.doesNotMatch(tools, /<select|<img/);
+  assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
+  assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
+  assert.match(html, /v3-preview\.js\?v=20261224-icons-1/);
+});
+
+test('voice mode buttons update selection and the first-key announcement on click or arrow', async () => {
+  let focused;
+  const profileButton = (name, pressed) => Object.assign(new EventTarget(), {
+    dataset: { v3Profile: name },
+    pressed,
+    focus() { focused = this; },
+    setAttribute(key, value) { if (key === 'aria-pressed') this.pressed = value === 'true'; },
+  });
+  const wechat = profileButton('wechat', true);
+  const typeless = profileButton('typeless', false);
+  const reset = new EventTarget();
+  const status = { textContent: '' };
+  const canvas = Object.assign(new EventTarget(), {
+    hidden: true,
+    getContext: (name) => (name === '2d' ? {} : null),
+    cloneNode() { return this; },
+    replaceWith() {},
+  });
+  const tools = { hidden: true, querySelectorAll: () => [wechat, typeless], querySelector: () => reset };
+  const figure = Object.assign(new EventTarget(), { querySelector: (selector) => selector === '.v3-tools' ? tools : {} });
+  const doc = new EventTarget();
+  const root = {
+    clientWidth: 0, clientHeight: 0,
+    closest: () => figure,
+    querySelector: (selector) => ({ canvas, '[role="status"]': status })[selector] ?? {},
+  };
+  runInNewContext(viewer, {
+    URL, TextDecoder,
+    document: Object.assign(doc, { baseURI: 'https://example.invalid/', querySelector: () => root }),
+    fetch: async () => ({ ok: true, arrayBuffer: async () => Uint8Array.from(asset).buffer }),
+    ResizeObserver: class { observe() {} },
+    requestAnimationFrame: () => 1,
+  });
+  await new Promise((done) => setImmediate(done));
+  assert.equal(tools.hidden, false);
+
+  typeless.dispatchEvent(new Event('click'));
+  assert.deepEqual([wechat.pressed, typeless.pressed], [false, true]);
+  assert.equal(status.textContent, '① Typeless，轻按 右 Alt');
+
+  const left = Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowLeft' });
+  typeless.dispatchEvent(left);
+  assert.equal(left.defaultPrevented, true);
+  assert.equal(focused, wechat);
+  assert.deepEqual([wechat.pressed, typeless.pressed], [true, false]);
+  assert.equal(status.textContent, '① 微信语音，按住 Ctrl + Win');
+
+  reset.dispatchEvent(new Event('click'));
+  assert.equal(status.textContent, '');
+  assert.equal(wechat.pressed, true);
+  wechat.dispatchEvent(new Event('click'));
+  assert.equal(status.textContent, '① 微信语音，按住 Ctrl + Win');
 });

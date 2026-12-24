@@ -7,7 +7,8 @@
   const figure = root.closest('figure');
   const poster = root.querySelector('img');
   const toolbar = figure.querySelector('.v3-tools');
-  const profile = toolbar.querySelector('select');
+  const profiles = [...toolbar.querySelectorAll('[data-v3-profile]')];
+  let selectedProfile = 'wechat';
   const labels = root.querySelector('.v3-labels');
   const status = root.querySelector('[role="status"]');
   const defaultYaw = -0.566,
@@ -254,7 +255,7 @@
   ];
   function bindings() {
     return [
-      profile.value === 'typeless' ? ['① Typeless', '轻按 右 Alt'] : ['① 微信语音', '按住 Ctrl + Win'],
+      selectedProfile === 'typeless' ? ['① Typeless', '轻按 右 Alt'] : ['① 微信语音', '按住 Ctrl + Win'],
       ['② 回车', 'Enter'],
       ['③ 粘贴', 'Ctrl + V'],
       ['④ 组合键', 'Ctrl + 左 Alt + 0'],
@@ -419,6 +420,12 @@
       choose(id);
       request();
     }
+    function selectProfile(button) {
+      selectedProfile = button.dataset.v3Profile;
+      for (const option of profiles) option.setAttribute('aria-pressed', String(option === button));
+      active = 0;
+      focusControl(1);
+    }
     function bindCanvas() {
       canvas.addEventListener('pointerdown', (event) => {
         if (!event.isPrimary || event.button !== 0) return;
@@ -478,11 +485,18 @@
     }
 
     bindCanvas();
-    profile.addEventListener('change', () => {
-      active = 0;
-      focusControl(1);
-    });
-    toolbar.querySelector('button').addEventListener('click', reset);
+    for (const button of profiles) {
+      button.addEventListener('click', () => selectProfile(button));
+      button.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const next = profiles[event.key === 'ArrowLeft' ? 0 : 1];
+        event.preventDefault();
+        next.focus();
+        selectProfile(next);
+      });
+    }
+    toolbar.querySelector('[data-v3-reset]').addEventListener('click', reset);
     document.addEventListener('pointerdown', (e) => {
       if (show && !figure.contains(e.target)) choose(0, false);
     });
