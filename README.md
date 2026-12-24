@@ -1,6 +1,6 @@
 # ZKOLAB One 官网
 
-官网提供 ZKOLAB One Windows 预览版、设备连接与语音输入指南，以及 Codex 体验额度和套餐信息。站点通过 EdgeOne Pages 发布到 `zkolab.com`，浏览器可直接加载静态页面。
+官网提供 ZKOLAB One Windows 预览版、设备连接与语音输入指南，以及 Codex 体验额度和套餐信息。正式官网提供静态页面，GitHub Pages 提供公开预览。
 
 ## 文件结构
 
@@ -41,7 +41,9 @@ py -m http.server 8000
 
 如果没有 `python` 或 `py` 命令，可使用环境随附或本机安装的任意 Python 3 来运行同一模块。
 
-官网的「登录 / 注册」打开 [ZKOLAB One 账户](https://account.zkolab.com/assets/one/index.html)。旧账户权益页面由 HomeLab 提供服务，入口为 <https://account.zkolab.com/account.html>，本地预览为 <http://localhost:8000/account.html>。`zkolab.com/account.html` 跳转到 HomeLab 时保留桌面授权查询参数和锚点。
+官网的「我的额度」打开 ZKOLAB One 账户页，未登录时可在同一入口登录或注册。[ZKOLAB One 账户](https://account.zkolab.com/assets/one/index.html)
+
+旧账户权益页面的本地预览为 <http://localhost:8000/account.html>。正式官网的兼容跳转会保留桌面授权查询参数和锚点。[旧账户权益页面](https://account.zkolab.com/account.html)
 
 ## 自动化测试
 
@@ -53,71 +55,36 @@ node --test tests/site.test.mjs tests/pricing.test.mjs tests/theme.test.mjs test
 
 运行后，当前测试应全部通过。
 
-## 源代码与页面部署
+## 公开预览与正式发布
 
-源代码推送到 GitHub 的 `main` 分支后，由已绑定的 EdgeOne Pages 项目发布到 `zkolab.com`。以下 GitHub Pages 步骤仅供迁移或备用部署参考：
+GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `www.zkolab.com` 需要另行同步静态页面及资源。[GitHub Pages 公开预览](https://zkolab.github.io/zko_page/)
 
-1. 在 GitHub 新建一个空的公开仓库，不要初始化 README、License 或 `.gitignore`。
-2. 在改动分支名前，先查看当前分支和工作区状态：
+1. 本地运行测试，提交后用 GitHub Pages 预览检查页面和下载入口。
+2. 发新版安装包时，先发布 GitHub Release 和同版本的 `SHA256SUMS.txt`。以未登录状态确认安装包及校验文件可下载。
+3. 保留上一版正式静态文件及对应的 Git 提交，便于恢复。核对目标提交后，同步正式官网的页面和资源。
 
-   ```bash
-   git branch --show-current
-   git status
-   ```
+正式同步后，分别在 `zkolab.com` 和 `www.zkolab.com` 核对以下内容。
 
-   本项目的工作整合完成后，如果当前分支就是准备首次部署的分支，并且本地尚不存在 `main`，可用非强制方式将当前分支改名：
+- 首页显示的版本、上手指南的安装包文件名和实际下载的版本一致。对下载文件计算 SHA-256，与官网和 `SHA256SUMS.txt` 中的校验值比较。
+- 「我的额度」可打开 One 账户页。登录后确认可查看额度，并在「高级模式」中找到中转站控制台入口。
 
-   ```bash
-   git branch -m main
-   ```
-
-   如果 `main` 已存在，不要改名或覆盖它；应先有意识地切换到 `main`，或将本项目分支合并进去。以下步骤假定最终要部署的完整内容已经位于 `main`。
-
-3. 添加远程仓库：
-
-   ```bash
-   git remote add origin https://github.com/<用户名>/<仓库名>.git
-   ```
-
-4. 推送代码：
-
-   ```bash
-   git push -u origin main
-   ```
-
-5. 打开 GitHub 仓库的 **Settings → Pages**，在 **Build and deployment** 中将 **Source** 设为 **Deploy from a branch**，选择分支 **main**、目录 **/ (root)**，然后点击 **Save**。
-6. 等待部署完成，访问 `https://<用户名>.github.io/<仓库名>/`。如果仓库名就是 `<用户名>.github.io`（用户主页仓库），地址为 `https://<用户名>.github.io/`。
-
-后续更新时运行：
-
-```bash
-git status --short
-git add README.md
-# 或按实际修改明确暂存，例如：
-git add index.html site.css script.js
-git add assets/images/要更新的图片.webp
-git diff --cached
-git commit -m "描述本次更新"
-git push
-```
-
-按实际修改路径暂存，在提交前用 `git diff --cached` 核对内容。正式官网的 Pages 项目跟踪 GitHub 的 `main` 分支。
+若本次静态更新导致下载或额度入口出现回归，恢复上一版静态文件，再逐一复核两个域名。
 
 ## 维护说明
 
 - 首页 `#one-download` 指向仓库 GitHub Release 中的 One Windows x64 安装包。更换预览版时，同步核对 `index.html` 上的文件大小、签名状态、固定下载链接、发布页、`SHA256SUMS.txt` 和 SHA-256，以及 `one-guide.html` 的校验命令。
 - AutoClipboard 的 Windows、Linux 和 macOS 安装包放在页尾「旧版下载」。历史 `index.html#release-downloads` 链接会自动展开，经典版存档也保留安装包链接。Gitee 为国内主链接，GitHub 为备用。维护时同步更新 `script.js` 的 `AUTOCLIPBOARD_PLATFORM_DOWNLOADS` 和 HTML 的静态备用地址。当前旧版 macOS 提供 Apple Silicon 未公证预览版。
-- `shop.html` 保留到旧版指南的兼容跳转。旧账户中心展示已有权益和账单，账户页面的 HomeLab 部署独立于官网。
+- `shop.html` 保留到旧版指南的兼容跳转。旧账户中心展示已有权益和账单，账户页面与官网分别发布。
 - Codex 安装入口使用发布仓库中的 `zko-ai-coding-handle` Marketplace 插件；其他 Agent 使用同源 `ai-coding-handle` Skill。修改安装命令时必须同步检查首页、`skill.html`、复制交互和发布仓库 README。
 - 公共页面共用 `site.css`。旧链接和锚点应保留，尤其是配对、排查和下载链接。经典版存档可从文档中心的「中文、English 与进阶排查」找到。产品图放在 `assets/images/`。
 - 账户页公开配置仅存放公开地址、标识和回调协议。CloudBase 管理凭据、支付商户私钥、APIv3 key、平台证书和桌面 refresh token 禁止进入本仓库。
-- 全站右上角账户区展示头像和用户名；用户名同时用于登录、网页展示和 AutoClipboard 账户显示。账户中心把“注册账号”和“登录已有账号”明确分开，注册时一次填写邮箱、用户名和密码，邮箱验证码通过后启用账户；已有用户可使用邮箱或用户名直接配合密码登录，邮箱验证码保留为备用免密码入口。个人资料会在再次登录后自动回填；头像使用独立的可移动、可缩放裁剪框，确认后立即保存并同步替换右上角头像，且不要求重复提交用户名。修改密码使用邮箱验证码，并在账户页输入验证码与两次新密码后完成；业务数据库不保存密码。
-- `account-bridge.html` 只向 `zkolab.com` / `www.zkolab.com` 返回不含邮箱和 Token 的显示资料，用于跨域同步右上角登录状态；账户写操作通过 HomeLab 账户中心的同源接口执行。
-- 网页账户与授权由 HomeLab 上的 `zko-account-api` 处理；桌面端调用同一服务的 `/desktop-auth` HTTPS 接口完成一次性 code + PKCE 换取会话。接口契约见 `docs/account-desktop-auth-contract.md`。
+- One 首页、上手指南、文档和套餐页右上角显示「我的额度」，未登录时同时提示「登录 / 注册」。账户中心把“注册账号”和“登录已有账号”明确分开，注册时一次填写邮箱、用户名和密码，邮箱验证码通过后启用账户；已有用户可使用邮箱或用户名直接配合密码登录，邮箱验证码保留为备用免密码入口。个人资料会在再次登录后自动回填；头像使用独立的可移动、可缩放裁剪框，确认后立即保存并同步替换右上角头像，且不要求重复提交用户名。修改密码使用邮箱验证码，并在账户页输入验证码与两次新密码后完成；业务数据库不保存密码。
+- `account-bridge.html` 只向 `zkolab.com` / `www.zkolab.com` 返回不含邮箱和 Token 的显示资料，用于跨域同步右上角登录状态。账户写操作在账户中心内完成。
+- 网页账户和桌面授权由账户服务处理。接口契约见 `docs/account-desktop-auth-contract.md`。
 
 ## 常见问题
 
-- 页面显示 404：检查 Pages 是否选择 `main` 分支和 `/ (root)`，保存后再等待几分钟。
+- 公开预览出现 404 时，检查 GitHub Pages 是否成功发布了对应提交。正式官网出现 404 时，检查正式静态文件是否已同步到出错的域名。
 - 图片无法显示：检查路径、文件名和字母大小写；GitHub Pages 区分大小写。
-- 仍看到旧内容：执行浏览器硬刷新后重试。
+- 正式域名显示旧内容时，先核对正式静态文件是否已同步，再用无缓存访问复查。
 - 自定义域名配置不在本项目说明范围内。
