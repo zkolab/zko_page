@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="安装 ZKOLAB One Windows 预览版，连接字库手柄，使用语音试说和 Codex 聊天。">
+  <meta name="description" content="安装并校验 ZKOLAB One Windows 预览版，连接字库手柄，了解按键、滚轮、语音试说和聊天授权。">
   <meta name="theme-color" content="#0c1916">
   <title>ZKOLAB One 上手指南 · ZKOLAB 字库</title>
   <link rel="canonical" href="https://zkolab.com/one-guide.html">
@@ -39,7 +39,7 @@
 
   <main id="main-content" class="site-shell">
     <section class="panel page-intro" aria-labelledby="one-guide-title">
-      <h1 id="one-guide-title">ZKOLAB One 上手指南</h1>
+      <h1 id="one-guide-title">ZKOLAB&nbsp;One 上手指南</h1>
       <p class="lead">基础蓝牙配对无需登录。要使用 AI 聊天，请在桌面应用里发起登录授权。</p>
       <div class="actions"><a class="button primary" href="index.html#one-download">获取 Windows 预览版</a></div>
     </section>
@@ -48,37 +48,53 @@
       <div class="section-heading"><h2 id="start-title">安装、连接和登录</h2></div>
       <ol class="panel steps">
         <li id="install"><strong>安装并启动</strong><p>下载 Windows x64 预览版。安装器未签名，请先核对来源与 <a href="#verify">SHA-256</a>，再打开安装器，完成后从开始菜单启动 ZKOLAB One。</p></li>
-        <li id="connect"><strong>连接字库手柄</strong><p>唤醒手柄。首次配对请选一个空槽，确认小屏显示 <code>PAIR</code>。在 ZKOLAB 页面点「连接蓝牙」，按提示核对 <code>CommunistKB</code> 的末四位。应用显示已连接后即可检查按键。</p></li>
-        <li id="sign-in"><strong>授权后进入聊天</strong><p>在应用点「登录 / 注册」，核对网页和桌面的校验码一致后确认授权。回到应用，点「进入聊天」，选择可用的 Codex 模型。</p></li>
+        <li id="connect"><strong>连接字库手柄</strong><p>唤醒手柄，首次配对请选空槽，确认小屏显示 <code>PAIR</code>。在 One 点「连接蓝牙」，核对 <code>ZKOHandle-XXXX</code> 的末四位与小屏一致。旧设备可能仍显示 <code>CommunistKB-XXXX</code>。</p></li>
+        <li id="sign-in"><strong>授权后进入聊天</strong><p>在桌面应用点「登录 / 注册」，核对网页和桌面的校验码一致后确认授权。回到应用，点「进入聊天」，选择可用的 Codex 模型。</p></li>
       </ol>
       <p class="section-note">新账户验证邮箱后可获一次 $10 Codex 体验额度。<a href="pricing.html">查看额度与套餐</a></p>
-      <figure class="one-guide-preview">
-        <img src="assets/images/zko-one-desktop.png" width="1331" height="902" loading="lazy" alt="ZKOLAB One 桌面界面，上方是 ZKO 账户，中间有连接蓝牙按钮，下方有微信语音试说框">
-        <figcaption>ZKOLAB One 桌面端的账户、手柄连接和语音试说</figcaption>
-      </figure>
     </section>
 
     <section class="section" id="help" aria-labelledby="help-title">
-      <div class="section-heading"><h2 id="help-title">常见问题</h2></div>
-      <details class="disclosure" id="voice">
-        <summary>怎样试用语音输入？</summary>
-        <div class="detail-content">
-          <p>在 One 的试说框里，先按电脑语音应用的快捷键试一句。用微信时，先打开并登录电脑微信，确认语音快捷键是 <kbd>Ctrl</kbd> + <kbd>Win</kbd>，按住说话，松开后核对文字。</p>
-          <p>V3 双语音版可拨动滚轮在微信与 Typeless 配置间切换。使用前让对应语音程序保持运行，并设置和手柄一致的快捷键。</p>
-        </div>
-      </details>
-      <details class="disclosure" id="bluetooth-help">
-        <summary>搜不到手柄或连接失败怎么办？</summary>
-        <p>确认手柄已唤醒、槽位正确，首次配对时小屏显示 <code>PAIR</code>。有多个设备时，可用 One 的「蓝牙设置」添加末四位匹配的设备。如果原有程序正占用手柄连接，先退出该程序再试。</p>
-      </details>
+      <div class="section-heading"><h2 id="help-title">使用与排查</h2></div>
       <details class="disclosure" id="verify">
-        <summary>怎么在 Windows 核对安装包？</summary>
+        <summary>在 Windows 核对安装包</summary>
         <div class="detail-content">
           <p>在安装包所在文件夹打开 PowerShell，运行下列命令。</p>
           <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\ZKOLAB-One-0.5.0-preview.3-Windows-x64-Setup-unsigned.exe'</code></pre>
           <p>将 <code>Hash</code> 一栏和<a href="index.html#one-sha256">官网发布的 SHA-256</a>逐字核对，大小写可以不同。校验不一致时，请重新从发布页下载。</p>
         </div>
       </details>
+      <details class="disclosure" id="controls">
+        <summary>查看按键和使用滚轮</summary>
+        <div class="detail-content">
+          <p>连接后点桌面端右上角的「按键说明」。拖动手柄模型可以旋转，再点侧键查看当前配置。模型获得焦点时，左右方向键可以旋转，数字键 <kbd>1</kbd> 至 <kbd>4</kbd> 查看四枚侧键，<kbd>5</kbd> 查看滚轮，<kbd>6</kbd> 查看中键。</p>
+          <ul>
+            <li><strong>拨动滚轮</strong>　手柄状态页上下拨动可切换配置。开启双语音切换时，从语音档拨动可在微信和 Typeless 两档间循环。在小屏设置菜单里，拨动可移动选项。</li>
+            <li><strong>按下中键</strong>　状态页双击进入小屏设置。当前配置绑定了快开时，单击可触发。在设置菜单中，单击确认，长按返回。</li>
+          </ul>
+          <p>未连接时显示示例。切换配置后，可等 One 读回当前按键再试用。</p>
+        </div>
+      </details>
+      <details class="disclosure" id="voice">
+        <summary>用键盘或手柄试说</summary>
+        <div class="detail-content">
+          <p>先让电脑上的语音程序保持运行。点击 One 的试说框，用电脑键盘试一句。用微信时，先登录电脑微信并核对快捷键 <kbd>Ctrl</kbd> + <kbd>Win</kbd>。等听写浮窗出现后说话，松开后检查文字。微信与微信输入法同时运行时，只给其中一个设置这组快捷键。</p>
+          <p>V3 双语音版默认快捷键如下。从上往下数，绿色键是第一键。</p>
+          <ul>
+            <li><strong>微信档</strong>　按住第一键会同时按住 <kbd>Ctrl</kbd> + <kbd>Win</kbd>，松开结束。</li>
+            <li><strong>Typeless 档</strong>　点按第一键发送右 <kbd>Alt</kbd>，再按一次结束。</li>
+            <li><strong>其余三键</strong>　两档的第二至第四键依次为 <kbd>Enter</kbd>、<kbd>Ctrl</kbd> + <kbd>V</kbd>、<kbd>Ctrl</kbd> + <kbd>左 Alt</kbd> + <kbd>0</kbd>。</li>
+          </ul>
+        </div>
+      </details>
+      <details class="disclosure" id="bluetooth-help">
+        <summary>搜不到手柄或连接失败怎么办？</summary>
+        <p>先确认手柄已唤醒。需要新配对时，双击滚轮中键进入 <code>Settings &gt; BLE Hosts</code>，选空槽后确认小屏显示 <code>PAIR</code>。有多个候选设备时，可用 One 的「蓝牙设置」添加末四位与小屏一致的设备。如果原有程序正占用手柄连接，先退出该程序再试。</p>
+      </details>
+      <figure class="one-guide-preview">
+        <img src="assets/images/zko-one-desktop.png" width="1331" height="902" loading="lazy" alt="ZKOLAB One 桌面界面，上方是 ZKO 账户，中间有连接蓝牙按钮，下方有微信语音试说框">
+        <figcaption>ZKOLAB One 桌面端的账户、手柄连接和语音试说</figcaption>
+      </figure>
     </section>
   </main>
 

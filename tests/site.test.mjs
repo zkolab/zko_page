@@ -554,17 +554,29 @@ test('production account redirect runs before the existing local account resourc
   }
 });
 
-test('documentation center keeps all six reference areas and both document mirrors', () => {
+test('documentation center surfaces One tasks and keeps legacy references in a closed disclosure', () => {
   const html = stripHtmlComments(read('docs.html'));
-  for (const slug of ['getting-started', 'using', 'features', 'guides-and-tutorials', 'developer-guide', 'reference']) {
-    assert.ok(html.includes('/docs/zh-CN/' + slug + '/index.md'), slug);
+  const archiveStart = '<details class="disclosure" id="docs-map">';
+  assert.ok(html.includes(archiveStart));
+  const [one, archiveAndFooter] = html.split(archiveStart);
+  const [archive, footer] = archiveAndFooter.split('</main>');
+  assert.match(one, /<h1[^>]*>ZKOLAB&nbsp;One 文档中心<\/h1>/);
+  for (const href of ['index.html#one-download', 'one-guide.html#verify', 'one-guide.html#connect',
+    'one-guide.html#controls', 'one-guide.html#voice', 'one-guide.html#sign-in']) {
+    assert.ok(one.includes(`href="${href}"`), href);
   }
-  assert.ok(html.includes(giteeReleaseUrl + '/blob/main/docs/zh-CN/index.md'));
-  assert.ok(html.includes(downloadUrl + '/blob/main/docs/zh-CN/index.md'));
-  assert.ok(html.includes(downloadUrl + '/blob/main/docs/en/index.md'));
-  assert.match(html, /href="one-guide\.html"/);
-  assert.match(html, /href="one-guide\.html#help"/);
-  assert.match(html, /href="account\.html">旧版账户与已有权益/);
+  assert.doesNotMatch(one + footer, /AutoClipboard|href="(?:guide\.html|skill\.html|old-page\.html|account\.html|index\.html#release-downloads)/);
+  for (const slug of ['getting-started', 'using', 'features', 'guides-and-tutorials', 'developer-guide', 'reference']) {
+    assert.ok(archive.includes('/docs/zh-CN/' + slug + '/index.md'), slug);
+  }
+  assert.ok(archive.includes(giteeReleaseUrl + '/blob/main/docs/zh-CN/index.md'));
+  assert.ok(archive.includes(downloadUrl + '/blob/main/docs/zh-CN/index.md'));
+  assert.ok(archive.includes(downloadUrl + '/blob/main/docs/en/index.md'));
+  for (const href of ['guide.html#quick-start', 'guide.html#multi-host', 'guide.html#troubleshooting',
+    'voice.html', 'skill.html', 'index.html#release-downloads', 'old-page.html', 'account.html']) {
+    assert.ok(archive.includes(`href="${href}"`), href);
+  }
+  for (const id of ['route-title', 'library-title', 'sources-title']) assert.ok(archive.includes(`id="${id}"`), id);
 });
 
 test('account page exposes password login by email, username or phone plus OTP fallback and registration', () => {
@@ -821,9 +833,16 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
 
 test('One setup guide covers local pairing, voice, and separately authorized chat', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
-  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '进入聊天', '连接蓝牙', 'Typeless', 'Get-FileHash -Algorithm SHA256', oneInstaller]) {
+  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '进入聊天', '连接蓝牙', 'Get-FileHash -Algorithm SHA256', oneInstaller]) {
     assert.ok(guide.includes(phrase), phrase);
   }
+  assert.match(guide, /ZKOHandle-XXXX[\s\S]*末四位与小屏一致[\s\S]*旧设备可能仍显示 <code>CommunistKB-XXXX/);
+  assert.match(guide, /id="controls"[\s\S]*<kbd>5<\/kbd> 查看滚轮[\s\S]*<kbd>6<\/kbd> 查看中键[\s\S]*双击进入小屏设置/);
+  const voice = guide.match(/<details\b[^>]*id="voice"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
+  assert.match(voice, /微信档[\s\S]*<kbd>Ctrl<\/kbd> \+ <kbd>Win<\/kbd>[\s\S]*松开结束/);
+  assert.match(voice, /Typeless 档[\s\S]*发送右 <kbd>Alt<\/kbd>[\s\S]*再按一次结束/);
+  assert.match(voice, /<kbd>Enter<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>V<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>左 Alt<\/kbd> \+ <kbd>0<\/kbd>/);
+  assert.doesNotMatch(voice, /光圈/);
   assert.match(guide, /href="index\.html#one-download"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
 });
@@ -962,7 +981,7 @@ test('guide identifies the relevant package and first-use boundaries for every O
 test('guide keeps connection success signals and symptom-first legacy anchors', () => {
   const html = stripHtmlComments(read('guide.html'));
   const section = html.match(/<section\b[^>]*id="quick-start"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
-  assert.match(section, /<code>PAIR<\/code>[\s\S]*CommunistKB-XXXX[\s\S]*<code>LINK<\/code>[\s\S]*记事本/);
+  assert.match(section, /<code>PAIR<\/code>[\s\S]*ZKOHandle-XXXX[\s\S]*CommunistKB-XXXX[\s\S]*末四位与小屏一致[\s\S]*<code>LINK<\/code>[\s\S]*记事本/);
   for (const phrase of ['SAVED', 'EMPTY', 'WAIT', 'PAIR', 'LINK', 'CH343', 'COM 端口', 'Ubuntu 蓝牙列表只显示无名地址', '宏键能输入，但 AutoClipboard 显示未连接']) {
     assert.ok(html.includes(phrase), phrase);
   }
