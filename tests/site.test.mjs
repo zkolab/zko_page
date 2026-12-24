@@ -902,11 +902,15 @@ test('One guide locates daily quota and the optional relay console on the same a
 test('One opens chat for guided starts and offers a direct route to the device extension', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const onboarding = guide.match(/<details\b[^>]*id="onboarding"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(onboarding, /首次启动或选择「重看引导」时，One 会自动打开聊天页/);
+  assert.match(onboarding, /首次启动时，One 会自动打开聊天页/);
+  assert.match(onboarding, /聊天页或 ZKOLAB 扩展顶栏的「\?」（悬停提示「使用引导」）.*「帮助 → 使用引导」/);
+  assert.match(onboarding, /引导会带你回到聊天页/);
   assert.match(onboarding, /引导免费，不会自动发送消息/);
   assert.match(onboarding, /以后打开 One 时，默认恢复上次使用的页面/);
+  assert.match(onboarding, /外观设置.*默认的绿色 ZKOLAB One 主题切换为暖色 OpenChamber 主题/);
+  assert.doesNotMatch(onboarding, /「重看引导」/);
   assert.match(guide, /One 内置 AI 聊天，Codex 桌面应用是可选工具/);
-  assert.match(guide, /聊天页的「手柄和工具」，或从侧栏打开 ZKOLAB 扩展/);
+  assert.match(guide, /从左侧栏打开「ZKOLAB」扩展。首次引导或再次打开引导时，也可以点聊天页的「手柄和工具」/);
 });
 
 test('One guide distinguishes optional Windows tools from built-in chat and local setup', () => {
@@ -914,7 +918,7 @@ test('One guide distinguishes optional Windows tools from built-in chat and loca
   assert.match(guide, /安装 One 和直接蓝牙配对不消耗模型额度/);
   const tools = guide.match(/<details class="disclosure" id="desktop-tools">([\s\S]*?)<\/details>/)?.[1] ?? '';
   for (const phrase of ['微信和 Typeless 的入口并排显示', '带图标的 CC Switch 和 Codex 桌面应用',
-    '已安装 Codex 时可直接打开，未安装时可前往官方安装页', 'Typeless 和 CC Switch',
+    '已安装 Codex 时可直接打开，未安装时会打开微软商店', 'Typeless 和 CC Switch',
     '未安装时显示「安装」，已安装时显示「检查更新」', '在你点击后才查询官方稳定版',
     '提示先退出正在运行的应用', '官方 Windows MSI 未签名', '核对官方 SHA-256 和 MSI 信息',
     '再请你确认安装', '官方安装向导由你确认后继续', '不消耗模型额度']) {
