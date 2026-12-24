@@ -253,12 +253,23 @@
     [-0.18, -0.4361, -0.0075],
     [0.174, 0.654, 0.011],
   ];
+  const voiceBindings = {
+    wechat: [
+      ['① 微信语音，点按开始，再按停止', 'Ctrl + Win + Shift'],
+      ['② 回车', 'Enter'],
+      ['③ 微信截图', 'Alt + A'],
+      ['④ 显示或隐藏微信', 'Ctrl + Alt + W'],
+    ],
+    typeless: [
+      ['① Typeless 听写，点按开始，再按停止', '右 Alt'],
+      ['② 回车', 'Enter'],
+      ['③ Typeless 翻译', '右 Alt + 右 Shift'],
+      ['④ Typeless 问任何问题', '右 Alt + 空格'],
+    ],
+  };
   function bindings() {
     return [
-      selectedProfile === 'typeless' ? ['① Typeless', '轻按 右 Alt'] : ['① 微信语音', '按住 Ctrl + Win'],
-      ['② 回车', 'Enter'],
-      ['③ 粘贴', 'Ctrl + V'],
-      ['④ 组合键', 'Ctrl + 左 Alt + 0'],
+      ...voiceBindings[selectedProfile],
       ['滚轮 · 上下拨动', '切换配置'],
       ['中键 · 双击', '进入设置'],
     ];
@@ -317,7 +328,7 @@
       labels.toggleAttribute('data-compact', compact);
       const left = side ? points[1][0] < w / 2 : points[4][0] < w / 2;
       const pad = compact ? 0 : 7;
-      const box = compact ? Math.max(84, Math.min(108, Math.floor(w * 0.285))) : 122;
+      const box = compact ? Math.max(side ? 100 : 84, Math.min(108, Math.floor(w * 0.285))) : side ? 134 : 122;
       const x = left ? pad : w - box - pad;
       const end = left ? x + box : x;
       const step = compact ? 43 : 54;
@@ -337,7 +348,7 @@
         item.style.left = x + 'px';
         item.style.top = y + 'px';
         item.style.width = box + 'px';
-        item.textContent = compact && id === 5 ? '拨动滚轮' : rows[id - 1][0];
+        if (id > 4) item.textContent = compact && id === 5 ? '拨动滚轮' : rows[id - 1][0];
         kbd.textContent = compact ? rows[id - 1][1].replaceAll(' + ', '+') : rows[id - 1][1];
         item.append(kbd);
         elements.push(item);

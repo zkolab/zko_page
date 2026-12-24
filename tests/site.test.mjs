@@ -862,10 +862,14 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(bluetoothHelp, /旧版手柄的微信选项默认收起。需要时，展开「连接蓝牙」下方的「旧版手柄设置」/);
   assert.match(guide, /id="controls"[\s\S]*<kbd>5<\/kbd> 查看滚轮[\s\S]*<kbd>6<\/kbd> 查看中键[\s\S]*双击进入小屏设置/);
   const voice = guide.match(/<details\b[^>]*id="voice"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(voice, /微信档[\s\S]*<kbd>Ctrl<\/kbd> \+ <kbd>Win<\/kbd>[\s\S]*松开结束/);
-  assert.match(voice, /Typeless 档[\s\S]*发送右 <kbd>Alt<\/kbd>[\s\S]*再按一次结束/);
-  assert.match(voice, /<kbd>Enter<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>V<\/kbd>、<kbd>Ctrl<\/kbd> \+ <kbd>左 Alt<\/kbd> \+ <kbd>0<\/kbd>/);
-  assert.doesNotMatch(voice, /光圈/);
+  assert.match(voice, /两档都点按第一键开始说话，再点按一次停止/);
+  assert.match(voice, /<kbd>Ctrl \+ Win \+ Shift<\/kbd><br>开始或停止.*<kbd>右 Alt<\/kbd><br>开始或停止/);
+  assert.match(voice, /<th scope="row">2<\/th><td><kbd>Enter<\/kbd><\/td><td><kbd>Enter<\/kbd>/);
+  assert.match(voice, /<kbd>Alt \+ A<\/kbd><br>截图.*<kbd>右 Alt \+ 右 Shift<\/kbd><br>翻译/);
+  assert.match(voice, /<kbd>Ctrl \+ Alt \+ W<\/kbd><br>显示或隐藏微信.*<kbd>右 Alt \+ 空格<\/kbd><br>问任何问题/);
+  assert.match(voice, /微信的快捷键设置.*<kbd>Ctrl \+ Alt \+ W<\/kbd>，并检查与其他应用有无冲突/);
+  assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*旧版手柄可能仍需按住第一键.*安装 One 不会更改手柄固件/);
+  assert.doesNotMatch(voice, /光圈|Ctrl \+ V/);
   assert.match(guide, /href="index\.html#one-download"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
 });

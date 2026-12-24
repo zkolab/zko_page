@@ -93,10 +93,11 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
   assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
-  assert.match(html, /v3-preview\.js\?v=20261224-icons-1/);
+  assert.match(html, /v3-preview\.js\?v=20261224-voice-2/);
+  assert.match(html, /href="one-guide\.html#voice">新语音档示例/);
 });
 
-test('voice mode buttons update selection and the first-key announcement on click or arrow', async () => {
+test('voice mode buttons and numeric keys announce the selected shortcuts and unchanged wheel controls', async () => {
   let focused;
   const profileButton = (name, pressed) => Object.assign(new EventTarget(), {
     dataset: { v3Profile: name },
@@ -132,20 +133,45 @@ test('voice mode buttons update selection and the first-key announcement on clic
   await new Promise((done) => setImmediate(done));
   assert.equal(tools.hidden, false);
 
+  const assertKeys = (bindings) => {
+    for (const [index, binding] of bindings.entries()) {
+      const event = Object.assign(new Event('keydown', { cancelable: true }), { key: String(index + 1) });
+      canvas.dispatchEvent(event);
+      assert.equal(event.defaultPrevented, true);
+      assert.equal(status.textContent, binding);
+    }
+  };
+
   typeless.dispatchEvent(new Event('click'));
   assert.deepEqual([wechat.pressed, typeless.pressed], [false, true]);
-  assert.equal(status.textContent, '① Typeless，轻按 右 Alt');
+  assert.equal(status.textContent, '① Typeless 听写，点按开始，再按停止，右 Alt');
+  assertKeys([
+    '① Typeless 听写，点按开始，再按停止，右 Alt',
+    '② 回车，Enter',
+    '③ Typeless 翻译，右 Alt + 右 Shift',
+    '④ Typeless 问任何问题，右 Alt + 空格',
+    '滚轮 · 上下拨动，切换配置',
+    '中键 · 双击，进入设置',
+  ]);
 
   const left = Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowLeft' });
   typeless.dispatchEvent(left);
   assert.equal(left.defaultPrevented, true);
   assert.equal(focused, wechat);
   assert.deepEqual([wechat.pressed, typeless.pressed], [true, false]);
-  assert.equal(status.textContent, '① 微信语音，按住 Ctrl + Win');
+  assert.equal(status.textContent, '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift');
+  assertKeys([
+    '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift',
+    '② 回车，Enter',
+    '③ 微信截图，Alt + A',
+    '④ 显示或隐藏微信，Ctrl + Alt + W',
+    '滚轮 · 上下拨动，切换配置',
+    '中键 · 双击，进入设置',
+  ]);
 
   reset.dispatchEvent(new Event('click'));
   assert.equal(status.textContent, '');
   assert.equal(wechat.pressed, true);
   wechat.dispatchEvent(new Event('click'));
-  assert.equal(status.textContent, '① 微信语音，按住 Ctrl + Win');
+  assert.equal(status.textContent, '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift');
 });
