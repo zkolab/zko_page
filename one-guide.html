@@ -51,13 +51,17 @@
       <div class="section-heading"><h2 id="start-title">首次使用</h2></div>
       <ol class="panel steps">
         <li id="install"><strong>安装并打开 One</strong><p>Windows x64 预览版未签名。请核对来源和 <a href="#verify">SHA-256</a> 后安装，再从开始菜单打开 One。首次启动会进入聊天页。</p></li>
-        <li id="sign-in"><strong>登录后使用模型</strong><p>点「登录 / 注册」，核对网页和桌面的校验码一致后确认授权。登录并有可用额度后，即可在 One 聊天页使用模型。</p></li>
+        <li id="sign-in"><strong>登录后使用模型</strong><p>点聊天页右上角「ZKOLAB 登录」，核对网页和桌面的校验码一致后确认授权。登录并有可用额度后，即可在 One 聊天页使用模型。</p></li>
         <li id="connect"><strong>按需连接手柄</strong><p>点聊天页的「手柄和工具」，或从侧栏打开 ZKOLAB 扩展。唤醒手柄，首次配对时确认小屏显示 <code>PAIR</code>，再点「连接蓝牙」。</p></li>
       </ol>
       <p class="section-note">新用户注册并验证邮箱后可获一次 $6.60 Codex 体验额度。<a href="pricing.html">查看套餐</a></p>
       <details class="disclosure" id="onboarding">
         <summary>首次启动和重看引导</summary>
         <p>首次启动或选择「重看引导」时，One 会自动打开聊天页。引导免费，不会自动发送消息。以后打开 One 时，默认恢复上次使用的页面。</p>
+        <figure class="one-guide-preview">
+          <img src="assets/images/zko-one-chat-guide.png?v=7" width="1300" height="862" loading="lazy" alt="One 首次启动的聊天页，顶部有「ZKOLAB 登录」和「手柄和工具」，左侧栏有 ZKOLAB 入口">
+          <figcaption>首次启动时的聊天页</figcaption>
+        </figure>
       </details>
       <details class="disclosure" id="quota">
         <summary>查看模型额度和调用明细</summary>
@@ -76,7 +80,7 @@
         <summary>在 Windows 核对安装包</summary>
         <div class="detail-content">
           <p>在安装包所在文件夹打开 PowerShell，运行下列命令。</p>
-          <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\ZKOLAB-One-0.5.0-preview.6-Windows-x64-Setup-unsigned.exe'</code></pre>
+          <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\ZKOLAB-One-0.5.0-preview.7-Windows-x64-Setup-unsigned.exe'</code></pre>
           <p>将 <code>Hash</code> 一栏和<a href="index.html#one-sha256">官网发布的 SHA-256</a>逐字核对，大小写可以不同。校验不一致时，请重新从发布页下载。</p>
         </div>
       </details>
@@ -117,8 +121,8 @@
         <p>先确认手柄已唤醒。需要新配对时，双击滚轮中键进入 <code>Settings &gt; BLE Hosts</code>，选空槽后确认小屏显示 <code>PAIR</code>。可在 One 的「蓝牙设置」选择 <code>ZKOHandle-XXXX</code>，核对设备名末四位与小屏一致。旧设备可能仍显示 <code>CommunistKB-XXXX</code>。如果原有程序正占用手柄连接，先退出该程序再试。</p>
       </details>
       <figure class="one-guide-preview">
-        <img src="assets/images/zko-one-desktop.png?v=6" width="1300" height="862" loading="lazy" alt="ZKOLAB One 未登录首页，显示新用户 $6.60 Codex 体验额度、连接蓝牙按钮和并排的微信与 Typeless 语音卡片">
-        <figcaption>ZKOLAB One preview.6 桌面首页</figcaption>
+        <img src="assets/images/zko-one-desktop.png?v=7" width="1300" height="862" loading="lazy" alt="ZKOLAB 扩展的未登录页面，显示新用户 $6.60 Codex 体验额度、连接蓝牙按钮和并排的微信与 Typeless 语音卡片">
+        <figcaption>ZKOLAB 扩展的手柄连接与语音入口</figcaption>
       </figure>
     </section>
   </main>
