@@ -175,3 +175,101 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
   wechat.dispatchEvent(new Event('click'));
   assert.equal(status.textContent, '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift');
 });
+
+test('drag and arrow keys move the illuminated front in the same screen direction', async () => {
+  let frame;
+  let drawNext;
+  const context = {
+    createImageData(width, height) {
+      return { width, height, data: new Uint8ClampedArray(width * height * 4) };
+    },
+    putImageData(image) { frame = image; },
+  };
+  const canvas = Object.assign(new EventTarget(), {
+    clientWidth: 320,
+    clientHeight: 252,
+    dataset: {},
+    getContext: (name) => name === '2d' ? context : null,
+    cloneNode() { return this; },
+    replaceWith() {},
+    setPointerCapture() {},
+  });
+  const labels = { toggleAttribute() {}, replaceChildren() {} };
+  const status = { textContent: '' };
+  const reset = new EventTarget();
+  const tools = { querySelectorAll: () => [], querySelector: () => reset };
+  const figure = Object.assign(new EventTarget(), {
+    querySelector: (selector) => selector === '.v3-tools' ? tools : {},
+  });
+  const root = {
+    clientWidth: canvas.clientWidth,
+    clientHeight: canvas.clientHeight,
+    closest: () => figure,
+    querySelector: (selector) => ({ canvas, '.v3-labels': labels, '[role="status"]': status })[selector] ?? {},
+  };
+  const createElement = (namespaceURI) => ({ namespaceURI, style: {}, setAttribute() {}, append() {} });
+  const document = Object.assign(new EventTarget(), {
+    baseURI: 'https://example.invalid/',
+    querySelector: () => root,
+    createElement,
+    createElementNS: createElement,
+  });
+  runInNewContext(viewer, {
+    URL, TextDecoder, document,
+    fetch: async () => ({ ok: true, arrayBuffer: async () => Uint8Array.from(asset).buffer }),
+    ResizeObserver: class { observe() {} },
+    requestAnimationFrame(callback) { drawNext = callback; return 1; },
+  });
+  await new Promise((done) => setImmediate(done));
+  assert.equal(canvas.dataset.renderer, 'software');
+
+  function frontCenter() {
+    const { width, data } = frame;
+    let x = 0;
+    let y = 0;
+    let count = 0;
+    // The green pixels mark the illuminated display and ring on the front face.
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] >= 100 || data[i + 1] < 205 || data[i + 2] < 114 || data[i + 3] === 0) continue;
+      const pixel = i / 4;
+      x += pixel % width;
+      y += Math.floor(pixel / width);
+      count++;
+    }
+    assert.ok(count > 50, 'The illuminated front must be visible');
+    return [x / count, y / count];
+  }
+
+  function press(key) {
+    canvas.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key }));
+    drawNext();
+  }
+
+  function drag(dx, dy) {
+    const pointer = (type, x, y) => canvas.dispatchEvent(Object.assign(new Event(type), {
+      isPrimary: true, button: 0, pointerId: 1, pointerType: 'mouse',
+      clientX: x, clientY: y,
+    }));
+    pointer('pointerdown', 160, 126);
+    pointer('pointermove', 160 + dx, 126 + dy);
+    pointer('pointerup', 160 + dx, 126 + dy);
+    drawNext();
+  }
+
+  const initial = frontCenter();
+  for (const [action, turn, axis, direction] of [
+    ['drag right', () => drag(18, 0), 0, 1],
+    ['drag left', () => drag(-18, 0), 0, -1],
+    ['right arrow', () => press('ArrowRight'), 0, 1],
+    ['left arrow', () => press('ArrowLeft'), 0, -1],
+    ['drag down', () => drag(0, 14), 1, 1],
+    ['drag up', () => drag(0, -14), 1, -1],
+  ]) {
+    turn();
+    const difference = frontCenter()[axis] - initial[axis];
+    assert.ok(difference * direction > 1, `${action}: front moved ${difference.toFixed(2)} pixels`);
+    press('Home');
+    assert.deepEqual(frontCenter(), initial);
+    assert.equal(labels.hidden, true);
+  }
+});
