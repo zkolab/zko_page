@@ -23,11 +23,11 @@ const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-R
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
 const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
-const oneVersion = '0.5.0-preview.8';
+const oneVersion = '0.5.0-preview.9';
 const oneReleaseTag = `one-v${oneVersion}`;
 const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
-const oneSha256 = '2ea359435d919ff17acf9fe5d20088a5da967e21a0eabe0d26a502a9e05b6434';
+const oneSha256 = 'c67cec94e134f082d41dabc16c6ac12b1da068ef49753b45be455c284654cd9a';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -836,7 +836,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.equal(attributeValue(downloads[0], 'download'), oneInstaller);
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
   assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 204 MB · 未签名</span>`));
-  assert.match(main, /安装包大小为 213,950,486 字节/);
+  assert.match(main, /安装包大小为 213,950,343 字节/);
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
@@ -885,7 +885,7 @@ test('One guide shows the verified chat and extension views for this preview', (
   ];
   assert.equal(images.length, screenshots.length);
   for (const [file, alt] of screenshots) {
-    const image = images.find((tag) => attributeValue(tag, 'src') === `${file}?v=8`);
+    const image = images.find((tag) => attributeValue(tag, 'src') === `${file}?v=9`);
     assert.ok(image, file);
     const png = readFileSync(fileUrl(file));
     assert.equal(png.toString('ascii', 12, 16), 'IHDR');
