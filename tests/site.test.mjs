@@ -883,8 +883,8 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(steps[3], /第二键 <kbd>Enter<\/kbd> 发送/);
   assert.match(voice, /固件默认值没有随之更改/);
   assert.match(voice, /微信发语音消息和 Typeless 听写如果都用了 <kbd>右 Alt<\/kbd>，请给其中一个换用其他快捷键/);
-  assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*旧版手柄可能仍需按住第一键.*安装 One 不会更改手柄固件/);
-  assert.doesNotMatch(voice, /光圈|Ctrl \+ Alt \+ W/);
+  assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*安装 One 不会更改手柄固件/);
+  assert.doesNotMatch(voice, /光圈|Ctrl \+ Alt \+ W|按住|长按|松开|<kbd>Ctrl \+ Win<\/kbd>/);
   assert.match(guide, /直接蓝牙，或接数据线辅助[\s\S]*手柄顶部的 Type-C 口，接线后仍需完成蓝牙配对/);
   assert.match(bluetoothHelp, /接线后仍需要在 Windows 完成蓝牙配对/);
   assert.match(guide, /id="first-task"[\s\S]*检查草稿，确认后自己点发送/);
@@ -892,12 +892,11 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
 });
 
-test('WeChat setup distinguishes the 4.1.8 hold shortcut from the tap option', () => {
+test('WeChat setup leads to the tap option and gives older clients an update path', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const setup = guide.match(/id="wechat-setup"[\s\S]*?(?=<h3 id="wechat-screenshot")/)?.[0] ?? '';
   assert.match(guide, /id="practice"[\s\S]*?href="#wechat-setup"/);
   assert.match(read('docs.html'), /href="one-guide\.html#wechat-setup"/);
-  assert.match(setup, /4\.1\.8.*weixin\.qq\.com\/updates\?platform=windows&amp;version=4\.1\.8.*长按.*<kbd>Ctrl \+ Win<\/kbd>/);
   assert.match(setup, /低于 4\.1\.8，或找不到「语音输入文字」或「按下开始，再按结束」.*https:\/\/pc\.weixin\.qq\.com\/.*更新最新版，再重新打开微信/);
   assert.match(setup, /设置 → 快捷键 → 语音输入文字.*按下开始，再按结束.*设为 <kbd>Ctrl \+ Win \+ Shift<\/kbd>/);
   assert.match(setup, /「发语音消息」和字母 <kbd>W<\/kbd> 的快捷键各自在对应项目中设置/);
