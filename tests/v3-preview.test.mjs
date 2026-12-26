@@ -58,7 +58,7 @@ test('missing graphics data leaves a usable poster, download and guide', async (
     fallbackMessage = {},
     screen = { hidden: true },
     status = {};
-  const tools = { hidden: true, querySelectorAll: () => [] };
+  const tools = { hidden: true, querySelectorAll: () => [], querySelector: () => ({querySelectorAll: () => []}) };
   const figure = { querySelector: (s) => ({ '.v3-tools': tools, '[data-v3-fallback]': fallback, '[data-v3-fallback-message]': fallbackMessage })[s] };
   const root = {
     closest: () => figure,
@@ -97,26 +97,42 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.match(tools, /<button type="button" data-v3-profile="wechat" aria-label="微信按键示例" aria-pressed="true"/);
   assert.match(tools, /<button type="button" data-v3-profile="typeless" aria-label="Typeless 按键示例" aria-pressed="false"/);
   assert.equal((tools.match(/class="v3-profile-indicator"/g) ?? []).length, 1);
-  assert.doesNotMatch(tools, /<select|<img/);
+  assert.doesNotMatch(tools, /<select/);
+  assert.match(tools, /data-v3-more aria-label="更多档位"[^>]*aria-expanded="false" aria-controls="v3-more-profiles"/);
+  for (const [profile, extension] of [['zko', 'svg'], ['gpt', 'svg'], ['halo', 'png']]) {
+    assert.match(tools, new RegExp(`data-v3-profile="${profile}"[^>]*>[\\s\\S]*?src="assets/v3-profile-${profile}\\.${extension}"`));
+    assert.ok(readFileSync(new URL(`../assets/v3-profile-${profile}.${extension}`, import.meta.url)).length);
+  }
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
-  assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
-  assert.match(html, /v3-preview\.js\?v=20261225-lab-cover/);
+  assert.match(html, /site\.css\?v=20261224-v3-1-icons-quota-profiles/);
+  assert.match(html, /v3-preview\.js\?v=20261225-v3-profiles/);
   assert.match(html, /data-v3-screen aria-hidden="true" hidden/);
-  assert.match(html, /href="one-guide\.html#voice">新语音档示例/);
+  assert.match(html, /href="one-guide\.html#controls">按键说明/);
 });
 
-test('voice mode buttons and numeric keys announce the selected shortcuts and unchanged wheel controls', async () => {
+test('profile buttons, disclosure and numeric keys keep the screen and shortcut preview in sync', async () => {
   let focused;
   const profileButton = (name, pressed) => Object.assign(new EventTarget(), {
     dataset: { v3Profile: name },
     pressed,
     focus() { focused = this; },
     setAttribute(key, value) { if (key === 'aria-pressed') this.pressed = value === 'true'; },
+    getAttribute() { return name + ' 按键示例'; },
     querySelector() { return { cloneNode: () => name }; },
   });
   const wechat = profileButton('wechat', true);
   const typeless = profileButton('typeless', false);
+  const zko = profileButton('zko', false);
+  const gpt = profileButton('gpt', false);
+  const halo = profileButton('halo', false);
+  const extras = [zko, gpt, halo];
+  const extraGroup = { hidden: true, querySelectorAll: () => extras };
+  const more = Object.assign(new EventTarget(), {
+    focus() { focused = this; },
+    setAttribute(key, value) { if (key === 'aria-expanded') this.expanded = value === 'true'; },
+    toggleAttribute() {},
+  });
   const reset = new EventTarget();
   const status = { textContent: '' };
   const screen = { dataset: {}, replaceChildren(icon) { this.icon = icon; } };
@@ -126,7 +142,13 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
     cloneNode() { return this; },
     replaceWith() {},
   });
-  const tools = { hidden: true, querySelectorAll: () => [wechat, typeless], querySelector: () => reset };
+  const tools = Object.assign(new EventTarget(), {
+    hidden: true,
+    querySelectorAll: () => [wechat, typeless, ...extras],
+    querySelector: (selector) => ({
+      '[data-v3-reset]': reset, '[data-v3-more]': more, '.v3-more-profiles': extraGroup,
+    })[selector],
+  });
   const figure = Object.assign(new EventTarget(), { querySelector: (selector) => selector === '.v3-tools' ? tools : {} });
   const doc = new EventTarget();
   const root = {
@@ -146,6 +168,7 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
   assert.equal(screen.icon, 'wechat');
 
   const assertKeys = (bindings) => {
+    canvas.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape' }));
     for (const [index, binding] of bindings.entries()) {
       const event = Object.assign(new Event('keydown', { cancelable: true }), { key: String(index + 1) });
       canvas.dispatchEvent(event);
@@ -166,6 +189,32 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
     '滚轮 · 上下拨动，切换配置',
     '中键 · 双击，进入设置',
   ]);
+  more.dispatchEvent(new Event('click'));
+  assert.equal(extraGroup.hidden, false);
+  assert.equal(more.expanded, true);
+  zko.dispatchEvent(new Event('click'));
+  assert.equal(extraGroup.hidden, true);
+  assert.equal(focused, more);
+  assert.equal(screen.icon, 'zko');
+  assert.match(status.textContent, /跟随 Typeless.*右 Alt/);
+  assertKeys([
+    '① Typeless 听写，点按开始，再按停止，右 Alt',
+    '② 回车确认，Enter',
+    '③ Typeless 翻译，右 Alt + 右 Shift',
+    '④ Typeless 问任何问题，右 Alt + 空格',
+  ]);
+
+  gpt.dispatchEvent(new Event('click'));
+  assert.equal(screen.icon, 'gpt');
+  assertKeys(['① 发送右 Alt，右 Alt', '② 回车确认，Enter', '③ 粘贴，Ctrl + V', '④ 组合快捷键，Ctrl + 左 Alt + 0']);
+  halo.dispatchEvent(new Event('click'));
+  assert.equal(screen.icon, 'halo');
+  assertKeys(['① 未绑定，未绑定', '② 上方向键，↑', '③ 下方向键，↓', '④ 未绑定，未绑定']);
+
+  more.dispatchEvent(new Event('click'));
+  tools.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape' }));
+  assert.equal(more.expanded, false);
+  assert.equal(focused, more);
 
   const left = Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowLeft' });
   typeless.dispatchEvent(left);
@@ -182,6 +231,10 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
     '滚轮 · 上下拨动，切换配置',
     '中键 · 双击，进入设置',
   ]);
+  zko.dispatchEvent(new Event('click'));
+  assert.equal(screen.icon, 'zko');
+  assert.match(status.textContent, /跟随 微信.*Ctrl \+ Win \+ Shift/);
+  wechat.dispatchEvent(new Event('click'));
 
   reset.dispatchEvent(new Event('click'));
   assert.equal(status.textContent, '');
@@ -212,7 +265,11 @@ test('drag and arrow keys move the illuminated front in the same screen directio
   const status = { textContent: '' };
   const screen = { dataset: {}, style: {}, hidden: true };
   const reset = new EventTarget();
-  const tools = { querySelectorAll: () => [], querySelector: () => reset };
+  const extraGroup = { hidden: true, querySelectorAll: () => [] };
+  const tools = Object.assign(new EventTarget(), {
+    querySelectorAll: () => [],
+    querySelector: (selector) => selector === '.v3-more-profiles' ? extraGroup : reset,
+  });
   const figure = Object.assign(new EventTarget(), {
     querySelector: (selector) => selector === '.v3-tools' ? tools : {},
   });

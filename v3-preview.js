@@ -8,7 +8,12 @@
   const poster = root.querySelector('img');
   const toolbar = figure.querySelector('.v3-tools');
   const profiles = [...toolbar.querySelectorAll('[data-v3-profile]')];
+  const more = toolbar.querySelector('[data-v3-more]');
+  const extraGroup = toolbar.querySelector('.v3-more-profiles');
+  const extraProfiles = [...extraGroup.querySelectorAll('[data-v3-profile]')];
+  const voiceProfiles = profiles.filter(button => !extraProfiles.includes(button));
   let selectedProfile = 'wechat';
+  let lastVoiceProfile = 'wechat';
   const screen = root.querySelector('[data-v3-screen]');
   const labels = root.querySelector('.v3-labels');
   const status = root.querySelector('[role="status"]');
@@ -270,9 +275,25 @@
       ['④ Typeless 问任何问题', '右 Alt + 空格', '问任何问题'],
     ],
   };
+  const otherBindings = {
+    gpt: [
+      ['① 发送右 Alt', '右 Alt', '发送右 Alt'],
+      ['② 回车确认', 'Enter', '回车确认'],
+      ['③ 粘贴', 'Ctrl + V', '粘贴'],
+      ['④ 组合快捷键', 'Ctrl + 左 Alt + 0', '组合快捷键'],
+    ],
+    halo: [
+      ['① 未绑定', '未绑定'],
+      ['② 上方向键', '↑', '上方向键'],
+      ['③ 下方向键', '↓', '下方向键'],
+      ['④ 未绑定', '未绑定'],
+    ],
+  };
+
   function bindings() {
+    const keyProfile = selectedProfile === 'zko' ? lastVoiceProfile : selectedProfile;
     return [
-      ...voiceBindings[selectedProfile],
+      ...(voiceBindings[keyProfile] ?? otherBindings[keyProfile]),
       ['滚轮 · 上下拨动', '切换配置'],
       ['中键 · 双击', '进入设置'],
     ];
@@ -328,7 +349,7 @@
     }
 
     function showScreenIcon(button) {
-      const icon = button?.querySelector('svg');
+      const icon = button?.querySelector('svg, img');
       if (!icon) return;
       screen.replaceChildren(icon.cloneNode(true));
       screen.dataset.v3ScreenProfile = button.dataset.v3Profile;
@@ -466,12 +487,27 @@
       choose(id);
       request();
     }
+    function setMoreOpen(open) {
+      extraGroup.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+    }
     function selectProfile(button) {
       selectedProfile = button.dataset.v3Profile;
+      const voice = voiceProfiles.includes(button);
+      const mode = button.getAttribute('aria-label');
+      if (voice) lastVoiceProfile = selectedProfile;
       for (const option of profiles) option.setAttribute('aria-pressed', String(option === button));
+      more.toggleAttribute('data-selected', !voice);
+      more.setAttribute('aria-label', voice ? '更多档位' : '更多档位，当前为 ' + mode.replace(' 按键示例', ''));
+      if (!voice && !extraGroup.hidden) more.focus();
+      setMoreOpen(false);
       showScreenIcon(button);
       active = 0;
       focusControl(1);
+      if (!voice) {
+        const following = selectedProfile === 'zko' ? '，跟随 ' + (lastVoiceProfile === 'wechat' ? '微信' : 'Typeless') : '';
+        status.textContent = mode + following + '。' + status.textContent;
+      }
     }
     function bindCanvas() {
       canvas.addEventListener('pointerdown', (event) => {
@@ -532,19 +568,31 @@
     }
 
     bindCanvas();
+    more.addEventListener('click', () => setMoreOpen(extraGroup.hidden));
+    toolbar.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || extraGroup.hidden) return;
+      event.preventDefault();
+      more.focus();
+      setMoreOpen(false);
+    });
     for (const button of profiles) {
       button.addEventListener('click', () => selectProfile(button));
       button.addEventListener('keydown', (event) => {
         if (event.metaKey || event.ctrlKey || event.altKey) return;
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        const next = profiles[event.key === 'ArrowLeft' ? 0 : 1];
+        const voice = voiceProfiles.includes(button);
+        const group = voice ? voiceProfiles : extraProfiles;
+        const step = event.key === 'ArrowLeft' ? -1 : 1;
+        const index = Math.max(0, Math.min(group.length - 1, group.indexOf(button) + step));
+        const next = group[index];
         event.preventDefault();
         next.focus();
-        selectProfile(next);
+        if (voice) selectProfile(next);
       });
     }
     toolbar.querySelector('[data-v3-reset]').addEventListener('click', reset);
     document.addEventListener('pointerdown', (e) => {
+      if (!extraGroup.hidden && !more.contains(e.target) && !extraGroup.contains(e.target)) setMoreOpen(false);
       if (show && !figure.contains(e.target)) choose(0, false);
     });
     figure.addEventListener('focusout', (e) => {
