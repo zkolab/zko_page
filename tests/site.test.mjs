@@ -907,7 +907,7 @@ test('companion firmware features are presented separately as upcoming', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   assert.match(guide, /href="one-firmware-guide\.html">查看即将配套的固件 0\.3\.84 指南/);
   assert.match(read('docs.html'), /href="one-firmware-guide\.html"/);
-  for (const phrase of ['即将发布的固件 0.3.84 与配套 One', '当前使用 preview.9', '全部可用配置', '语音双档循环',
+  for (const phrase of ['需要固件 0.3.84 与配套 One', '使用 preview.9', '全部可用配置', '语音双档循环',
     '常用五档', '微信、Typeless、ZKO、GPT 和光圈', '打开当前档位绑定的软件', 'ZKO 档可以跟随设置',
     '同步电脑时间', '连接手柄时也会同步']) {
     assert.ok(firmware.includes(phrase), phrase);
@@ -947,13 +947,13 @@ test('One guide locates daily quota and the optional relay console on the same a
   assert.doesNotMatch(quota, /<(?:a|form)\b/);
 });
 
-test('One documents the upcoming local welcome and current guided start', () => {
+test('One documents the local welcome and how to reopen the guide', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const onboarding = guide.match(/<details\b[^>]*id="onboarding"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(onboarding, /下一版 One 首次启动时，.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
+  assert.match(onboarding, /One preview\.10 首次启动时，.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
   assert.match(onboarding, /开机配对 → 拨轮切档 → 四键练习 → 首个任务/);
   assert.match(onboarding, /已安装 Typeless 时，自动选择会优先推荐 Typeless，也可以选微信/);
-  assert.match(onboarding, /当前 preview\.9 首次启动会打开聊天页。点顶栏「\?」或「帮助 → 使用引导」/);
+  assert.match(onboarding, /「开箱引导」，或通过顶栏「\?」重看引导。preview\.9 首次启动会打开聊天页.*「帮助 → 使用引导」/);
   assert.match(onboarding, /以后打开 One 时，默认恢复上次使用的页面/);
   assert.match(onboarding, /外观设置.*默认的绿色 ZKOLAB One 主题切换为暖色 OpenChamber 主题/);
   assert.doesNotMatch(onboarding, /「重看引导」/);
