@@ -916,17 +916,17 @@ test('companion firmware features are presented separately as upcoming', () => {
   assert.match(read('docs.html'), /href="one-guide\.html#wechat-screenshot"/);
 });
 
-test('One guide shows the verified chat and extension views for this preview', () => {
+test('One guide shows the verified onboarding and extension views for this preview', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const main = guide.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
   const images = openingTags(main, 'img');
   const screenshots = [
-    ['assets/images/zko-one-chat-guide.png', /首次启动的聊天页.*ZKOLAB 登录.*手柄和工具/],
-    ['assets/images/zko-one-desktop.png', /新用户 \$6\.60 Codex 体验额度.*旧版手柄设置.*并排的微信与 Typeless/],
+    ['assets/images/zko-one-chat-guide.png', /开箱引导.*拨动手柄顶部开关.*蓝牙.*Type-C 数据线辅助配对/],
+    ['assets/images/zko-one-desktop.png', /蓝牙尚未连接.*Typeless 演示.*微信输入法和 Typeless 均在运行/],
   ];
   assert.equal(images.length, screenshots.length);
   for (const [file, alt] of screenshots) {
-    const image = images.find((tag) => attributeValue(tag, 'src') === `${file}?v=9`);
+    const image = images.find((tag) => attributeValue(tag, 'src') === `${file}?v=10`);
     assert.ok(image, file);
     const png = readFileSync(fileUrl(file));
     assert.equal(png.toString('ascii', 12, 16), 'IHDR');
@@ -934,6 +934,8 @@ test('One guide shows the verified chat and extension views for this preview', (
     assert.equal(Number(attributeValue(image, 'height')), png.readUInt32BE(20));
     assert.match(attributeValue(image, 'alt'), alt);
   }
+  assert.match(main, /<figcaption>preview\.10 开箱引导的第一步：开机配对<\/figcaption>/);
+  assert.match(main, /<figcaption>preview\.10 的手柄连接与语音试说<\/figcaption>/);
 });
 
 test('One guide locates daily quota and the optional relay console on the same account', () => {
