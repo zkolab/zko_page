@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="预览 ZKO V3 固件 0.3.84 的滚轮范围、快开和时间同步。">
+  <meta name="description" content="了解 ZKO V3 固件 0.3.85 的 Circle 小屏更新、滚轮设置与旧固件兼容性。">
   <meta name="theme-color" content="#0c1916">
-  <title>V3 固件 0.3.84 预览 · ZKOLAB 字库</title>
+  <title>V3 固件 0.3.85 与兼容性 · ZKOLAB 字库</title>
   <link rel="canonical" href="https://zkolab.com/one-firmware-guide.html">
   <link rel="icon" href="assets/favicon.ico?v=20260811-pixel">
   <link rel="icon" href="assets/favicon.svg?v=20260812-ziku" type="image/svg+xml">
@@ -42,19 +42,20 @@
 
   <main id="main-content" class="site-shell">
     <section class="panel page-intro" aria-labelledby="firmware-title">
-      <h1 id="firmware-title">V3 固件 0.3.84 预览</h1>
-      <p class="lead">以下功能需要固件 0.3.84 与配套 One。使用 preview.9 的用户可以继续按上手指南连接和试说。</p>
+      <h1 id="firmware-title">V3 固件 0.3.85</h1>
+      <p class="lead">第 7 档由 Halo 更名为 Circle，新图标由两道圆环和一颗亮点组成。GPT 改用白色标题，自定义图标和档名仍优先显示。</p>
+      <p>0.3.84 和更早的固件可继续按设备现有配置使用。实物小屏显示新图标需要 0.3.85，安装 One 不会更改手柄固件。固件下载暂未开放。</p>
       <div class="actions"><a class="button primary" href="one-guide.html">打开上手指南</a></div>
     </section>
 
-    <section class="section" aria-label="固件 0.3.84 的配套功能">
+    <section class="section" aria-label="固件 0.3.85 的配套功能">
       <div class="cards two">
         <article class="panel topic-card">
           <h2>右上滚轮切换档位</h2>
           <ul>
             <li><strong>全部可用配置</strong>　保留原有循环，经过已启用的配置。</li>
             <li><strong>语音双档循环</strong>　在微信和 Typeless 之间切换。</li>
-            <li><strong>常用五档</strong>　新增可选范围，循环经过微信、Typeless、ZKO、GPT 和 Circle。</li>
+            <li><strong>常用五档</strong>　循环经过微信、Typeless、ZKO、GPT 和 Circle。0.3.84 的手柄小屏上，同一档仍显示为 Halo。</li>
           </ul>
         </article>
         <article class="panel topic-card">
@@ -63,18 +64,19 @@
         </article>
         <article class="panel topic-card">
           <h2>同步手柄时间</h2>
-          <p>打开配套 One 时，如果手柄已经连上，One 会同步电脑时间。以后连接手柄时也会同步。</p>
+          <p>Windows 版 One 启动时，如果手柄已经连上，会同步电脑时间。以后连接手柄时也会同步。</p>
         </article>
         <article class="panel topic-card" id="profile-keys">
           <h2>其他档位的四键</h2>
           <ul>
             <li><strong>GPT</strong>　<kbd>右 Alt</kbd>、<kbd>Enter</kbd>、<kbd>Ctrl + V</kbd>、<kbd>Ctrl + 左 Alt + 0</kbd>。</li>
-            <li><strong>Circle</strong>　第一、第四键未绑定。第二键是 <kbd>↑</kbd>，第三键是 <kbd>↓</kbd>。</li>
+            <li><strong>Circle</strong>　沿用第 7 档的编号和键位。第一、第四键未绑定，第二键是 <kbd>↑</kbd>，第三键是 <kbd>↓</kbd>。</li>
             <li><strong>ZKO</strong>　官网预览沿用上次选中的语音档键位。连接实物后，以 One 中的配置为准。</li>
           </ul>
           <a href="index.html#overview">在首页模型上查看示例</a>
         </article>
       </div>
+      <p class="section-note">0.3.85 沿用 0.3.84 的配对、滚轮切换和语音快捷键。从 One preview.12 起，Windows 版可识别 0.3.84 和 0.3.85，Mac 版可通过蓝牙只读查看设备状态。</p>
     </section>
   </main>
 

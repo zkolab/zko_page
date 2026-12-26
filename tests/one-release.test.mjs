@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { syncPages, validateRelease, verifyRelease, verifyRoute } from '../scripts/one-release.mjs';
+import { syncMacPages, syncPages, validateRelease, verifyRelease, verifyRoute } from '../scripts/one-release.mjs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const release = JSON.parse(read('releases/one-windows.json'));
+const macManifestPath = 'releases/one-macos.json';
+const macRelease = existsSync(new URL('../' + macManifestPath, import.meta.url)) ? JSON.parse(read(macManifestPath)) : undefined;
 const index = read('index.html');
 const guide = read('one-guide.html');
 const githubRoute = ({ tag, filename }) => ({
@@ -29,11 +31,52 @@ function nextRelease({ bytes, sha256 } = release) {
 
 test('One release manifest produces the committed public download and verification markup', () => {
   assert.deepEqual(syncPages(release, index, guide), { 'index.html': index, 'one-guide.html': guide });
+  assert.deepEqual(syncMacPages(macRelease, index, guide), { 'index.html': index, 'one-guide.html': guide });
   assert.throws(() => validateRelease({ ...release, tag: 'preview' }), /Invalid Windows release metadata/);
   assert.throws(() => validateRelease({
     ...release,
     routes: [{ id: 'official', url: `https://unverified.example/${release.filename}` }],
   }), /Invalid download route/);
+});
+
+test('an Apple Silicon preview has a separate GitHub asset, checksum and guide without changing Windows', () => {
+  const version = '0.0.0-preview.999';
+  const candidate = {
+    version, tag: `one-mac-v${version}`, filename: `ZKOLAB-One-${version}-macOS-arm64-adhoc.dmg`,
+    arch: 'arm64', bytes: 209715200, sha256: 'a'.repeat(64),
+  };
+  const current = syncMacPages(undefined, index, guide);
+  const pages = syncMacPages(candidate, current['index.html'], current['one-guide.html']);
+  const home = pages['index.html'];
+  const instructions = pages['one-guide.html'];
+  const assets = `https://github.com/zkolab/zko_page/releases/download/${candidate.tag}`;
+  assert.ok(home.indexOf('data-one-installer href=') < home.indexOf('data-one-mac-installer href='));
+  assert.ok(home.includes(`data-one-mac-installer href="${assets}/${candidate.filename}" download="${candidate.filename}"`));
+  assert.ok(home.includes(`Apple 芯片 · macOS 14+</span> <span>${version}</span> <span>约 200 MB</span>`));
+  assert.ok(home.includes(`id="one-mac-sha256">${candidate.sha256}</code>`));
+  assert.ok(home.includes(`href="${assets}/SHA256SUMS.txt"`));
+  assert.match(home, /data-copy-source="one-mac-sha256".*复制 macOS 校验值/);
+  assert.match(home, /href="one-guide.html#macos"/);
+  assert.ok(instructions.includes(`shasum -a 256 '${candidate.filename}'`));
+  const macGuide = instructions.match(/<details\b[^>]*id="macos"[^>]*>([\s\S]*?)<\/details>/)[1];
+  assert.match(macGuide, /Apple Silicon.*macOS 14\.0 或更新版本.*macOS 14\.5 上验证.*Intel Mac/);
+  assert.match(macGuide, /采用本地签名，尚未经过 Apple 公证.*如果系统拒绝打开，请停止安装/);
+  assert.match(macGuide, /href="https:\/\/support\.apple\.com\/zh-cn\/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明/);
+  assert.match(macGuide, /低功耗蓝牙（BLE）连接 V3 后，可以只读查看电量、固件版本和当前档位/);
+  assert.match(macGuide, /USB 功能、写入手柄配置、时间同步、微信与 Typeless 语音练习以及工具安装仅在 Windows 提供/);
+  assert.doesNotMatch(macGuide, /spctl|xattr|关闭.*安全/);
+  assert.doesNotMatch(home, /本地签名|Apple 公证/);
+  assert.deepEqual(syncPages(release, home, instructions), pages);
+  assert.deepEqual(syncMacPages(undefined, home, instructions), current);
+  assert.doesNotMatch(current['index.html'], /data-one-mac-installer|one-mac-sha256/);
+  assert.doesNotMatch(current['one-guide.html'], /id="macos"/);
+  for (const invalid of [
+    { ...candidate, arch: 'x64' }, { ...candidate, tag: `one-v${version}` },
+    { ...candidate, filename: candidate.filename.replace('arm64', 'x64') },
+    { ...candidate, sha256: 'bad' }, { ...candidate, bytes: 0 }, null,
+  ]) {
+    assert.throws(() => syncMacPages(invalid, index, guide), /Invalid macOS release metadata/);
+  }
 });
 
 test('GitHub stays primary and the official backup link includes its own checksum document', () => {

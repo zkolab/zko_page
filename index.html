@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="下载 ZKOLAB One Windows 预览版，在同一个桌面应用里连接字库手柄、语音输入和 AI 编程。">
+  <meta name="description" content="下载 ZKOLAB One 预览版，在同一个桌面应用里连接字库手柄、语音输入和 AI 编程。">
   <meta name="theme-color" content="#0c1916">
   <title>ZKOLAB One · 字库桌面应用</title>
   <link rel="canonical" href="https://zkolab.com/">
@@ -52,13 +52,21 @@
             <!-- one-release:installer -->
             <a class="button primary" data-one-installer href="https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.12/ZKOLAB-One-0.5.0-preview.12-Windows-x64-Setup-unsigned.exe" download="ZKOLAB-One-0.5.0-preview.12-Windows-x64-Setup-unsigned.exe" rel="noopener noreferrer">下载 Windows 预览版 <span aria-hidden="true">↓</span></a>
             <!-- /one-release:installer -->
+            <!-- one-release:mac-installer -->
+            <a class="button" data-one-mac-installer href="https://github.com/zkolab/zko_page/releases/download/one-mac-v0.5.0-preview.12/ZKOLAB-One-0.5.0-preview.12-macOS-arm64-adhoc.dmg" download="ZKOLAB-One-0.5.0-preview.12-macOS-arm64-adhoc.dmg" rel="noopener noreferrer">下载 macOS 预览版 <span aria-hidden="true">↓</span></a>
+            <!-- /one-release:mac-installer -->
             <a class="button" href="one-guide.html">One 上手指南</a>
           </div>
           <!-- one-release:meta -->
           <p class="release-meta"><span>Windows x64 · 0.5.0-preview.12</span> <span>约 204 MB</span></p>
           <!-- /one-release:meta -->
+          <!-- one-release:mac-meta -->
+          <p class="release-meta"><span>Apple 芯片 · macOS 14+</span> <span>0.5.0-preview.12</span> <span>约 227 MB</span></p>
+          <!-- /one-release:mac-meta -->
           <div class="download-share" data-copy-group>
-            <span>请在 Windows 电脑上安装。</span>
+            <!-- one-release:platform-note -->
+            <span>语音练习与手柄配置请用 Windows。</span>
+            <!-- /one-release:platform-note -->
             <button class="text-button" type="button" data-copy-value="https://zkolab.com/#one-download" data-copy-success="链接已复制，可发到电脑打开。" hidden>复制下载页链接</button>
             <noscript><a href="https://zkolab.com/#one-download" target="_blank" rel="noopener noreferrer">长按复制下载页链接</a></noscript>
             <p class="download-copy-status" role="status" data-copy-feedback></p>
@@ -82,6 +90,17 @@
                 <p class="download-copy-status" role="status" data-copy-feedback></p>
               </div>
               <p><a href="one-guide.html#verify">查看 Windows 校验步骤</a></p>
+              <!-- one-release:mac-integrity -->
+              <h3>macOS 安装包校验</h3>
+              <p>DMG 大小为 237,619,796 字节。</p>
+              <p><code class="checksum" id="one-mac-sha256">2962332e3f1da0ba577dead82190553277f2dd76b8e001c636f7f607ae52a314</code></p>
+              <div class="inline-actions" data-copy-group>
+                <button class="text-button" type="button" data-copy-source="one-mac-sha256" data-copy-success="macOS 校验值已复制。" hidden>复制 macOS 校验值</button>
+                <a href="https://github.com/zkolab/zko_page/releases/download/one-mac-v0.5.0-preview.12/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">macOS SHA256SUMS.txt <span aria-hidden="true">↗</span></a>
+                <p class="download-copy-status" role="status" data-copy-feedback></p>
+              </div>
+              <p><a href="one-guide.html#macos">查看 macOS 安装与校验步骤</a></p>
+              <!-- /one-release:mac-integrity -->
             </div>
           </details>
         </div>
@@ -143,7 +162,7 @@
     </section>
 
     <section class="section home-start" id="quick-start" aria-labelledby="quick-start-title">
-      <div class="section-heading"><div><h2 id="quick-start-title">第一次使用 One</h2></div><a href="one-guide.html">查看详细步骤 <span aria-hidden="true">→</span></a></div>
+      <div class="section-heading"><div><h2 id="quick-start-title">Windows 上手步骤</h2></div><a href="one-guide.html">查看详细步骤 <span aria-hidden="true">→</span></a></div>
       <ol class="panel steps">
         <li><strong>打开 One</strong><p>从 Windows 开始菜单打开 One。先看<a href="one-guide.html#onboarding">首次启动与开箱引导</a>，需要在线聊天时再登录。</p></li>
         <li><strong>配对手柄</strong><p>从侧栏打开 ZKOLAB，小屏显示 <code>PAIR</code> 后可直接配对。基础配对无需登录。要辅助识别，可在手柄顶部 Type-C 口接数据线。</p></li>

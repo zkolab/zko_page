@@ -10,6 +10,7 @@ const github = 'https://github.com/zkolab/zko_page/releases';
 const officialHosts = new Set(['zkolab.com', 'www.zkolab.com']);
 const routeLabels = { official: '官网直链', gitee: 'Gitee', github: 'GitHub' };
 const rangeBytes = 32;
+const previewVersion = /^\d+\.\d+\.\d+-preview\.\d+$/;
 
 function checksumUrl(installerUrl) {
   return new URL('SHA256SUMS.txt', installerUrl).href;
@@ -17,7 +18,7 @@ function checksumUrl(installerUrl) {
 
 export function validateRelease(release) {
   const { version, tag, filename, bytes, sha256, routes } = release;
-  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+-preview\.\d+$/.test(version) ||
+  if (typeof version !== 'string' || !previewVersion.test(version) ||
       tag !== 'one-v' + version || filename !== `ZKOLAB-One-${version}-Windows-x64-Setup-unsigned.exe` ||
       !Number.isSafeInteger(bytes) || bytes < rangeBytes || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) {
     throw Error('Invalid Windows release metadata.');
@@ -81,6 +82,62 @@ export function syncPages(release, index, guide) {
   guide = replaceBlock(guide, 'verify-command', [
     `<pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\\${filename}'</code></pre>`,
   ]);
+  return { 'index.html': index, 'one-guide.html': guide };
+}
+
+export function syncMacPages(release, index, guide) {
+  const blocks = {
+    'mac-installer': [],
+    'mac-meta': [],
+    'platform-note': ['<span>请在 Windows 电脑上安装。</span>'],
+    'mac-integrity': [],
+  };
+  const guideBlocks = { 'mac-guide-link': [], 'mac-guide': [] };
+  if (release !== undefined) {
+    const { version, tag, filename, arch, bytes, sha256 } = release ?? {};
+    if (typeof version !== 'string' || !previewVersion.test(version) || arch !== 'arm64' || tag !== 'one-mac-v' + version ||
+        filename !== `ZKOLAB-One-${version}-macOS-${arch}-adhoc.dmg` ||
+        !Number.isSafeInteger(bytes) || bytes < rangeBytes || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) {
+      throw Error('Invalid macOS release metadata.');
+    }
+    const installer = `${github}/download/${tag}/${filename}`;
+    blocks['mac-installer'] = [
+      `<a class="button" data-one-mac-installer href="${installer}" download="${filename}" rel="noopener noreferrer">下载 macOS 预览版 <span aria-hidden="true">↓</span></a>`,
+    ];
+    blocks['mac-meta'] = [
+      `<p class="release-meta"><span>Apple 芯片 · macOS 14+</span> <span>${version}</span> <span>约 ${Math.round(bytes / 1024 ** 2)} MB</span></p>`,
+    ];
+    blocks['platform-note'] = ['<span>语音练习与手柄配置请用 Windows。</span>'];
+    blocks['mac-integrity'] = [
+      '<h3>macOS 安装包校验</h3>',
+      `<p>DMG 大小为 ${bytes.toLocaleString('en-US')} 字节。</p>`,
+      `<p><code class="checksum" id="one-mac-sha256">${sha256}</code></p>`,
+      '<div class="inline-actions" data-copy-group>',
+      '  <button class="text-button" type="button" data-copy-source="one-mac-sha256" data-copy-success="macOS 校验值已复制。" hidden>复制 macOS 校验值</button>',
+      `  <a href="${checksumUrl(installer)}" target="_blank" rel="noopener noreferrer">macOS SHA256SUMS.txt <span aria-hidden="true">↗</span></a>`,
+      '  <p class="download-copy-status" role="status" data-copy-feedback></p>',
+      '</div>',
+      '<p><a href="one-guide.html#macos">查看 macOS 安装与校验步骤</a></p>',
+    ];
+    guideBlocks['mac-guide-link'] = ['<a class="button" href="#macos">macOS 上手指南</a>'];
+    guideBlocks['mac-guide'] = [
+      '<section class="section" aria-label="macOS 上手指南">',
+      '  <details class="disclosure" id="macos">',
+      '    <summary>macOS 安装与使用</summary>',
+      '    <div class="detail-content">',
+      '      <p>此预览版适用于配备 Apple 芯片（Apple Silicon）、运行 macOS 14.0 或更新版本的 Mac，已在 macOS 14.5 上验证。Intel Mac 暂无对应预览包。请在「关于本机」核对后<a href="index.html#one-download">下载 macOS 预览包</a>。</p>',
+      '      <p>在安装包所在文件夹打开终端，运行下方命令，并与<a href="index.html#one-mac-sha256">官网的 macOS 校验值</a>逐字核对。</p>',
+      `      <pre><code>shasum -a 256 '${filename}'</code></pre>`,
+      '      <p>核对后打开 DMG，将 ZKOLAB One 拖入「应用程序」。此预览版采用本地签名，尚未经过 Apple 公证。如果系统拒绝打开，请停止安装。<a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明</a></p>',
+      '      <p>Mac 上可使用内置聊天，登录 ZKO 账户并有可用额度后可发送在线任务。通过低功耗蓝牙（BLE）连接 V3 后，可以只读查看电量、固件版本和当前档位。</p>',
+      '      <p>USB 功能、写入手柄配置、时间同步、微信与 Typeless 语音练习以及工具安装仅在 Windows 提供。</p>',
+      '    </div>',
+      '  </details>',
+      '</section>',
+    ];
+  }
+  for (const [name, lines] of Object.entries(blocks)) index = replaceBlock(index, name, lines);
+  for (const [name, lines] of Object.entries(guideBlocks)) guide = replaceBlock(guide, name, lines);
   return { 'index.html': index, 'one-guide.html': guide };
 }
 
@@ -212,7 +269,12 @@ async function main(args) {
   }
   const files = ['index.html', 'one-guide.html'];
   const existing = await Promise.all(files.map(file => readFile(new URL(file, root), 'utf8')));
-  const updated = syncPages(release, ...existing);
+  const windows = syncPages(release, ...existing);
+  const macManifest = await readFile(new URL('releases/one-macos.json', root), 'utf8').then(JSON.parse, (error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return undefined;
+  });
+  const updated = syncMacPages(macManifest, windows['index.html'], windows['one-guide.html']);
   for (const [i, file] of files.entries()) {
     if (existing[i] === updated[file]) continue;
     if (command === 'check') throw Error(file + ' differs from the manifest. Run sync.');

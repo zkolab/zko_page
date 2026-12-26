@@ -26,6 +26,8 @@ const oneQuotaPages = ['index.html', 'one-guide.html', 'one-firmware-guide.html'
 const oneManifest = JSON.parse(readFileSync(new URL('../releases/one-windows.json', import.meta.url), 'utf8'));
 const { version: oneVersion, tag: oneReleaseTag, filename: oneInstaller, sha256: oneSha256 } = oneManifest;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
+const oneMacManifestUrl = new URL('../releases/one-macos.json', import.meta.url);
+const oneMacManifest = existsSync(oneMacManifestUrl) ? JSON.parse(readFileSync(oneMacManifestUrl, 'utf8')) : undefined;
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'one-firmware-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -520,6 +522,7 @@ test('external links use safe new-window attributes', () => {
         'data-platform-recommendation-primary',
         'data-platform-recommendation-fallback',
         'data-one-installer',
+        'data-one-mac-installer',
         'data-one-installer-fallback',
       ].some((attribute) => hasAttribute(anchor, attribute));
 
@@ -830,9 +833,10 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   for (const id of ids) assert.ok(html.includes('id="' + id + '"'), id);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
   const downloads = openingTags(main, 'a').filter((tag) => hasAttribute(tag, 'download'));
-  assert.deepEqual(downloads.map(tag => attributeValue(tag, 'href')), oneManifest.routes.map(({ url }) => url));
+  const windows = downloads.filter((tag) => !hasAttribute(tag, 'data-one-mac-installer'));
+  assert.deepEqual(windows.map(tag => attributeValue(tag, 'href')), oneManifest.routes.map(({ url }) => url));
   assert.ok(hasAttribute(downloads[0], 'data-one-installer'));
-  assert.ok(downloads.every(tag => attributeValue(tag, 'download') === oneInstaller));
+  assert.ok(windows.every(tag => attributeValue(tag, 'download') === oneInstaller));
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
   assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 ${Math.round(oneManifest.bytes / 1024 ** 2)} MB</span>`));
   assert.ok(main.includes(`安装包大小为 ${oneManifest.bytes.toLocaleString('en-US')} 字节`));
@@ -842,7 +846,15 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.match(main, /基础配对无需登录/);
   assert.match(main, /href="one-guide\.html#onboarding">首次启动与开箱引导/);
   assert.match(main, /打开 One[\s\S]*配对手柄[\s\S]*手柄顶部 Type-C 口接数据线[\s\S]*切换语音档并试说/);
-  assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|macOS|Linux|data-platform-download|release-downloads/);
+  assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|Linux|data-platform-download|release-downloads/);
+  const mac = downloads.filter((tag) => hasAttribute(tag, 'data-one-mac-installer'));
+  if (oneMacManifest) {
+    assert.deepEqual(mac.map(tag => attributeValue(tag, 'href')), [`${oneRelease}/download/${oneMacManifest.tag}/${oneMacManifest.filename}`]);
+    assert.equal(attributeValue(mac[0], 'download'), oneMacManifest.filename);
+  } else {
+    assert.equal(mac.length, 0);
+    assert.doesNotMatch(main, /macOS|one-mac-sha256/);
+  }
   assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
   assert.ok(main.includes(`${oneRelease}/tag/${oneReleaseTag}`));
   assert.match(main, new RegExp(`id="one-sha256">${oneSha256}<`));
@@ -902,18 +914,22 @@ test('WeChat setup leads to the tap option and gives older clients an update pat
   assert.match(setup, /「发语音消息」和字母 <kbd>W<\/kbd> 的快捷键各自在对应项目中设置/);
 });
 
-test('companion firmware features are presented separately as upcoming', () => {
+test('the firmware guide covers Circle, older firmware compatibility and unchanged controls', () => {
   const firmware = stripHtmlComments(read('one-firmware-guide.html'));
   const guide = stripHtmlComments(read('one-guide.html'));
-  assert.match(guide, /href="one-firmware-guide\.html">查看即将配套的固件 0\.3\.84 指南/);
-  assert.match(read('docs.html'), /href="one-firmware-guide\.html"/);
-  for (const phrase of ['需要固件 0.3.84 与配套 One', '使用 preview.9', '全部可用配置', '语音双档循环',
-    '常用五档', '微信、Typeless、ZKO、GPT 和 Circle', '打开当前档位绑定的软件', 'ZKO 档可以跟随设置',
-    '同步电脑时间', '连接手柄时也会同步']) {
+  const docs = stripHtmlComments(read('docs.html'));
+  assert.match(guide, /href="one-firmware-guide\.html">查看固件 0\.3\.85 与旧版兼容说明/);
+  assert.match(docs, /href="one-firmware-guide\.html">固件 0\.3\.85 与兼容性/);
+  for (const phrase of ['第 7 档由 Halo 更名为 Circle', '两道圆环和一颗亮点', 'GPT 改用白色标题', '自定义图标和档名仍优先显示',
+    '0.3.84 和更早的固件可继续', '实物小屏显示新图标需要 0.3.85', '安装 One 不会更改手柄固件', '固件下载暂未开放',
+    '全部可用配置', '语音双档循环', '常用五档', '微信、Typeless、ZKO、GPT 和 Circle', '打开当前档位绑定的软件',
+    'ZKO 档可以跟随设置', '同步电脑时间', '连接手柄时也会同步', 'Windows 版可识别 0.3.84 和 0.3.85',
+    'Mac 版可通过蓝牙只读查看设备状态']) {
     assert.ok(firmware.includes(phrase), phrase);
   }
-  assert.doesNotMatch(firmware, /刷机|下载固件|data-one-installer/);
-  assert.match(read('docs.html'), /href="one-guide\.html#wechat-screenshot"/);
+  assert.match(firmware, /<strong>Circle<\/strong>.*第一、第四键未绑定，第二键是 <kbd>↑<\/kbd>，第三键是 <kbd>↓<\/kbd>/);
+  assert.doesNotMatch(firmware, /preview\.9|刷机|下载固件|data-one-installer/);
+  assert.match(docs, /href="one-guide\.html#wechat-screenshot"/);
 });
 
 test('One guide shows the verified onboarding and extension views for this preview', () => {
@@ -979,6 +995,7 @@ test('One guide distinguishes optional Windows tools from built-in chat and loca
 
 test('One download link and checksum copy independently with scoped feedback', async () => {
   const link = 'https://zkolab.com/#one-download';
+  const macSha256 = 'a'.repeat(64);
   const copied = [];
   const copyControl = (dataset) => {
     const status = {};
@@ -987,22 +1004,28 @@ test('One download link and checksum copy independently with scoped feedback', a
   };
   const linkCopy = copyControl({ copyValue: link, copySuccess: '链接已复制' });
   const checksumCopy = copyControl({ copySource: 'one-sha256', copySuccess: 'SHA-256 已复制' });
+  const macCopy = copyControl({ copySource: 'one-mac-sha256', copySuccess: 'macOS 校验值已复制' });
+  const checksums = new Map([['one-sha256', oneSha256], ['one-mac-sha256', macSha256]]);
   let blocked = false;
   runInNewContext(read('script.js'), {
     document: {
-      getElementById: (id) => id === 'one-sha256' ? { textContent: oneSha256 } : null,
-      querySelectorAll: (selector) => selector === '[data-copy-group]' ? [linkCopy.group, checksumCopy.group] : [],
+      getElementById: (id) => checksums.has(id) ? { textContent: checksums.get(id) } : null,
+      querySelectorAll: (selector) => selector === '[data-copy-group]' ? [linkCopy.group, checksumCopy.group, macCopy.group] : [],
     },
     navigator: { clipboard: { async writeText(text) { if (blocked) throw new Error('Clipboard unavailable'); copied.push(text); } } },
   });
   assert.equal(linkCopy.button.hidden, false);
   assert.equal(checksumCopy.button.hidden, false);
+  assert.equal(macCopy.button.hidden, false);
   await linkCopy.button.click();
   assert.equal(linkCopy.status.textContent, '链接已复制');
   assert.equal(checksumCopy.status.textContent, undefined);
   await checksumCopy.button.click();
   assert.equal(checksumCopy.status.textContent, 'SHA-256 已复制');
-  assert.deepEqual(copied, [link, oneSha256]);
+  assert.equal(macCopy.status.textContent, undefined);
+  await macCopy.button.click();
+  assert.equal(macCopy.status.textContent, 'macOS 校验值已复制');
+  assert.deepEqual(copied, [link, oneSha256, macSha256]);
   blocked = true;
   await checksumCopy.button.click();
   assert.match(checksumCopy.status.textContent, new RegExp(oneSha256));

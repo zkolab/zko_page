@@ -78,6 +78,8 @@ GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `w
 3. 单线路运行 `node scripts/one-release.mjs verify`。双线路运行 `node scripts/one-release.mjs verify --local-installer "<本地成品 EXE 路径>"`，脚本会核对本地成品、两条线路各自的校验清单、Range 和匿名完整下载的字节数及 SHA-256。任一路线失败均返回错误。追加线路 ID 可单独复核对应线路。
 4. 运行 `node scripts/one-release.mjs sync` 同步首页链接、校验值和指南命令，运行 `node scripts/one-release.mjs check` 检查是否一致，再跑全站测试。同步正式静态文件后，在两域名核对版本、下载及校验值，并用电脑宽带与手机网络试下载和复制链接。
 
+macOS 预览包使用独立的 GitHub Release，标签为 `one-mac-v<版本>`。确认 Apple Silicon 成品可安装、匿名 DMG 下载与独立的 `SHA256SUMS.txt` 匹配后，添加 `releases/one-macos.json`，填写 `version`、`tag`、`filename`、`arch`（`arm64`）、`bytes` 和 `sha256`，再运行 `sync` 和 `check`。未添加清单时，首页只显示 Windows 下载。
+
 线路故障时，先用 `verify` 单独确认健康的备用线路，再从清单移除故障线路、重新生成页面并验收。若连同整版一起回退，请恢复上一发布提交对应的静态文件和清单，重新校验上一版安装包。在确认为同一文件之前，保持现有发布入口。
 
 ## 维护说明
