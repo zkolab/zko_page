@@ -39,9 +39,15 @@ function validateMacRelease(release) {
   return candidate;
 }
 
-function validateRoutes({ tag, filename, routes }) {
+function validateRoutes({ tag, filename, routes, parts, bytes }) {
   if (!Array.isArray(routes) || !routes.length || routes.length > 2 || new Set(routes.map(({ id }) => id)).size !== routes.length) {
     throw Error('Configure a primary download route and at most one distinct backup.');
+  }
+  if (parts !== undefined && (!Array.isArray(parts) || !parts.length || parts.length > 8 ||
+      parts.some(part => !Number.isSafeInteger(part?.bytes) || part.bytes <= 0 || part.bytes > 90 * 1024 ** 2 ||
+        typeof part.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(part.sha256) || Object.keys(part).length !== 2) ||
+      parts.reduce((size, part) => size + part.bytes, 0) !== bytes || bytes > 512 * 1024 ** 2)) {
+    throw Error('Invalid release parts.');
   }
   for (const route of routes) {
     const url = new URL(route.url);
@@ -66,13 +72,14 @@ function replaceBlock(html, name, lines) {
     lines.map(line => start[1] + line + newline).join('') + html.slice(end);
 }
 
-function platformItem({ version, filename, bytes, routes }, platform, label, attribute) {
+function platformItem({ version, filename, bytes, routes, parts }, platform, label, attribute) {
   const [releaseVersion, build] = version.split('-preview.');
   const [primary, backup] = routes;
   const size = Math.round(bytes / 1024 ** 2);
+  const chunks = parts && primary.id === 'official' ? ` data-one-parts='${JSON.stringify(parts)}'` : '';
   const item = [
     `<li data-one-platform="${platform}">`,
-    `  <a class="one-installer" ${attribute} href="${primary.url}" download="${filename}" rel="noopener noreferrer">`,
+    `  <a class="one-installer" ${attribute} href="${primary.url}" download="${filename}" rel="noopener noreferrer"${chunks}>`,
     `    <strong>下载 ${label} 版</strong>`,
     `    <span class="release-meta">${releaseVersion} · 构建 ${build} · 约 ${size} MB</span>`,
     '  </a>',
@@ -102,11 +109,12 @@ export function syncMacPages(release, index, guide) {
     '      <p>打开 DMG，把 ZKOLAB One 拖入「应用程序」。安装包采用本地签名，尚未经过 Apple 公证。如果系统拒绝打开，请停止安装。<a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明</a></p>',
     '      <p>登录 ZKO 账户并有可用额度后，可在内置聊天中发送在线任务。</p>',
     '      <h3 id="mac-practice">语音练习</h3>',
-    '      <p>在左侧栏打开「ZKOLAB」。练习页可检测并打开已安装的微信或 Typeless。把光标放进练习框，可用电脑键盘触发听写、输入文字或粘贴图片，再按 <kbd>Return</kbd> 发送到本地练习区。此练习无需配对手柄，也不消耗模型额度。</p>',
+    '      <p>在左侧栏打开「ZKOLAB」。练习页可打开已识别且版本受支持的微信或 Typeless。如果微信提示更新，先更新并确认能在微信设置里找到语音输入。把光标放进练习框，用电脑键盘触发听写、输入文字或粘贴图片，再按 <kbd>Return</kbd> 发送到本地练习区。此练习无需配对手柄，也不消耗模型额度。</p>',
     '      <p>Typeless 的 Mac 听写默认使用 <kbd>Fn</kbd>。手柄无法发送 <kbd>Fn</kbd>，请先在 Typeless 中添加外接键盘快捷键，再把相同组合写入手柄第一键。微信请以当前版本的语音输入设置为准，有点按选项时按一次开始，再按一次结束。暂时找不到合适的快捷键时，可用「系统听写」。</p>',
     '      <h3 id="mac-handle">配置手柄</h3>',
     '      <p>在 Mac 蓝牙设置里配对 V3，核对设备编号。连接后可查看电量、固件版本和当前档位。只有固件为 0.3.84 或 0.3.85、One 显示「手柄键盘已连接」（HID 就绪）并完整读回设备配置时，才可在支持的档位编辑四键、切换档位、调整滚轮范围或同步时间。</p>',
     '      <p>核对设备和档位后，手动确认每次改动，等 One 读回结果再继续。键盘未连上或读回不一致时，先重新连接或点「重新读取」。旧固件在蓝牙键盘连接后仍可按现有键位使用。</p>',
+    '      <p>选中 Typeless 或 ZKO 档，打开「自定义四键」。如果 One 能识别并写入 Typeless 的口述、翻译和问答三组快捷键，就会显示导入选项。导入后先核对，再确认写入。</p>',
     '    </div>',
     '  </details>',
     '</section>',
@@ -114,13 +122,28 @@ export function syncMacPages(release, index, guide) {
   return { 'index.html': index, 'one-guide.html': guide };
 }
 
-function download(url, headers = {}, fetcher = fetch) {
-  return fetcher(url, {
+function signedReleaseAsset(url, original) {
+  return url.origin === 'https://release-assets.githubusercontent.com' && !url.username && !url.password &&
+    !url.hash && url.pathname.startsWith('/github-production-release-asset/1299526911/') &&
+    url.searchParams.get('rscd')?.endsWith(original.pathname.split('/').at(-1));
+}
+
+async function download(url, headers = {}, fetcher = fetch) {
+  const origin = new URL(url);
+  const official = officialHosts.has(origin.hostname);
+  const options = {
     credentials: 'omit',
-    redirect: officialHosts.has(new URL(url).hostname) ? 'error' : 'follow',
+    redirect: official ? 'manual' : 'follow',
     headers: { 'Accept-Encoding': 'identity', ...headers },
     signal: AbortSignal.timeout(300_000),
-  });
+  };
+  const response = await fetcher(url, options);
+  if (!official || response.status !== 302) return response;
+  await response.body?.cancel();
+  const target = new URL(response.headers.get('location') || '/', origin);
+  const stable = github + '/download/' + origin.pathname.slice('/downloads/'.length);
+  if (target.href !== stable && !signedReleaseAsset(target, origin)) throw Error('Unexpected release redirect.');
+  return fetcher(target.href, { ...options, redirect: target.href === stable ? 'follow' : 'error' });
 }
 
 async function readBounded(response, limit) {
@@ -139,7 +162,8 @@ function requireResponse(response, status, url) {
     if (response.body) void response.body.cancel().catch(() => {});
     throw Error(`Expected HTTPS HTTP ${status}, received ${response.status}.`);
   }
-  if (response.url && officialHosts.has(new URL(url).hostname) && response.url !== url) {
+  if (response.url && officialHosts.has(new URL(url).hostname) && response.url !== url &&
+      !signedReleaseAsset(new URL(response.url), new URL(url))) {
     void response.body.cancel().catch(() => {});
     throw Error('Official download or checksum URL changed unexpectedly.');
   }

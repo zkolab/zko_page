@@ -109,13 +109,13 @@ main > :last-child { margin-bottom: 0; }
 .indicator { display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-end: 7px; border-radius: 3px; background: var(--mint); box-shadow: 0 0 0 4px #9ff4cc20; }
 .hero-copy h1 { font-size: clamp(2.6rem, 6vw, 5.25rem); line-height: 1.08; margin-block: 13px 21px; }
 .one-hero .hero-copy h1 { font-size: clamp(2rem, 5.5vw, 4.6rem); white-space: nowrap; margin-top: 0; }
-.one-hero .actions { gap: .6rem; }
+.one-hero .actions { gap: .6rem; flex-wrap: nowrap; align-items: stretch; }
 .one-hero:has(.one-download-menu[open]) { z-index: 2; overflow: visible; }
 .one-download-menu { position: relative; }
 .one-download-menu summary::-webkit-details-marker { display: none; }
-.one-download-menu summary { cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.one-download-menu summary { height: 100%; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 .one-download-menu[open] summary svg { transform: rotate(180deg); }
-@media (max-width: 365px) {
+@media (max-width: 380px), (min-width: 681px) and (max-width: 790px) {
   #one-download .actions { gap: .35rem; }
   #one-download .button { padding-inline: .3rem; font-size: .84rem; }
 }
@@ -444,6 +444,7 @@ pre { margin-block: .65rem; padding: .8rem .9rem; border: 1px solid var(--line);
 }
 @media (max-width: 680px) {
   html { scroll-padding-top: 78px; }
+  html:not(.menu-enhanced) { scroll-padding-top: 108px; }
   .site-header__inner { grid-template-columns: 1fr auto; min-height: 58px; gap: 0 8px; }
   .site-brand img { width: 27px; height: 27px; }
   .site-brand { font-size: 1rem; gap: 6px; }

@@ -1,8 +1,28 @@
 {
-  "version": "0.5.0-preview.12",
-  "tag": "one-mac-v0.5.0-preview.12",
+  "version": "0.5.0-preview.13",
+  "tag": "one-mac-v0.5.0-preview.13",
   "arch": "arm64",
-  "filename": "ZKOLAB-One-0.5.0-preview.12-macOS-arm64-adhoc.dmg",
-  "bytes": 237619796,
-  "sha256": "2962332e3f1da0ba577dead82190553277f2dd76b8e001c636f7f607ae52a314"
+  "filename": "ZKOLAB-One-0.5.0-preview.13-macOS-arm64-adhoc.dmg",
+  "bytes": 212901966,
+  "sha256": "d6a3b7a56695ca15858dbd59a7882ef071d133b3272fb2ff0b11d6f06d585afc",
+  "routes": [
+    {
+      "id": "official",
+      "url": "https://zkolab.com/downloads/one-mac-v0.5.0-preview.13/ZKOLAB-One-0.5.0-preview.13-macOS-arm64-adhoc.dmg"
+    }
+  ],
+  "parts": [
+    {
+      "bytes": 94371840,
+      "sha256": "30e2c426a9c6e95c607d97dbd29da2e2eebc23ac9f128debda555c2308457418"
+    },
+    {
+      "bytes": 94371840,
+      "sha256": "d88221dff73603b9ca62aea57a7e896641f9a475df52afa499d9dfad7d523a0c"
+    },
+    {
+      "bytes": 24158286,
+      "sha256": "4a4fbdf993e7ea338e1120718c182e5a1b0db0474c7d42e48660389e7da658b5"
+    }
+  ]
 }

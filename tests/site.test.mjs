@@ -269,7 +269,7 @@ test('redesigned pages use One download, guide, docs, plans and the One account'
     assert.ok(header, page);
     const nav = header.match(/<nav\b[^>]*data-global-nav[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
     assert.ok(nav, page);
-    const expectedHrefs = page === 'index.html' ? ['#one-download', ...expected.slice(1)] : expected;
+    const expectedHrefs = page === 'index.html' ? expected.slice(1) : expected;
     assert.deepEqual(openingTags(nav, 'a').map((a) => attributeValue(a, 'href')), expectedHrefs, page);
     const account = openingTags(header, 'a').filter((a) => hasAttribute(a, 'data-header-account'));
     assert.equal(account.length, 1, page);

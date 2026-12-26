@@ -39,6 +39,35 @@ test('One release manifest produces the committed public download and verificati
   }), /Invalid download route/);
 });
 
+test('part lengths, digests and combined size come from the audited release', () => {
+  const candidate = nextRelease({ bytes: 96, sha256: 'a'.repeat(64) });
+  const first = { bytes: 64, sha256: 'b'.repeat(64) };
+  const last = { bytes: 32, sha256: 'c'.repeat(64) };
+  validateRelease({ ...candidate, parts: [first, last] });
+  for (const parts of [[], [first], [null], [first, { ...last, bytes: -1 }],
+    [first, { ...last, sha256: 'x'.repeat(64) }], [first, { ...last, url: 'https://example.org' }],
+    Array(12).fill({ ...first, bytes: 8 })]) {
+    assert.throws(() => validateRelease({ ...candidate, parts }), /Invalid release parts/);
+  }
+});
+
+test('the official installer never follows redirects to unexpected hosts, repositories or filenames', async () => {
+  const url = officialRoute(release).url;
+  const base = 'https://release-assets.githubusercontent.com/github-production-release-asset/';
+  for (const location of ['https://example.org/' + release.filename,
+    base + '100/asset?rscd=' + release.filename, base + '1299526911/asset?rscd=other.exe',
+    githubRoute(release).url + '?untrusted']) {
+    let calls = 0;
+    await assert.rejects(verifyRoute(release, url, async (address, options) => {
+      calls++;
+      assert.equal(address, url);
+      assert.equal(options.redirect, 'manual');
+      return new Response(null, { status: 302, headers: { location } });
+    }), /Unexpected release redirect/);
+    assert.equal(calls, 1);
+  }
+});
+
 test('an Apple Silicon release can use a separate mirror and keeps the Windows download intact', () => {
   const version = '0.0.0-preview.999';
   const candidate = {
@@ -55,7 +84,8 @@ test('an Apple Silicon release can use a separate mirror and keeps the Windows d
   const macGuide = instructions.match(/<details\b[^>]*id="macos"[^>]*>([\s\S]*?)<\/details>/)[1];
   assert.match(macGuide, /Apple 芯片.*macOS 14 或更新版本/);
   assert.match(macGuide, /采用本地签名，尚未经过 Apple 公证.*如果系统拒绝打开，请停止安装.*Apple 安全说明/);
-  assert.match(macGuide, /id="mac-practice"[\s\S]*检测并打开已安装的微信或 Typeless/);
+  assert.match(macGuide, /id="mac-practice"[\s\S]*版本受支持的微信或 Typeless/);
+  assert.match(macGuide, /Typeless 或 ZKO 档[\s\S]*导入选项/);
   assert.match(macGuide, /电脑键盘触发听写、输入文字或粘贴图片，再按 <kbd>Return<\/kbd> 发送到本地练习区.*无需配对手柄/);
   assert.match(macGuide, /Typeless.*默认使用 <kbd>Fn<\/kbd>.*手柄无法发送 <kbd>Fn<\/kbd>.*添加外接键盘快捷键/);
   assert.match(macGuide, /微信.*当前版本.*有点按选项时按一次开始，再按一次结束.*系统听写/);
@@ -181,7 +211,7 @@ test('dual-source verification rejects local, release checksum and mirror failur
   const fetcher = (override = () => undefined) => async (url, options) => {
     requested.push(url);
     assert.equal(options.credentials, 'omit');
-    assert.equal(options.redirect, url.startsWith('https://zkolab.com/') ? 'error' : 'follow');
+    assert.equal(options.redirect, url.startsWith('https://zkolab.com/') ? 'manual' : 'follow');
     assert.equal(options.headers.Authorization, undefined);
     const response = override(url, options);
     if (response) return response;

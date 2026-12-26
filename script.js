@@ -89,6 +89,22 @@ for (const menu of queryAll('[data-one-download-menu]')) {
   const summary = menu.querySelector('summary');
   const platform = detectDownloadPlatform();
   const recommended = menu.querySelector(`[data-one-platform="${platform}"]`);
+  if (platform === 'macos') {
+    const steps = document.querySelector?.('[data-mac-start]')?.content;
+    if (steps && recommended) {
+      document.querySelector('#quick-start-title').textContent = 'macOS 上手步骤';
+      document.querySelector('#quick-start .steps').replaceChildren(steps.cloneNode(true));
+      for (const guide of queryAll('#quick-start .section-heading a, #one-download .actions > a')) {
+        guide.href = 'one-guide.html#macos';
+      }
+    }
+    for (const link of queryAll('.v3-hint a, [data-v3-fallback] a')) {
+      link.href = 'one-guide.html#macos';
+      link.textContent = 'Mac 设置';
+      link.title = '手柄展示的是 Windows 键位示例，点击查看 Mac 语音与手柄设置';
+      link.setAttribute('aria-label', 'Mac 设置（手柄展示的是 Windows 键位示例）');
+    }
+  }
   if (recommended) {
     summary.querySelector('span').textContent = recommended.querySelector('strong').textContent;
     recommended.parentElement.prepend(recommended);

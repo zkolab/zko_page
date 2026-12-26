@@ -61,11 +61,12 @@
           <p>打开 DMG，把 ZKOLAB One 拖入「应用程序」。安装包采用本地签名，尚未经过 Apple 公证。如果系统拒绝打开，请停止安装。<a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明</a></p>
           <p>登录 ZKO 账户并有可用额度后，可在内置聊天中发送在线任务。</p>
           <h3 id="mac-practice">语音练习</h3>
-          <p>在左侧栏打开「ZKOLAB」。练习页可检测并打开已安装的微信或 Typeless。把光标放进练习框，可用电脑键盘触发听写、输入文字或粘贴图片，再按 <kbd>Return</kbd> 发送到本地练习区。此练习无需配对手柄，也不消耗模型额度。</p>
+          <p>在左侧栏打开「ZKOLAB」。练习页可打开已识别且版本受支持的微信或 Typeless。如果微信提示更新，先更新并确认能在微信设置里找到语音输入。把光标放进练习框，用电脑键盘触发听写、输入文字或粘贴图片，再按 <kbd>Return</kbd> 发送到本地练习区。此练习无需配对手柄，也不消耗模型额度。</p>
           <p>Typeless 的 Mac 听写默认使用 <kbd>Fn</kbd>。手柄无法发送 <kbd>Fn</kbd>，请先在 Typeless 中添加外接键盘快捷键，再把相同组合写入手柄第一键。微信请以当前版本的语音输入设置为准，有点按选项时按一次开始，再按一次结束。暂时找不到合适的快捷键时，可用「系统听写」。</p>
           <h3 id="mac-handle">配置手柄</h3>
           <p>在 Mac 蓝牙设置里配对 V3，核对设备编号。连接后可查看电量、固件版本和当前档位。只有固件为 0.3.84 或 0.3.85、One 显示「手柄键盘已连接」（HID 就绪）并完整读回设备配置时，才可在支持的档位编辑四键、切换档位、调整滚轮范围或同步时间。</p>
           <p>核对设备和档位后，手动确认每次改动，等 One 读回结果再继续。键盘未连上或读回不一致时，先重新连接或点「重新读取」。旧固件在蓝牙键盘连接后仍可按现有键位使用。</p>
+          <p>选中 Typeless 或 ZKO 档，打开「自定义四键」。如果 One 能识别并写入 Typeless 的口述、翻译和问答三组快捷键，就会显示导入选项。导入后先核对，再确认写入。</p>
         </div>
       </details>
     </section>
@@ -138,7 +139,7 @@
       <details class="disclosure" id="voice">
         <summary>用键盘或手柄试说</summary>
         <div class="detail-content">
-          <p>侧键从上往下数，绿色键是第一键。下表适用于已按表配置的设备。两档都点按第一键开始说话，再点按一次停止。先核对文字，再单独按第二键 <kbd>Enter</kbd> 发送。</p>
+          <p>侧键从上往下数，绿色键是第一键。下表为 Windows 键位示例。两档都点按第一键开始说话，再点按一次停止。先核对文字，再单独按第二键 <kbd>Enter</kbd> 发送。Mac 用户请看<a href="#macos">语音练习与手柄设置</a>。</p>
           <p>要用 Typeless 时，先在 One 的 ZKOLAB 扩展里找到 Typeless。未安装时点「安装」，完成后打开 Typeless，再拨动右上滚轮切到该档。</p>
           <table aria-label="新语音档快捷键示例">
             <thead><tr><th scope="col">侧键</th><th scope="col">微信</th><th scope="col">Typeless</th></tr></thead>

@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {serve} from '../scripts/one-links.mjs';
+
+const releases = ['windows','macos'].map(system =>
+  JSON.parse(readFileSync(new URL('../releases/one-' + system + '.json', import.meta.url), 'utf8')));
+const config = mirrored => ({ RELEASES: JSON.stringify(Object.fromEntries(releases.map(r =>
+  [r.tag, {filename:r.filename, parts:r.parts.length, sha256:r.sha256, mirrored}]))) });
+const get = (path, method='GET') => new Request('https://zkolab.com' + path, {method, headers:{Cookie:'private',Authorization:'test'}});
+const route = r => '/one-release/links/' + r.tag;
+const asset = r => '/downloads/' + r.tag + '/' + r.filename;
+const github = r => 'https://github.com/zkolab/zko_page/releases/download/' + r.tag + '/' + r.filename;
+const unexpected = () => { throw Error('unexpected fetch'); };
+
+for (const r of releases) {
+  test('no calls for unverified mirrors or local checksum (' + r.tag + ')', async () => {
+    let calls=0;
+    const none = () => {calls++;unexpected();};
+    const result = await serve(get(route(r)), config(false), none);
+    assert.deepEqual(await result.json(), {parts:[]});
+    const hash = await serve(get('/downloads/' + r.tag + '/SHA256SUMS.txt'), config(false), none);
+    assert.equal(await hash.text(), r.sha256 + '  ' + r.filename + '\n');
+    assert.equal(calls,0);
+  });
+  test('the mirror returns only ordered release parts without cookies (' + r.tag + ')', async () => {
+    const responses = [];
+    const origin = 'https://gitee.com/shan-yujun/zkolab-one-releases/';
+    const mock = async (address, options) => {
+      responses.push({address,options});
+      const name = address.split('/').at(-1);
+      const dest = address.includes('/attach_files/')
+        ? 'https://foruda.gitee.com/attach_file/object?attname=' + name
+        : origin + 'attach_files/789/download/' + name;
+      return Response.redirect(dest,302);
+    };
+    const response = await serve(get(route(r)),config(true),mock);
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    const {parts} = await response.json();
+    assert.equal(responses.length,r.parts.length * 2);
+    assert.deepEqual(parts.map(p=>new URL(p.url).searchParams.get('attname')),r.parts.map((p,i)=>r.filename+'.00'+(i+1)));
+    for(const {address,options} of responses) {
+      assert.ok(address.startsWith(origin));
+      assert.equal(options.method,'HEAD');
+      assert.equal(options.redirect,'manual');
+      assert.equal(options.credentials,'omit');
+      assert.equal(new Headers(options.headers).has('Cookie'),false);
+      assert.equal(new Headers(options.headers).has('Authorization'),false);
+    }
+  });
+  test('installer 302 checks public repo and expiry (' + r.tag + ')',async()=>{
+    const make = (ms,repo=1299526911) => {
+      const url = new URL('https://release-assets.githubusercontent.com/github-production-release-asset/'+repo+'/asset');
+      url.searchParams.set('se',new Date(Date.now()+ms).toISOString());
+      url.searchParams.set('rscd','attachment; filename='+r.filename);
+      return url.href;
+    };
+    const trusted = make(3600000);
+    for (const url of [trusted,make(-6000),make(1e6,9999),'https://example.org']) {
+      const response = await serve(get(asset(r)),config(false),async(addr, opts) => {
+        assert.equal(opts.method,'HEAD');
+        assert.equal(addr,github(r));
+        return Response.redirect(url,302);
+      });
+      assert.equal(response.status,302);
+      assert.equal(response.headers.get('location'), url===trusted ? url : github(r));
+      assert.equal(response.body,null);
+    }
+  });
+}
+test('unknown inputs cannot select a fetch destination',async()=>{
+  const r = releases[0];
+  let count=0;
+  for (const req of [get(route(r)+'?to=https://example.org'),get(asset(r),'POST'),get('/downloads/'+r.tag+'/other.exe'),
+    get('/one-release/links/one-v0.0.1-preview.1'),new Request('https://example.org'+asset(r))]) {
+    const res=await serve(req,config(true),()=>{count++;unexpected();});
+    assert.ok([404,405].includes(res.status));
+  }
+  assert.equal(count,0);
+  for(const dst of ['https://example.org', 'https://foruda.gitee.com.evil.invalid/attach_file/not-an-asset',
+    'https://gitee.com/other/attach_files/123/download/file','https://foruda.gitee.com/attach_file/wrong?attname=another']) {
+    const res = await serve(get(route(r)),config(true),async()=>Response.redirect(dst,302));
+    assert.equal(res.status,503);
+  }
+});
