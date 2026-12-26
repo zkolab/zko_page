@@ -8,14 +8,12 @@
   const output = estimator.querySelector('[data-usage-result]');
   const summary = output.querySelector('[data-usage-summary]');
   const recommendation = output.querySelector('[data-usage-recommendation]');
-  const paygRate = Number(document.getElementById('payg-unit-price')?.value);
-  const monthlyPlans = ['Pro', 'Max'].map((name) => {
+  const amountAt = (id) => Number(document.getElementById(id)?.value);
+  const paygRate = amountAt('payg-unit-price');
+  const monthlyPlans = ['Lite', 'Pro', 'Ultra'].map((name) => {
     const id = name.toLowerCase();
-    return {
-      name,
-      price: Number(document.getElementById(id + '-price')?.value),
-      allowance: Number(document.getElementById(id + '-allowance')?.value),
-    };
+    return { name, price: amountAt(id + '-price'), allowance: amountAt(id + '-allowance'),
+      daily: amountAt(id + '-daily'), weekly: amountAt(id + '-weekly') };
   });
   const models = [...estimator.querySelectorAll('[data-usage-model]')].map((row) => ({
     name: row.querySelector('th').textContent.trim(),
@@ -23,7 +21,8 @@
   }));
   if (!Number.isFinite(paygRate) || paygRate <= 0 || !models.length) return;
   if (models.some(({ rates }) => rates.length !== tokens.length || rates.some((rate) => !Number.isFinite(rate) || rate < 0))) return;
-  if (monthlyPlans.some(({ price, allowance }) => !Number.isFinite(price) || !Number.isFinite(allowance) || price <= 0 || allowance <= 0)) return;
+  if (monthlyPlans.some(({ price, allowance, daily, weekly }) =>
+    [price, allowance, daily, weekly].some((value) => !Number.isFinite(value) || value <= 0))) return;
 
   for (const [index, model] of models.entries()) {
     const option = document.createElement('option');
@@ -37,6 +36,9 @@
   });
   const yuan = new Intl.NumberFormat('zh-CN', {
     style: 'currency', currency: 'CNY', maximumFractionDigits: 6,
+  });
+  const limit = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', maximumFractionDigits: 0,
   });
 
   function estimate() {
@@ -55,13 +57,17 @@
       return;
     }
 
-    const payg = { name: '按量', cost: total * paygRate };
-    const best = monthlyPlans.reduce((lowest, { name, price, allowance }) => {
-      const cost = price + Math.max(0, total - allowance) * paygRate;
-      return cost < lowest.cost ? { name, cost } : lowest;
-    }, payg);
-    summary.textContent = usage + '，按量约 ' + yuan.format(payg.cost) + '。';
-    recommendation.textContent = best === payg ? '建议按量。' : '建议 ' + best.name + '，约 ' + yuan.format(best.cost) + '。';
+    const payg = { price: total * paygRate };
+    const eligible = monthlyPlans.filter(({ allowance }) => total <= allowance);
+    const best = eligible.reduce((lowest, plan) => plan.price < lowest.price ? plan : lowest, payg);
+    summary.textContent = usage + '，按量约 ' + yuan.format(payg.price) + '。';
+    if (!eligible.length) {
+      recommendation.textContent = '预计用量超出月卡总额度。';
+    } else if (best === payg) {
+      recommendation.textContent = '按月总额比较，按量更低。';
+    } else {
+      recommendation.textContent = `按月总额比较，${best.name} 月卡 ${yuan.format(best.price)}，须同时符合日上限 ${limit.format(best.daily)}、周上限 ${limit.format(best.weekly)}。`;
+    }
   }
 
   fields.addEventListener('input', estimate);

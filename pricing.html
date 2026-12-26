@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ZKOLAB One 模型额度价格预告。对比按量单买、Pro 和 Max，查看 Codex 模型计价方式。付费方案暂未开放购买。">
+  <meta name="description" content="ZKOLAB One 模型额度价格预告。对比按量、日卡、周卡与月卡的人民币价格及额度上限。">
   <meta name="theme-color" content="#0c1916">
   <title>模型套餐与额度 · ZKOLAB 字库</title>
   <link rel="canonical" href="https://zkolab.com/pricing.html">
@@ -14,7 +14,7 @@
   <script src="account-config.js?v=20261224-homelab-account-v1" defer></script>
   <script src="script.js?v=20261224-one-preview-3" defer></script>
   <script src="site.js?v=20261224-one-v1" defer></script>
-  <script src="pricing.js?v=20261224-2" defer></script>
+  <script src="pricing.js?v=plans-6-v1" defer></script>
 </head>
 <body class="zko-site">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -44,7 +44,7 @@
   <main id="main-content" class="site-shell">
     <section class="panel page-intro pricing-intro" aria-labelledby="title">
       <h1 id="title">模型套餐与额度</h1>
-      <p class="lead">Codex 专用额度，支持按量单买和 30 天套餐。网页与 One 共用额度。</p>
+      <p class="lead">Codex 专用额度，网页与 One 共用。价格以人民币标示，$ 表示模型等效额度。</p>
     </section>
 
     <section class="panel trial-offer" id="trial" aria-label="新用户体验额度">
@@ -60,32 +60,56 @@
       <div class="cards three plans" aria-label="套餐对比">
         <article class="panel plan card" aria-labelledby="payg">
           <h3 id="payg">按量单买</h3>
-          <p>适合偶尔使用或按需补充。</p>
-          <p class="price"><b>¥10</b></p>
-          <p class="credits">到账 <strong>$25 模型额度</strong></p>
+          <p class="price"><b><data id="payg-unit-price" value="0.70">¥0.70</data></b><span>/ $1 模型额度</span></p>
+          <p class="credits"><strong>按实际用量扣额度</strong></p>
           <dl class="plan-facts">
-            <div><dt>额度单价</dt><dd>每 $1 额度 <data value="0.40" id="payg-unit-price">¥0.40</data></dd></div>
-            <div><dt>余额</dt><dd>独立钱包，跨期保留</dd></div>
+            <div><dt>日上限</dt><dd>不限</dd></div>
+            <div><dt>周上限</dt><dd>不限</dd></div>
+          </dl>
+        </article>
+        <article class="panel plan card" aria-labelledby="day">
+          <h3 id="day">日卡</h3>
+          <p class="price"><b>¥59</b><span>/ 天</span></p>
+          <p class="credits">总额 <strong>$100 模型额度</strong></p>
+          <dl class="plan-facts">
+            <div><dt>日上限</dt><dd>$100</dd></div>
+            <div><dt>周上限</dt><dd>不限</dd></div>
+          </dl>
+        </article>
+        <article class="panel plan card" aria-labelledby="week">
+          <h3 id="week">周卡</h3>
+          <p class="price"><b>¥229</b><span>/ 周</span></p>
+          <p class="credits">总额 <strong>$500 模型额度</strong></p>
+          <dl class="plan-facts">
+            <div><dt>日上限</dt><dd>$100</dd></div>
+            <div><dt>周上限</dt><dd>$500</dd></div>
+          </dl>
+        </article>
+        <article class="panel plan card" aria-labelledby="lite">
+          <h3 id="lite">Lite 月卡</h3>
+          <p class="price"><b><data id="lite-price" value="389">¥389</data></b><span>/ 月</span></p>
+          <p class="credits">总额 <strong><data id="lite-allowance" value="1000">$1,000</data> 模型额度</strong></p>
+          <dl class="plan-facts">
+            <div><dt>日上限</dt><dd><data id="lite-daily" value="100">$100</data></dd></div>
+            <div><dt>周上限</dt><dd><data id="lite-weekly" value="350">$350</data></dd></div>
           </dl>
         </article>
         <article class="panel plan card" aria-labelledby="pro">
-          <h3 id="pro">Pro</h3>
-          <p>适合日常编程与项目开发。</p>
-          <p class="price"><b><data id="pro-price" value="29">¥29</data></b><span>/ 30 天</span></p>
-          <p class="credits">每期到账 <strong><data id="pro-allowance" value="100">$100</data> 模型额度</strong></p>
+          <h3 id="pro">Pro 月卡</h3>
+          <p class="price"><b><data id="pro-price" value="829">¥829</data></b><span>/ 月</span></p>
+          <p class="credits">总额 <strong><data id="pro-allowance" value="2400">$2,400</data> 模型额度</strong></p>
           <dl class="plan-facts">
-            <div><dt>用满单价</dt><dd>每 $1 额度 ¥0.29</dd></div>
-            <div><dt>周期</dt><dd>从购买日起 30 天</dd></div>
+            <div><dt>日上限</dt><dd><data id="pro-daily" value="200">$200</data></dd></div>
+            <div><dt>周上限</dt><dd><data id="pro-weekly" value="1000">$1,000</data></dd></div>
           </dl>
         </article>
-        <article class="panel plan card" aria-labelledby="max">
-          <h3 id="max">Max</h3>
-          <p>适合高频开发与多项目使用。</p>
-          <p class="price"><b><data id="max-price" value="69">¥69</data></b><span>/ 30 天</span></p>
-          <p class="credits">每期到账 <strong><data id="max-allowance" value="300">$300</data> 模型额度</strong></p>
+        <article class="panel plan card" aria-labelledby="ultra">
+          <h3 id="ultra">Ultra 月卡</h3>
+          <p class="price"><b><data id="ultra-price" value="929">¥929</data></b><span>/ 月</span></p>
+          <p class="credits">总额 <strong><data id="ultra-allowance" value="3000">$3,000</data> 模型额度</strong></p>
           <dl class="plan-facts">
-            <div><dt>用满单价</dt><dd>每 $1 额度 ¥0.23</dd></div>
-            <div><dt>周期</dt><dd>从购买日起 30 天</dd></div>
+            <div><dt>日上限</dt><dd><data id="ultra-daily" value="300">$300</data></dd></div>
+            <div><dt>周上限</dt><dd><data id="ultra-weekly" value="1000">$1,000</data></dd></div>
           </dl>
         </article>
       </div>
@@ -105,15 +129,15 @@
             <tbody>
               <tr data-usage-model>
                 <th scope="row">GPT-6.2 Sol</th>
-                <td><data value="2">$2</data><small>¥0.80</small></td>
-                <td><data value="0.10">$0.10</data><small>¥0.04</small></td>
-                <td><data value="10">$10</data><small>¥4</small></td>
+                <td><data value="2">$2</data><small>¥1.40</small></td>
+                <td><data value="0.10">$0.10</data><small>¥0.07</small></td>
+                <td><data value="10">$10</data><small>¥7</small></td>
               </tr>
               <tr data-usage-model>
                 <th scope="row">GPT-6.3 Astra</th>
-                <td><data value="8">$8</data><small>¥3.20</small></td>
-                <td><data value="0.40">$0.40</data><small>¥0.16</small></td>
-                <td><data value="40">$40</data><small>¥16</small></td>
+                <td><data value="8">$8</data><small>¥5.60</small></td>
+                <td><data value="0.40">$0.40</data><small>¥0.28</small></td>
+                <td><data value="40">$40</data><small>¥28</small></td>
               </tr>
             </tbody>
           </table>
@@ -138,7 +162,7 @@
           <output for="estimate-model estimate-input estimate-cached estimate-output" data-usage-result hidden>
             <span data-usage-summary></span> <span class="usage-recommendation" data-usage-recommendation></span>
           </output>
-          <p>建议按实际消耗折算。超额部分按自行补量估算，实际预充值金额可能不同。系统不会自动扣款。</p>
+          <p>试算对比按量与月卡。月卡比较仅使用月总额，选档时还须核对每日和每周用量。</p>
         </div>
       </details>
     </section>
@@ -146,21 +170,20 @@
     <section class="section pricing-faq faq" aria-labelledby="faq">
       <h2 id="faq">常见问题</h2>
       <details class="disclosure">
-        <summary>按量钱包和月套餐怎么扣额度？</summary>
-        <p>同一个 ZKO 账号可在网页「我的额度」和 One 查看余额。按量钱包与月套餐分开记录，独立于旧版人民币余额。按量充值按比例到账，例如 ¥30 得 $75 模型额度，余额跨期保留。月套餐用完后暂停模型调用，需要自行选择按量钱包才能继续。</p>
+        <summary>在哪里查看额度？</summary>
+        <p>同一个 ZKO 账号可在网页「我的额度」和 One 查看余额。按量钱包与套餐分开记录，独立于旧版人民币余额。按量钱包的余额可跨期保留。</p>
       </details>
       <details class="disclosure">
-        <summary>月套餐多久到期，可以升级吗？</summary>
-        <p>套餐从购买日起有效 30 天，额度一次到账，无独立周上限。期末剩余额度不结转，到期不自动续费。</p>
-        <p>Pro 升 Max 按本期剩余时间比例补差价并增加额度，已用额度和本期到期日保留。例如剩 15 天时补 ¥20，本期增加 $100 模型额度。</p>
+        <summary>总额度、日上限和周上限有什么区别？</summary>
+        <p>总额度是套餐整个周期可用的模型额度。日上限和周上限分别限制单日和单周用量，即使套餐还有余额，也要遵守对应上限。按量单买没有日、周限额。</p>
       </details>
       <details class="disclosure">
         <summary>额度支持哪些模型和服务？</summary>
-        <p>这三档额度适用于 Codex 系列，具体型号以应用中的列表为准。DeepSeek 等其他模型组和微信输入法、Typeless 会员不在这些方案内。</p>
+        <p>额度适用于 Codex 系列，具体型号以应用中的列表为准。第三方服务的会员权益由各服务单独提供。</p>
       </details>
       <details class="disclosure">
         <summary>注册赠额会每月发放吗？</summary>
-        <p>符合条件的新用户验证邮箱后，$6.60 Codex 体验额度会自动到账。注册赠额每人一次，不按月发放。老用户原有额度按原规则使用。右上角「我的额度」可查看余额。</p>
+        <p>符合条件的新用户验证邮箱后可获 $6.60 Codex 体验额度。注册赠额每人一次，不按月发放。老用户原有额度按原规则使用。右上角「我的额度」可查看余额。</p>
       </details>
       <details class="disclosure">
         <summary>手柄订单的赠额在哪里查看？</summary>

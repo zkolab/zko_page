@@ -37,36 +37,42 @@ test('the verified registration grant remains separate from the paid plans', () 
   assert.doesNotMatch(pricing + guide, /\$10(?:<\/strong>)? Codex 体验额度/);
 });
 
-test('three paid plans disclose their terms without offering checkout', () => {
-  assert.deepEqual(plans.map((card) => card.match(/<h3[^>]*>([^<]+)<\/h3>/)?.[1]), ['按量单买', 'Pro', 'Max']);
+test('all six plans show the supplied price and limits without offering checkout', () => {
   assert.match(pricing, /价格预告 · 暂未开放购买/);
   const offers = [
-    [/¥10<\/b>/, /\$25 模型额度/, /value="0\.40" id="payg-unit-price">¥0\.40/, /独立钱包，跨期保留/],
-    [/<data id="pro-price" value="29">¥29<\/data><\/b><span>\/ 30 天/, /<data id="pro-allowance" value="100">\$100<\/data> 模型额度/, /每 \$1 额度 ¥0\.29/, /从购买日起 30 天/],
-    [/<data id="max-price" value="69">¥69<\/data><\/b><span>\/ 30 天/, /<data id="max-allowance" value="300">\$300<\/data> 模型额度/, /每 \$1 额度 ¥0\.23/, /从购买日起 30 天/],
+    ['按量单买', '¥0.70', '按实际用量扣额度', '不限', '不限'],
+    ['日卡', '¥59', '$100 模型额度', '$100', '不限'],
+    ['周卡', '¥229', '$500 模型额度', '$100', '$500'],
+    ['Lite 月卡', '¥389', '$1,000 模型额度', '$100', '$350'],
+    ['Pro 月卡', '¥829', '$2,400 模型额度', '$200', '$1,000'],
+    ['Ultra 月卡', '¥929', '$3,000 模型额度', '$300', '$1,000'],
   ];
+  assert.equal(plans.length, offers.length);
+  const plain = (value) => value.replace(/<[^>]+>/g, '').trim();
   for (const [index, card] of plans.entries()) {
-    for (const term of offers[index]) assert.match(card, term);
+    assert.deepEqual([
+      plain(card.match(/<h3[^>]*>([^<]+)<\/h3>/)[1]),
+      plain(card.match(/<p class="price"><b>(.*?)<\/b>/)[1]),
+      plain(card.match(/<p class="credits">.*?<strong>(.*?)<\/strong>/)[1]),
+      plain(card.match(/<dt>日上限<\/dt><dd>(.*?)<\/dd>/)[1]),
+      plain(card.match(/<dt>周上限<\/dt><dd>(.*?)<\/dd>/)[1]),
+    ], offers[index]);
     assert.doesNotMatch(card, /<(?:a|button)\b/);
   }
+  assert.match(pricing, /¥0\.70<\/data><\/b><span>\/ \$1 模型额度/);
+  assert.match(pricing, /价格以人民币标示，\$ 表示模型等效额度/);
   assert.match(pricing, /同一个 ZKO 账号可在网页「我的额度」和 One 查看余额/);
-  assert.match(pricing, /按量钱包与月套餐分开记录/);
+  assert.match(pricing, /按量钱包与套餐分开记录/);
   assert.match(pricing, /独立于旧版人民币余额/);
-  assert.match(pricing, /¥30 得 \$75 模型额度，余额跨期保留/);
-  assert.match(pricing, /月套餐用完后暂停模型调用，需要自行选择按量钱包才能继续/);
-  assert.match(pricing, /从购买日起有效 30 天，额度一次到账，无独立周上限/);
-  assert.match(pricing, /期末剩余额度不结转，到期不自动续费/);
-  assert.match(pricing, /按本期剩余时间比例补差价并增加额度，已用额度和本期到期日保留/);
-  assert.match(pricing, /剩 15 天时补 ¥20，本期增加 \$100 模型额度/);
+  assert.match(pricing, /按量钱包的余额可跨期保留/);
   assert.match(pricing, /额度适用于 Codex 系列/);
-  assert.match(pricing, /DeepSeek 等其他模型组和微信输入法、Typeless 会员不在这些方案内/);
-  assert.doesNotMatch(pricing, /待公布|收款码/);
+  assert.doesNotMatch(pricing, /Max|¥0\.40|收款码|立即购买|利润|竞品/);
 });
 
 test('ordinary-context model rates and the worked example match the published inputs', () => {
   assert.deepEqual(models, [
-    { name: 'GPT-6.2 Sol', rates: ['2', '0.10', '10'], yuanRates: ['¥0.80', '¥0.04', '¥4'] },
-    { name: 'GPT-6.3 Astra', rates: ['8', '0.40', '40'], yuanRates: ['¥3.20', '¥0.16', '¥16'] },
+    { name: 'GPT-6.2 Sol', rates: ['2', '0.10', '10'], yuanRates: ['¥1.40', '¥0.07', '¥7'] },
+    { name: 'GPT-6.3 Astra', rates: ['8', '0.40', '40'], yuanRates: ['¥5.60', '¥0.28', '¥28'] },
   ]);
   assert.match(pricing, /1 万未缓存输入 token 和 1 千输出 token，Sol 消耗 \$0\.03，Astra 消耗 \$0\.12/);
   assert.match(pricing, /Sol 的普通上下文输入每次不超过 27\.2 万 token/);
@@ -94,7 +100,6 @@ test('the local calculator counts input, cache hits and output at the selected m
   };
   const planData = [...pricing.matchAll(/<data id="([^"]+)" value="([^"]+)">/g)];
   const values = Object.fromEntries(planData.map(([, id, value]) => [id, value]));
-  values['payg-unit-price'] = pricing.match(/<data value="([^"]+)" id="payg-unit-price">/)[1];
   const document = {
     querySelector: () => wrapper,
     getElementById: (id) => ({ value: values[id] }),
@@ -103,14 +108,14 @@ test('the local calculator counts input, cache hits and output at the selected m
   runInNewContext(estimator, { document });
   assert.equal(fields.hidden, false);
   assert.equal(output.hidden, false);
-  assert.match(output.textContent, /预计每月消耗 \$0\.03 模型额度，按量约 [¥￥]0\.012。 建议按量/);
+  assert.match(output.textContent, /预计每月消耗 \$0\.03 模型额度，按量约 [¥￥]0\.021。 按月总额比较，按量更低/);
 
   select.value = '1';
   select.dispatchEvent(new Event('change'));
-  assert.match(output.textContent, /预计每月消耗 \$0\.12 模型额度，按量约 [¥￥]0\.048/);
+  assert.match(output.textContent, /预计每月消耗 \$0\.12 模型额度，按量约 [¥￥]0\.084/);
   tokens[1].value = '1000000';
   fields.dispatchEvent(new Event('input'));
-  assert.match(output.textContent, /预计每月消耗 \$0\.52 模型额度，按量约 [¥￥]0\.208/);
+  assert.match(output.textContent, /预计每月消耗 \$0\.52 模型额度，按量约 [¥￥]0\.364/);
   tokens[1].value = '-1';
   fields.dispatchEvent(new Event('input'));
   assert.equal(output.textContent, '请输入零或正整数 token 数。');
@@ -119,18 +124,20 @@ test('the local calculator counts input, cache hits and output at the selected m
   tokens[0].value = tokens[1].value = '0';
   for (const [outputTokens, expected] of [
     [0, /\$0\.00 模型额度，无需购买/],
-    [7_249_000, /\$72\.49 模型额度.*建议按量/],
-    [7_250_000, /\$72\.50 模型额度，按量约 [¥￥]29\.00。 建议按量/],
-    [7_500_000, /\$75\.00 模型额度.*建议 Pro，约 [¥￥]29\.00/],
-    [20_000_000, /\$200\.00 模型额度.*建议 Pro，约 [¥￥]69\.00/],
-    [20_100_000, /\$201\.00 模型额度.*建议 Max，约 [¥￥]69\.00/],
-    [30_000_000, /\$300\.00 模型额度.*建议 Max，约 [¥￥]69\.00/],
-    [31_000_000, /\$310\.00 模型额度.*建议 Max，约 [¥￥]73\.00/],
+    [55_571_000, /\$555\.71 模型额度.*按量更低/],
+    [55_572_000, /\$555\.72 模型额度.*Lite 月卡 [¥￥]389\.00.*日上限 \$100、周上限 \$350/],
+    [100_000_000, /\$1,000\.00 模型额度.*Lite 月卡/],
+    [100_001_000, /\$1,000\.01 模型额度.*按量更低/],
+    [118_500_000, /\$1,185\.00 模型额度.*Pro 月卡 [¥￥]829\.00.*日上限 \$200、周上限 \$1,000/],
+    [240_000_000, /\$2,400\.00 模型额度.*Pro 月卡/],
+    [240_001_000, /\$2,400\.01 模型额度.*Ultra 月卡 [¥￥]929\.00.*日上限 \$300、周上限 \$1,000/],
+    [300_000_000, /\$3,000\.00 模型额度.*Ultra 月卡/],
+    [300_001_000, /\$3,000\.01 模型额度.*超出月卡总额度/],
   ]) {
     tokens[2].value = String(outputTokens);
     fields.dispatchEvent(new Event('input'));
     assert.match(output.textContent, expected);
   }
-  assert.match(pricing, /超额部分按自行补量估算，实际预充值金额可能不同。系统不会自动扣款/);
+  assert.match(pricing, /月卡比较仅使用月总额，选档时还须核对每日和每周用量/);
   assert.doesNotMatch(estimator, /\bfetch\b|localStorage|XMLHttpRequest/);
 });
