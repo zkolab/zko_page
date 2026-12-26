@@ -54,7 +54,7 @@
         <li id="sign-in"><strong>需要聊天时先登录</strong><p>点聊天页右上角「ZKOLAB 登录」，核对网页和桌面的校验码一致后确认授权。登录并有可用额度后，可以发送在线任务。</p></li>
         <li id="connect">
           <strong>直接蓝牙，或接数据线辅助</strong>
-          <p>从左侧栏打开「ZKOLAB」扩展。首次引导或再次打开引导时，也可以点聊天页的「手柄和工具」。唤醒手柄，小屏显示 <code>PAIR</code> 后，在 Windows 蓝牙设置中核对设备名末四位并配对。</p>
+          <p>从左侧栏打开「ZKOLAB」扩展。首次引导或再次打开引导时，也可以点聊天页的「手柄和工具」。拨动手柄顶部的电源开关，小屏显示 <code>PAIR</code> 后，在 Windows 蓝牙设置中核对设备名末四位并配对。</p>
           <p>需要辅助识别时，把支持数据传输的 USB 线插进手柄顶部的 Type-C 口，接线后仍需完成蓝牙配对。Windows 显示已配对、One 读到手柄后，再拔线试按一键。搜不到时，按<a href="#bluetooth-help">手动配对步骤</a>操作。</p>
         </li>
         <li id="practice"><strong>切换语音档并试说</strong><p>拨动手柄右上方的滚轮，切到微信或 Typeless。打开对应的语音软件，在 One 试说框里按<a href="#voice">当前语音档的第一键</a>试说一句。微信里找不到语音输入？<a href="#wechat-setup">查看微信更新与快捷键</a>。</p></li>
@@ -62,13 +62,14 @@
       </ol>
       <p class="section-note">新用户注册并验证邮箱后可获一次 $6.60 Codex 体验额度。<a href="pricing.html">查看套餐</a></p>
       <details class="disclosure" id="onboarding">
-        <summary>首次启动与使用引导</summary>
-        <p>首次启动时，One 会自动打开聊天页。以后打开 One 时，默认恢复上次使用的页面。</p>
-        <p>想重看引导时，点聊天页或 ZKOLAB 扩展顶栏的「?」（悬停提示「使用引导」），也可通过「帮助 → 使用引导」打开。引导会带你回到聊天页。引导免费，不会自动发送消息。</p>
+        <summary>首次启动与开箱引导</summary>
+        <p>下一版 One 首次启动时，会先显示本地聊天「你好 · ZKOLAB One」，随后打开开箱引导。预置的「你好」不会调用模型。配对和四键练习无需登录。</p>
+        <p>按「开机配对 → 拨轮切档 → 四键练习 → 首个任务」进行。已安装 Typeless 时，自动选择会优先推荐 Typeless，也可以选微信。</p>
+        <p>当前 preview.9 首次启动会打开聊天页。点顶栏「?」或「帮助 → 使用引导」可重看引导。以后打开 One 时，默认恢复上次使用的页面。</p>
         <p>在外观设置中，可以把默认的绿色 ZKOLAB One 主题切换为暖色 OpenChamber 主题。</p>
         <figure class="one-guide-preview">
           <img src="assets/images/zko-one-chat-guide.png?v=9" width="1300" height="862" loading="lazy" alt="One 首次启动的聊天页，顶部有「ZKOLAB 登录」和「手柄和工具」，左侧栏有 ZKOLAB 入口">
-          <figcaption>首次启动时的聊天页</figcaption>
+          <figcaption>preview.9 首次启动时的聊天页</figcaption>
         </figure>
       </details>
       <details class="disclosure" id="quota">
@@ -141,7 +142,7 @@
             <li>核对预览和接收方，再按第二键 <kbd>Enter</kbd> 发送。</li>
           </ol>
           <p>使用微信前，在微信的快捷键设置里核对配置。微信发语音消息和 Typeless 听写如果都用了 <kbd>右 Alt</kbd>，请给其中一个换用其他快捷键。</p>
-          <p>官网示例的微信第四键为粘贴。已发布的 0.3.83 固件默认值没有随之更改，请在 One 的「按键说明」核对第四键是否为 <kbd>Ctrl + V</kbd> 后再练习截图。</p>
+          <p>练习前请在 One 的「按键说明」核对第四键是否为 <kbd>Ctrl + V</kbd>。使用 0.3.83 等旧固件时，按设备读到的键位操作。</p>
           <p>实际按键以 One 从手柄读取的配置和软件里的快捷键设置为准。安装 One 不会更改手柄固件。</p>
         </div>
       </details>
@@ -157,7 +158,7 @@
       </details>
       <figure class="one-guide-preview">
         <img src="assets/images/zko-one-desktop.png?v=9" width="1300" height="862" loading="lazy" alt="ZKOLAB 扩展的未登录页面，显示新用户 $6.60 Codex 体验额度、连接蓝牙按钮、旧版手柄设置和并排的微信与 Typeless 语音卡片">
-        <figcaption>ZKOLAB 扩展的手柄连接与语音入口</figcaption>
+        <figcaption>preview.9 的手柄连接与语音入口</figcaption>
       </figure>
     </section>
   </main>

@@ -840,7 +840,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
   assert.match(main, /基础配对无需登录/);
-  assert.match(main, /首次启动进入内置聊天页/);
+  assert.match(main, /href="one-guide\.html#onboarding">首次启动与开箱引导/);
   assert.match(main, /打开 One[\s\S]*配对手柄[\s\S]*手柄顶部 Type-C 口接数据线[\s\S]*切换语音档并试说/);
   assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|macOS|Linux|data-platform-download|release-downloads/);
   assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
@@ -881,7 +881,7 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(steps[1], /第二键 <kbd>Enter<\/kbd> 确认并复制/);
   assert.match(steps[2], /第四键 <kbd>Ctrl \+ V<\/kbd> 粘贴/);
   assert.match(steps[3], /第二键 <kbd>Enter<\/kbd> 发送/);
-  assert.match(voice, /固件默认值没有随之更改/);
+  assert.match(voice, /使用 0\.3\.83 等旧固件时，按设备读到的键位操作/);
   assert.match(voice, /微信发语音消息和 Typeless 听写如果都用了 <kbd>右 Alt<\/kbd>，请给其中一个换用其他快捷键/);
   assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*安装 One 不会更改手柄固件/);
   assert.doesNotMatch(voice, /光圈|Ctrl \+ Alt \+ W|按住|长按|松开|<kbd>Ctrl \+ Win<\/kbd>/);
@@ -947,13 +947,13 @@ test('One guide locates daily quota and the optional relay console on the same a
   assert.doesNotMatch(quota, /<(?:a|form)\b/);
 });
 
-test('One opens chat for guided starts and offers a direct route to the device extension', () => {
+test('One documents the upcoming local welcome and current guided start', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const onboarding = guide.match(/<details\b[^>]*id="onboarding"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(onboarding, /首次启动时，One 会自动打开聊天页/);
-  assert.match(onboarding, /聊天页或 ZKOLAB 扩展顶栏的「\?」（悬停提示「使用引导」）.*「帮助 → 使用引导」/);
-  assert.match(onboarding, /引导会带你回到聊天页/);
-  assert.match(onboarding, /引导免费，不会自动发送消息/);
+  assert.match(onboarding, /下一版 One 首次启动时，.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
+  assert.match(onboarding, /开机配对 → 拨轮切档 → 四键练习 → 首个任务/);
+  assert.match(onboarding, /已安装 Typeless 时，自动选择会优先推荐 Typeless，也可以选微信/);
+  assert.match(onboarding, /当前 preview\.9 首次启动会打开聊天页。点顶栏「\?」或「帮助 → 使用引导」/);
   assert.match(onboarding, /以后打开 One 时，默认恢复上次使用的页面/);
   assert.match(onboarding, /外观设置.*默认的绿色 ZKOLAB One 主题切换为暖色 OpenChamber 主题/);
   assert.doesNotMatch(onboarding, /「重看引导」/);
