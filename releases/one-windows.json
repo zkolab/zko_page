@@ -1,13 +1,13 @@
 {
-  "version": "0.5.0-preview.11",
-  "tag": "one-v0.5.0-preview.11",
-  "filename": "ZKOLAB-One-0.5.0-preview.11-Windows-x64-Setup-unsigned.exe",
-  "bytes": 214048709,
-  "sha256": "9d4080d2777412c00d9fb7d5fbfae1af9cd1b3717f189a3114952f92fb4c4aa1",
+  "version": "0.5.0-preview.12",
+  "tag": "one-v0.5.0-preview.12",
+  "filename": "ZKOLAB-One-0.5.0-preview.12-Windows-x64-Setup-unsigned.exe",
+  "bytes": 214046097,
+  "sha256": "a69a0d719722a2e6fbf9ab299619d11afada40197897d3e88d9d900573a5e64f",
   "routes": [
     {
       "id": "github",
-      "url": "https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.11/ZKOLAB-One-0.5.0-preview.11-Windows-x64-Setup-unsigned.exe"
+      "url": "https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.12/ZKOLAB-One-0.5.0-preview.12-Windows-x64-Setup-unsigned.exe"
     }
   ]
 }
