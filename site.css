@@ -180,6 +180,12 @@ main > :last-child { margin-bottom: 0; }
 }
 .v3-view canvas:active { cursor: grabbing; }
 .v3-view canvas[data-key] { cursor: pointer; }
+.v3-screen {
+  position: absolute; top: 0; left: 0; width: 96px; height: 56px;
+  display: grid; place-items: center; pointer-events: none; transform-origin: 0 0;
+  border-radius: 4px; background: #102632;
+}
+.v3-screen svg { width: 43px; height: 43px; }
 .v3-tools { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.5vw, 22px); }
 .v3-profiles {
   --profile-size: 44px; --profile-gap: 3px;

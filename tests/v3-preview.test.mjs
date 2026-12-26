@@ -56,12 +56,13 @@ test('missing graphics data leaves a usable poster, download and guide', async (
     canvas = { hidden: true },
     fallback = { hidden: false },
     fallbackMessage = {},
+    screen = { hidden: true },
     status = {};
   const tools = { hidden: true, querySelectorAll: () => [] };
   const figure = { querySelector: (s) => ({ '.v3-tools': tools, '[data-v3-fallback]': fallback, '[data-v3-fallback-message]': fallbackMessage })[s] };
   const root = {
     closest: () => figure,
-    querySelector: (s) => ({ img: poster, canvas, '[role="status"]': status })[s] ?? {},
+    querySelector: (s) => ({ img: poster, canvas, '[data-v3-screen]': screen, '[role="status"]': status })[s] ?? {},
   };
   const requested = [];
   runInNewContext(viewer, {
@@ -77,6 +78,7 @@ test('missing graphics data leaves a usable poster, download and guide', async (
   assert.equal(poster.hidden, false);
   assert.equal(fallback.hidden, false);
   assert.equal(canvas.hidden, true);
+  assert.equal(screen.hidden, true);
   assert.equal(tools.hidden, true);
   assert.equal(fallbackMessage.textContent, '3D 预览暂不可用');
   assert.match(status.textContent, /查看文字键位/);
@@ -98,7 +100,8 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
   assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
-  assert.match(html, /v3-preview\.js\?v=20261224-voice-5/);
+  assert.match(html, /v3-preview\.js\?v=20261224-voice-6/);
+  assert.match(html, /data-v3-screen aria-hidden="true" hidden/);
   assert.match(html, /href="one-guide\.html#voice">新语音档示例/);
 });
 
@@ -109,11 +112,13 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
     pressed,
     focus() { focused = this; },
     setAttribute(key, value) { if (key === 'aria-pressed') this.pressed = value === 'true'; },
+    querySelector() { return { cloneNode: () => name }; },
   });
   const wechat = profileButton('wechat', true);
   const typeless = profileButton('typeless', false);
   const reset = new EventTarget();
   const status = { textContent: '' };
+  const screen = { dataset: {}, replaceChildren(icon) { this.icon = icon; } };
   const canvas = Object.assign(new EventTarget(), {
     hidden: true,
     getContext: (name) => (name === '2d' ? {} : null),
@@ -126,7 +131,7 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
   const root = {
     clientWidth: 0, clientHeight: 0,
     closest: () => figure,
-    querySelector: (selector) => ({ canvas, '[role="status"]': status })[selector] ?? {},
+    querySelector: (selector) => ({ canvas, '[data-v3-screen]': screen, '[role="status"]': status })[selector] ?? {},
   };
   runInNewContext(viewer, {
     URL, TextDecoder,
@@ -137,6 +142,7 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
   });
   await new Promise((done) => setImmediate(done));
   assert.equal(tools.hidden, false);
+  assert.equal(screen.icon, 'wechat');
 
   const assertKeys = (bindings) => {
     for (const [index, binding] of bindings.entries()) {
@@ -149,6 +155,7 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
 
   typeless.dispatchEvent(new Event('click'));
   assert.deepEqual([wechat.pressed, typeless.pressed], [false, true]);
+  assert.equal(screen.icon, 'typeless');
   assert.equal(status.textContent, '① Typeless 听写，点按开始，再按停止，右 Alt');
   assertKeys([
     '① Typeless 听写，点按开始，再按停止，右 Alt',
@@ -164,6 +171,7 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
   assert.equal(left.defaultPrevented, true);
   assert.equal(focused, wechat);
   assert.deepEqual([wechat.pressed, typeless.pressed], [true, false]);
+  assert.equal(screen.icon, 'wechat');
   assert.equal(status.textContent, '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift');
   assertKeys([
     '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift',
@@ -201,6 +209,7 @@ test('drag and arrow keys move the illuminated front in the same screen directio
   });
   const labels = { toggleAttribute() {}, replaceChildren() {} };
   const status = { textContent: '' };
+  const screen = { dataset: {}, style: {}, hidden: true };
   const reset = new EventTarget();
   const tools = { querySelectorAll: () => [], querySelector: () => reset };
   const figure = Object.assign(new EventTarget(), {
@@ -210,7 +219,7 @@ test('drag and arrow keys move the illuminated front in the same screen directio
     clientWidth: canvas.clientWidth,
     clientHeight: canvas.clientHeight,
     closest: () => figure,
-    querySelector: (selector) => ({ canvas, '.v3-labels': labels, '[role="status"]': status })[selector] ?? {},
+    querySelector: (selector) => ({ canvas, '.v3-labels': labels, '[data-v3-screen]': screen, '[role="status"]': status })[selector] ?? {},
   };
   const createElement = (namespaceURI) => ({ namespaceURI, style: {}, setAttribute() {}, append() {} });
   const document = Object.assign(new EventTarget(), {

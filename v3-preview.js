@@ -9,6 +9,7 @@
   const toolbar = figure.querySelector('.v3-tools');
   const profiles = [...toolbar.querySelectorAll('[data-v3-profile]')];
   let selectedProfile = 'wechat';
+  const screen = root.querySelector('[data-v3-screen]');
   const labels = root.querySelector('.v3-labels');
   const status = root.querySelector('[role="status"]');
   const defaultYaw = -0.566,
@@ -16,6 +17,8 @@
   const c = Math.cos(roll),
     s = Math.sin(roll);
   const url = new URL('assets/zko-v3.glb', document.baseURI);
+  // Top-left corner and size of the front LCD in normalized mesh coordinates.
+  const lcd = { x: -0.108, y: 0.582, z: 0.148, width: 0.246, height: 0.133 };
 
   function unpack(buffer) {
     const view = new DataView(buffer);
@@ -324,6 +327,26 @@
       return { w, h, m, ratio, points, compact, side: m[2] < 0.12, wheel: m[2] + m[5] > 0.14 };
     }
 
+    function showScreenIcon(button) {
+      const icon = button?.querySelector('svg');
+      if (!icon) return;
+      screen.replaceChildren(icon.cloneNode(true));
+      screen.dataset.v3ScreenProfile = button.dataset.v3Profile;
+    }
+
+    function projectScreen({ w, h, m, ratio }) {
+      screen.hidden = !screen.dataset.v3ScreenProfile || m[8] <= 0.28;
+      if (screen.hidden) return;
+      const scale = ratio * h / 2;
+      const xScale = scale * lcd.width / 96;
+      const yScale = scale * lcd.height / 56;
+      const x = w / 2 + (m[0] * lcd.x + m[3] * lcd.y + m[6] * lcd.z) * scale;
+      const y = h / 2 - (m[1] * lcd.x + m[4] * lcd.y + m[7] * lcd.z) * scale;
+      // The same orthographic transform as the canvas keeps the icon on the LCD.
+      const matrix = [m[0] * xScale, -m[1] * xScale, -m[3] * yScale, m[4] * yScale, x, y];
+      screen.style.transform = `matrix(${matrix.join(',')})`;
+    }
+
     function annotate({ w, h, points, compact, side, wheel }) {
       const keys = side ? [1, 2, 3, 4] : wheel ? [5, 6] : [];
       labels.hidden = !show || !keys.length || !!drag?.moved;
@@ -397,6 +420,7 @@
       if (active) canvas.dataset.key = String(active);
       else delete canvas.dataset.key;
       paint(width, height, m, ratio, active ? Math.min(active, 5) : -1);
+      projectScreen(frame);
       annotate(frame);
     }
 
@@ -445,6 +469,7 @@
     function selectProfile(button) {
       selectedProfile = button.dataset.v3Profile;
       for (const option of profiles) option.setAttribute('aria-pressed', String(option === button));
+      showScreenIcon(button);
       active = 0;
       focusControl(1);
     }
@@ -526,6 +551,7 @@
       if (!drag && !figure.contains(e.relatedTarget)) choose(0, false);
     });
     new ResizeObserver(request).observe(root);
+    showScreenIcon(profiles.find(button => button.dataset.v3Profile === selectedProfile));
     draw();
     poster.hidden = true;
     canvas.hidden = false;
@@ -543,6 +569,7 @@
     .catch(() => {
       // The static poster and setup guide stay usable when the model is unavailable.
       root.querySelector('canvas').hidden = true;
+      screen.hidden = true;
       labels.hidden = true;
       toolbar.hidden = true;
       poster.hidden = false;
