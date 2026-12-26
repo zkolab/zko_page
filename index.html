@@ -10,12 +10,12 @@
   <link rel="icon" href="assets/favicon.ico?v=20260811-pixel">
   <link rel="icon" href="assets/favicon.svg?v=20260812-ziku" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260811-pixel">
-  <link rel="stylesheet" href="site.css?v=20261224-v3-1-icons-quota">
+  <link rel="stylesheet" href="site.css?v=20261224-v3-1-icons-quota-download">
   <link rel="preload" href="assets/zko-v3.glb" as="fetch" crossorigin="anonymous">
   <script src="account-config.js?v=20261224-homelab-account-v1" defer></script>
   <script src="script.js?v=20261224-one-preview-3" defer></script>
   <script src="site.js?v=20261224-one-v1" defer></script>
-  <script src="v3-preview.js?v=20261224-voice-2" defer></script>
+  <script src="v3-preview.js?v=20261224-voice-3" defer></script>
 </head>
 <body class="zko-site">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -49,24 +49,36 @@
         <p class="lead">在同一个桌面应用里连接字库手柄、语音输入和 AI 编程。</p>
         <div id="one-download">
           <div class="actions">
+            <!-- one-release:installer -->
             <a class="button primary" data-one-installer href="https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.9/ZKOLAB-One-0.5.0-preview.9-Windows-x64-Setup-unsigned.exe" download="ZKOLAB-One-0.5.0-preview.9-Windows-x64-Setup-unsigned.exe" rel="noopener noreferrer">下载 Windows 预览版 <span aria-hidden="true">↓</span></a>
+            <!-- /one-release:installer -->
             <a class="button" href="one-guide.html">One 上手指南</a>
           </div>
+          <!-- one-release:meta -->
           <p class="release-meta"><span>Windows x64 · 0.5.0-preview.9</span> <span>约 204 MB · 未签名</span></p>
+          <!-- /one-release:meta -->
           <div class="download-share" data-copy-group>
             <span>请在 Windows 电脑上安装。</span>
             <button class="text-button" type="button" data-copy-value="https://zkolab.com/#one-download" data-copy-success="链接已复制，可发到电脑打开。" hidden>复制下载页链接</button>
+            <noscript><a href="https://zkolab.com/#one-download" target="_blank" rel="noopener noreferrer">长按复制下载页链接</a></noscript>
             <p class="download-copy-status" role="status" data-copy-feedback></p>
           </div>
           <details class="release-details">
-            <summary>下载详情与校验</summary>
+            <summary>下载线路与校验</summary>
             <div class="detail-content">
+              <!-- one-release:routes -->
+              <p>当前线路为 GitHub。下载失败时，可从 GitHub 发布页的 Assets 重试同名安装包。</p>
+              <!-- /one-release:routes -->
+              <!-- one-release:integrity -->
               <p>安装包大小为 213,950,343 字节。安装前请核对下列 SHA-256，校验不一致时请重新从发布页下载。</p>
               <p><code class="checksum" id="one-sha256">c67cec94e134f082d41dabc16c6ac12b1da068ef49753b45be455c284654cd9a</code></p>
+              <!-- /one-release:integrity -->
               <div class="inline-actions" data-copy-group>
                 <button class="text-button" type="button" data-copy-source="one-sha256" data-copy-success="SHA-256 已复制。" hidden>复制校验值</button>
+                <!-- one-release:release-links -->
                 <a href="https://github.com/zkolab/zko_page/releases/download/one-v0.5.0-preview.9/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt <span aria-hidden="true">↗</span></a>
                 <a href="https://github.com/zkolab/zko_page/releases/tag/one-v0.5.0-preview.9" target="_blank" rel="noopener noreferrer">GitHub 发布页 <span aria-hidden="true">↗</span></a>
+                <!-- /one-release:release-links -->
                 <p class="download-copy-status" role="status" data-copy-feedback></p>
               </div>
               <p><a href="one-guide.html#verify">查看 Windows 校验步骤</a></p>
@@ -116,9 +128,9 @@
     <section class="section home-start" id="quick-start" aria-labelledby="quick-start-title">
       <div class="section-heading"><div><h2 id="quick-start-title">第一次使用 One</h2></div><a href="one-guide.html">查看详细步骤 <span aria-hidden="true">→</span></a></div>
       <ol class="panel steps">
-        <li><strong>打开 One</strong><p>在 Windows 安装后，从开始菜单打开 One，首次启动进入内置聊天页。</p></li>
-        <li><strong>登录后使用模型</strong><p>在 One 登录并确认有可用额度，即可在聊天页发消息。</p></li>
-        <li><strong>按需连接手柄</strong><p>从聊天页打开「手柄和工具」，唤醒手柄。首次配对时确认小屏显示 <code>PAIR</code>，基础配对无需登录。</p></li>
+        <li><strong>接线并打开 One</strong><p>用 USB 数据线接电脑和手柄。从开始菜单打开 One，首次启动进入内置聊天页。</p></li>
+        <li><strong>登录并连接蓝牙</strong><p>需要使用模型时先登录。从侧栏打开 ZKOLAB，初次配对确认小屏显示 <code>PAIR</code>。基础配对无需登录。</p></li>
+        <li><strong>试说一句，再做个任务</strong><p>对着电脑麦克风试说，检查屏幕上的文字。准备好后，在聊天页发送第一个任务。</p></li>
       </ol>
     </section>
   </main>

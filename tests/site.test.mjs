@@ -23,11 +23,9 @@ const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-R
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
 const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
-const oneVersion = '0.5.0-preview.9';
-const oneReleaseTag = `one-v${oneVersion}`;
-const oneInstaller = `ZKOLAB-One-${oneVersion}-Windows-x64-Setup-unsigned.exe`;
+const oneManifest = JSON.parse(readFileSync(new URL('../releases/one-windows.json', import.meta.url), 'utf8'));
+const { version: oneVersion, tag: oneReleaseTag, filename: oneInstaller, sha256: oneSha256 } = oneManifest;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
-const oneSha256 = 'c67cec94e134f082d41dabc16c6ac12b1da068ef49753b45be455c284654cd9a';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
 const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
@@ -522,6 +520,7 @@ test('external links use safe new-window attributes', () => {
         'data-platform-recommendation-primary',
         'data-platform-recommendation-fallback',
         'data-one-installer',
+        'data-one-installer-fallback',
       ].some((attribute) => hasAttribute(anchor, attribute));
 
       if (isDirectInstaller) {
@@ -831,18 +830,18 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   for (const id of ids) assert.ok(html.includes('id="' + id + '"'), id);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
   const downloads = openingTags(main, 'a').filter((tag) => hasAttribute(tag, 'download'));
-  assert.equal(downloads.length, 1);
-  assert.equal(attributeValue(downloads[0], 'href'), `${oneRelease}/download/${oneReleaseTag}/${oneInstaller}`);
-  assert.equal(attributeValue(downloads[0], 'download'), oneInstaller);
+  assert.deepEqual(downloads.map(tag => attributeValue(tag, 'href')), oneManifest.routes.map(({ url }) => url));
+  assert.ok(hasAttribute(downloads[0], 'data-one-installer'));
+  assert.ok(downloads.every(tag => attributeValue(tag, 'download') === oneInstaller));
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
-  assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 204 MB · 未签名</span>`));
-  assert.match(main, /安装包大小为 213,950,343 字节/);
+  assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 ${Math.round(oneManifest.bytes / 1024 ** 2)} MB · 未签名</span>`));
+  assert.ok(main.includes(`安装包大小为 ${oneManifest.bytes.toLocaleString('en-US')} 字节`));
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
   assert.match(main, /基础配对无需登录/);
   assert.match(main, /首次启动进入内置聊天页/);
-  assert.match(main, /登录并确认有可用额度/);
+  assert.match(main, /接线并打开 One[\s\S]*登录并连接蓝牙[\s\S]*试说一句，再做个任务/);
   assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|macOS|Linux|data-platform-download|release-downloads/);
   assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
   assert.ok(main.includes(`${oneRelease}/tag/${oneReleaseTag}`));
@@ -862,15 +861,19 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(bluetoothHelp, /旧版手柄的微信选项默认收起。需要时，展开「连接蓝牙」下方的「旧版手柄设置」/);
   assert.match(guide, /id="controls"[\s\S]*<kbd>5<\/kbd> 查看滚轮[\s\S]*<kbd>6<\/kbd> 查看中键[\s\S]*双击进入小屏设置/);
   const voice = guide.match(/<details\b[^>]*id="voice"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(voice, /手柄固件 0\.3\.83 的双语音默认值。两档都点按第一键开始说话，再点按一次停止。微信档用第二键 <kbd>Enter<\/kbd> 单独发送/);
+  assert.match(voice, /新语音档示例.*两档都点按第一键开始说话，再点按一次停止/);
   assert.match(voice, /<kbd>Ctrl \+ Win \+ Shift<\/kbd><br>开始或停止.*<kbd>右 Alt<\/kbd><br>开始或停止/);
   assert.match(voice, /<th scope="row">2<\/th><td><kbd>Enter<\/kbd><\/td><td><kbd>Enter<\/kbd>/);
   assert.match(voice, /<kbd>Alt \+ A<\/kbd><br>截图.*<kbd>右 Alt \+ 右 Shift<\/kbd><br>翻译/);
-  assert.match(voice, /<kbd>Ctrl \+ Alt \+ W<\/kbd><br>显示或隐藏微信.*<kbd>右 Alt \+ 空格<\/kbd><br>问任何问题/);
-  assert.match(voice, /微信的快捷键设置.*<kbd>Ctrl \+ Alt \+ W<\/kbd> 是否与其他应用冲突/);
-  assert.match(voice, /微信发语音消息和 Typeless 听写都用了 <kbd>右 Alt<\/kbd>，请给其中一个换用其他快捷键/);
+  assert.match(voice, /<kbd>Ctrl \+ V<\/kbd><br>粘贴.*<kbd>右 Alt \+ 空格<\/kbd><br>问任何问题/);
+  assert.match(voice, /第三键 <kbd>Alt \+ A<\/kbd> 框选区域，再按第二键 <kbd>Enter<\/kbd> 确认并复制。.*第四键 <kbd>Ctrl \+ V<\/kbd>/);
+  assert.match(voice, /固件默认值没有随之更改/);
+  assert.match(voice, /微信发语音消息和 Typeless 听写如果都用了 <kbd>右 Alt<\/kbd>，请给其中一个换用其他快捷键/);
   assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*旧版手柄可能仍需按住第一键.*安装 One 不会更改手柄固件/);
-  assert.doesNotMatch(voice, /光圈|Ctrl \+ V/);
+  assert.doesNotMatch(voice, /光圈|Ctrl \+ Alt \+ W/);
+  assert.match(guide, /USB 数据线|能传数据的 USB 线/);
+  assert.match(bluetoothHelp, /接线后仍需要在 Windows 完成蓝牙配对/);
+  assert.match(guide, /id="first-task"[\s\S]*检查草稿，确认后自己点发送/);
   assert.match(guide, /href="index\.html#one-download"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
 });

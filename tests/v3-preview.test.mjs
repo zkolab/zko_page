@@ -93,7 +93,7 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
   assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
-  assert.match(html, /v3-preview\.js\?v=20261224-voice-2/);
+  assert.match(html, /v3-preview\.js\?v=20261224-voice-3/);
   assert.match(html, /href="one-guide\.html#voice">新语音档示例/);
 });
 
@@ -164,7 +164,7 @@ test('voice mode buttons and numeric keys announce the selected shortcuts and un
     '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift',
     '② 回车，Enter',
     '③ 微信截图，Alt + A',
-    '④ 显示或隐藏微信，Ctrl + Alt + W',
+    '④ 粘贴，Ctrl + V',
     '滚轮 · 上下拨动，切换配置',
     '中键 · 双击，进入设置',
   ]);

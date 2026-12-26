@@ -60,7 +60,7 @@ node --test tests/site.test.mjs tests/pricing.test.mjs tests/theme.test.mjs test
 GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `www.zkolab.com` 需要另行同步静态页面及资源。[GitHub Pages 公开预览](https://zkolab.github.io/zko_page/)
 
 1. 本地运行测试，提交后用 GitHub Pages 预览检查页面和下载入口。
-2. 发新版安装包时，先发布 GitHub Release 和同版本的 `SHA256SUMS.txt`。以未登录状态确认安装包及校验文件可下载。
+2. 发新版安装包时，先发布 GitHub Release 和同版本的 `SHA256SUMS.txt`，再按下节生成和验证页面。
 3. 保留上一版正式静态文件及对应的 Git 提交，便于恢复。核对目标提交后，同步正式官网的页面和资源。
 
 正式同步后，分别在 `zkolab.com` 和 `www.zkolab.com` 核对以下内容。
@@ -71,9 +71,18 @@ GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `w
 
 若本次静态更新导致下载或额度入口出现回归，恢复上一版静态文件，再逐一复核两个域名。
 
+### One 下载安装包发布
+
+1. 更新 `releases/one-windows.json` 的版本、标签、文件名、字节数、SHA-256 和下载线路。同一版本的线路必须提供完全相同的 EXE。当前只有已验证的 GitHub 线路。
+2. 拟接入已获授权的官网直链或 Gitee Release 时，先放好原始安装包，再添加对应线路 `official` 或 `gitee`。第一条是首页主按钮，其余为用户可手动切换的备用线路，GitHub 放最后。
+3. 运行 `node scripts/one-release.mjs verify`。脚本不带登录信息，检查 GitHub 校验清单、每条线路的 Range 响应和实际完整下载的字节数及 SHA-256。任一路线失败均返回错误。追加线路 ID 时，仅用已记录的发布元数据核对指定线路，便于 GitHub 暂时不可用时验证备用资源。
+4. 运行 `node scripts/one-release.mjs sync` 同步首页链接、校验值和指南命令，运行 `node scripts/one-release.mjs check` 检查是否一致，再跑全站测试。同步正式静态文件后，在两域名核对版本、下载及校验值，并用电脑宽带与手机网络试下载和复制链接。
+
+线路故障时，先用 `verify` 单独确认健康的备用线路，再从清单移除故障线路、重新生成页面并验收。若连同整版一起回退，请恢复上一发布提交对应的静态文件和清单，重新校验上一版安装包。在确认为同一文件之前，保持现有发布入口。
+
 ## 维护说明
 
-- 首页 `#one-download` 指向仓库 GitHub Release 中的 One Windows x64 安装包。更换预览版时，同步核对 `index.html` 上的文件大小、签名状态、固定下载链接、发布页、`SHA256SUMS.txt` 和 SHA-256，以及 `one-guide.html` 的校验命令。
+- 首页 `#one-download` 指向清单中的首选线路，备用线路与校验值放在「下载线路与校验」。公开版本的签名状态应与实际安装包一致。
 - AutoClipboard 的 Windows、Linux 和 macOS 安装包放在页尾「旧版下载」。历史 `index.html#release-downloads` 链接会自动展开，经典版存档也保留安装包链接。Gitee 为国内主链接，GitHub 为备用。维护时同步更新 `script.js` 的 `AUTOCLIPBOARD_PLATFORM_DOWNLOADS` 和 HTML 的静态备用地址。当前旧版 macOS 提供 Apple Silicon 未公证预览版。
 - `shop.html` 保留到旧版指南的兼容跳转。旧账户中心展示已有权益和账单，账户页面与官网分别发布。
 - Codex 安装入口使用发布仓库中的 `zko-ai-coding-handle` Marketplace 插件；其他 Agent 使用同源 `ai-coding-handle` Skill。修改安装命令时必须同步检查首页、`skill.html`、复制交互和发布仓库 README。
