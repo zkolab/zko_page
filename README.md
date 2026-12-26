@@ -74,8 +74,8 @@ GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `w
 ### One 下载安装包发布
 
 1. 更新 `releases/one-windows.json` 的版本、标签、文件名、字节数、SHA-256 和下载线路。同一版本的线路必须提供完全相同的 EXE。当前只有已验证的 GitHub 线路。
-2. 拟接入已获授权的官网直链或 Gitee Release 时，先放好原始安装包，再添加对应线路 `official` 或 `gitee`。第一条是首页主按钮，其余为用户可手动切换的备用线路，GitHub 放最后。
-3. 运行 `node scripts/one-release.mjs verify`。脚本不带登录信息，检查 GitHub 校验清单、每条线路的 Range 响应和实际完整下载的字节数及 SHA-256。任一路线失败均返回错误。追加线路 ID 时，仅用已记录的发布元数据核对指定线路，便于 GitHub 暂时不可用时验证备用资源。
+2. 双线路按 `github`、`official` 的顺序填写。先在官网的 `/downloads/<发布标签>/` 放好原始 EXE 和同目录的 `SHA256SUMS.txt`，再将官网直链加入清单。首页保留 GitHub 主按钮，在备用线路中同时提供官网 EXE 与校验文件。
+3. 单线路运行 `node scripts/one-release.mjs verify`。双线路运行 `node scripts/one-release.mjs verify --local-installer "<本地成品 EXE 路径>"`，脚本会核对本地成品、两条线路各自的校验清单、Range 和匿名完整下载的字节数及 SHA-256。任一路线失败均返回错误。追加线路 ID 可单独复核对应线路。
 4. 运行 `node scripts/one-release.mjs sync` 同步首页链接、校验值和指南命令，运行 `node scripts/one-release.mjs check` 检查是否一致，再跑全站测试。同步正式静态文件后，在两域名核对版本、下载及校验值，并用电脑宽带与手机网络试下载和复制链接。
 
 线路故障时，先用 `verify` 单独确认健康的备用线路，再从清单移除故障线路、重新生成页面并验收。若连同整版一起回退，请恢复上一发布提交对应的静态文件和清单，重新校验上一版安装包。在确认为同一文件之前，保持现有发布入口。
