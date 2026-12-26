@@ -886,7 +886,7 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*安装 One 不会更改手柄固件/);
   assert.doesNotMatch(voice, /光圈|Ctrl \+ Alt \+ W|按住|长按|松开|<kbd>Ctrl \+ Win<\/kbd>/);
   assert.match(guide, /直接蓝牙，或接数据线辅助[\s\S]*手柄顶部的 Type-C 口，接线后仍需完成蓝牙配对/);
-  assert.match(bluetoothHelp, /接线后仍需要在 Windows 完成蓝牙配对/);
+  assert.match(bluetoothHelp, /数据线辅助配对.*Type-C 口.*在 Windows 完成蓝牙配对.*「USB 核对四键」.*保持蓝牙连接/);
   assert.match(guide, /id="first-task"[\s\S]*检查草稿，确认后自己点发送/);
   assert.match(guide, /href="index\.html#one-download"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
@@ -952,10 +952,10 @@ test('One guide locates daily quota and the optional relay console on the same a
 test('One documents the local welcome and how to reopen the guide', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const onboarding = guide.match(/<details\b[^>]*id="onboarding"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(onboarding, /One preview\.10 首次启动时，.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
+  assert.match(onboarding, /从 preview\.10 起，One 首次启动.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
   assert.match(onboarding, /开机配对 → 拨轮切档 → 四键练习 → 首个任务/);
   assert.match(onboarding, /已安装 Typeless 时，自动选择会优先推荐 Typeless，也可以选微信/);
-  assert.match(onboarding, /「开箱引导」，或通过顶栏「\?」重看引导。preview\.9 首次启动会打开聊天页.*「帮助 → 使用引导」/);
+  assert.match(onboarding, /要重看引导.*「开箱引导」或顶栏的「\?」.*「帮助 → 使用引导」/);
   assert.match(onboarding, /以后打开 One 时，默认恢复上次使用的页面/);
   assert.match(onboarding, /外观设置.*默认的绿色 ZKOLAB One 主题切换为暖色 OpenChamber 主题/);
   assert.doesNotMatch(onboarding, /「重看引导」/);
