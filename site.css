@@ -221,10 +221,12 @@ main > :last-child { margin-bottom: 0; }
   text-align: start; background: #0c251ff5; color: #c9dbd3; box-shadow: 0 4px 9px #061a1433;
 }
 .v3-label kbd { display: block; color: var(--mint); font: 650 13px/1.4 'Segoe UI', sans-serif; }
+.v3-label__detail { display: block; margin-top: 1px; font-size: 11px; line-height: 1.25; }
 .v3-label.is-active { background: #11392f; border-color: var(--mint); color: #fff; }
 .v3-touch { display: none; }
 .v3-labels[data-compact] .v3-label { font-size: 11px; padding: 3px 5px; border-radius: 7px; }
 .v3-labels[data-compact] kbd { font-size: 11px; white-space: nowrap; }
+.v3-labels[data-compact] .v3-label__detail { font-size: 10px; }
 @media (max-width: 380px), (min-width: 681px) and (max-width: 790px) {
   .v3-tools { gap: 6px; font-size: .73rem; }
 }

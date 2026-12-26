@@ -255,16 +255,16 @@
   ];
   const voiceBindings = {
     wechat: [
-      ['① 微信语音，点按开始，再按停止', 'Ctrl + Win + Shift'],
-      ['② 回车', 'Enter'],
-      ['③ 微信截图', 'Alt + A'],
-      ['④ 粘贴', 'Ctrl + V'],
+      ['① 微信语音，点按开始，再按停止', 'Ctrl + Win + Shift', '微信语音输入'],
+      ['② 回车确认', 'Enter', '回车确认'],
+      ['③ 微信截图', 'Alt + A', '截图'],
+      ['④ 粘贴', 'Ctrl + V', '粘贴'],
     ],
     typeless: [
-      ['① Typeless 听写，点按开始，再按停止', '右 Alt'],
-      ['② 回车', 'Enter'],
-      ['③ Typeless 翻译', '右 Alt + 右 Shift'],
-      ['④ Typeless 问任何问题', '右 Alt + 空格'],
+      ['① Typeless 听写，点按开始，再按停止', '右 Alt', '口述'],
+      ['② 回车确认', 'Enter', '回车确认'],
+      ['③ Typeless 翻译', '右 Alt + 右 Shift', '翻译'],
+      ['④ Typeless 问任何问题', '右 Alt + 空格', '问任何问题'],
     ],
   };
   function bindings() {
@@ -273,6 +273,10 @@
       ['滚轮 · 上下拨动', '切换配置'],
       ['中键 · 双击', '进入设置'],
     ];
+  }
+
+  function announceBinding([name, shortcut]) {
+    return name + '，' + shortcut;
   }
 
   function connect(mesh) {
@@ -341,6 +345,7 @@
       const elements = [];
       for (const [row, id] of keys.entries()) {
         const [px, py] = points[Math.min(id, 5) - 1];
+        const [name, shortcut, detail] = rows[id - 1];
         const y = top + step * row;
         const item = document.createElement('span');
         const kbd = document.createElement('kbd');
@@ -348,9 +353,15 @@
         item.style.left = x + 'px';
         item.style.top = y + 'px';
         item.style.width = box + 'px';
-        if (id > 4) item.textContent = compact && id === 5 ? '拨动滚轮' : rows[id - 1][0];
-        kbd.textContent = compact ? rows[id - 1][1].replaceAll(' + ', '+') : rows[id - 1][1];
+        if (id > 4) item.textContent = compact && id === 5 ? '拨动滚轮' : name;
+        kbd.textContent = compact ? shortcut.replaceAll(' + ', '+') : shortcut;
         item.append(kbd);
+        if (detail) {
+          const caption = document.createElement('span');
+          caption.className = 'v3-label__detail';
+          caption.textContent = detail;
+          item.append(caption);
+        }
         elements.push(item);
         if (!side && compact && row === 1) continue;
         const path = document.createElementNS(svg.namespaceURI, 'path');
@@ -396,10 +407,10 @@
       status.textContent = !show
         ? ''
         : id
-          ? bindings()[id - 1].join('，')
+          ? announceBinding(bindings()[id - 1])
           : bindings()
               .slice(0, 4)
-              .map((row) => row.join('，'))
+              .map(announceBinding)
               .join('。');
       request();
     }
