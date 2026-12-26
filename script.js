@@ -85,6 +85,30 @@ function configureDirectDownload(link, url, filename) {
   link.removeAttribute?.('target');
 }
 
+for (const menu of queryAll('[data-one-download-menu]')) {
+  const summary = menu.querySelector('summary');
+  const platform = detectDownloadPlatform();
+  const recommended = menu.querySelector(`[data-one-platform="${platform}"]`);
+  if (recommended) {
+    summary.querySelector('span').textContent = recommended.querySelector('strong').textContent;
+    recommended.parentElement.prepend(recommended);
+    recommended.classList.add('is-recommended');
+    menu.querySelector('[data-one-desktop-handoff]').hidden = true;
+  }
+
+  menu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    event.preventDefault();
+    menu.open = false;
+    summary.focus();
+  });
+  const closeOutside = (event) => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  };
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+}
+
 function renderPlatformRecommendation() {
   const detectedPlatform = detectDownloadPlatform();
   const download = AUTOCLIPBOARD_PLATFORM_DOWNLOADS[detectedPlatform];

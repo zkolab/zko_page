@@ -39,39 +39,35 @@ test('One release manifest produces the committed public download and verificati
   }), /Invalid download route/);
 });
 
-test('an Apple Silicon preview has a separate GitHub asset, checksum and guide without changing Windows', () => {
+test('an Apple Silicon release can use a separate mirror and keeps the Windows download intact', () => {
   const version = '0.0.0-preview.999';
   const candidate = {
-    version, tag: `one-mac-v${version}`, filename: `ZKOLAB-One-${version}-macOS-arm64-adhoc.dmg`,
+    version, tag: 'one-mac-v' + version, filename: 'ZKOLAB-One-' + version + '-macOS-arm64-adhoc.dmg',
     arch: 'arm64', bytes: 209715200, sha256: 'a'.repeat(64),
   };
   const current = syncMacPages(undefined, index, guide);
   const pages = syncMacPages(candidate, current['index.html'], current['one-guide.html']);
   const home = pages['index.html'];
   const instructions = pages['one-guide.html'];
-  const assets = `https://github.com/zkolab/zko_page/releases/download/${candidate.tag}`;
-  assert.ok(home.indexOf('data-one-installer href=') < home.indexOf('data-one-mac-installer href='));
-  assert.ok(home.includes(`data-one-mac-installer href="${assets}/${candidate.filename}" download="${candidate.filename}"`));
-  assert.ok(home.includes(`Apple 芯片 · macOS 14+</span> <span>${version}</span> <span>约 200 MB</span>`));
-  assert.ok(home.includes(`id="one-mac-sha256">${candidate.sha256}</code>`));
-  assert.ok(home.includes(`href="${assets}/SHA256SUMS.txt"`));
-  assert.match(home, /data-copy-source="one-mac-sha256".*复制 macOS 校验值/);
-  assert.match(home, /href="one-guide.html#macos"/);
-  assert.ok(instructions.includes(`shasum -a 256 '${candidate.filename}'`));
+  assert.ok(home.includes('data-one-mac-installer href="' + githubRoute(candidate).url + '"'));
+  assert.match(home, /0\.0\.0 · 构建 999 · 约 200 MB/);
+  assert.doesNotMatch(home, /Apple 公证|Apple 芯片|id="one-mac-sha256"/);
   const macGuide = instructions.match(/<details\b[^>]*id="macos"[^>]*>([\s\S]*?)<\/details>/)[1];
-  assert.match(macGuide, /Apple Silicon.*macOS 14\.0 或更新版本.*macOS 14\.5 上验证.*Intel Mac/);
-  assert.match(macGuide, /采用本地签名，尚未经过 Apple 公证.*如果系统拒绝打开，请停止安装/);
-  assert.match(macGuide, /href="https:\/\/support\.apple\.com\/zh-cn\/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明/);
-  assert.match(macGuide, /低功耗蓝牙（BLE）连接 V3 后，可以只读查看电量、固件版本和当前档位/);
+  assert.match(macGuide, /Apple 芯片.*macOS 14 或更新版本/);
+  assert.match(macGuide, /采用本地签名，尚未经过 Apple 公证.*如果系统拒绝打开，请停止安装.*Apple 安全说明/);
+  assert.match(macGuide, /只读查看电量、固件版本和当前档位/);
   assert.match(macGuide, /USB 功能、写入手柄配置、时间同步、微信与 Typeless 语音练习以及工具安装仅在 Windows 提供/);
-  assert.doesNotMatch(macGuide, /spctl|xattr|关闭.*安全/);
-  assert.doesNotMatch(home, /本地签名|Apple 公证/);
+  assert.doesNotMatch(macGuide, /已.*验证|SHA-256|shasum|spctl|xattr/);
   assert.deepEqual(syncPages(release, home, instructions), pages);
   assert.deepEqual(syncMacPages(undefined, home, instructions), current);
-  assert.doesNotMatch(current['index.html'], /data-one-mac-installer|one-mac-sha256/);
+  assert.doesNotMatch(current['index.html'], /data-one-mac-installer/);
   assert.doesNotMatch(current['one-guide.html'], /id="macos"/);
+  const [primary, backup] = [officialRoute(candidate), githubRoute(candidate)];
+  const mirrored = syncMacPages({ ...candidate, routes: [primary, backup] }, home, instructions)['index.html'];
+  assert.ok(mirrored.includes('data-one-mac-installer href="' + primary.url + '"'));
+  assert.ok(mirrored.includes('data-one-installer-fallback href="' + backup.url + '"'));
   for (const invalid of [
-    { ...candidate, arch: 'x64' }, { ...candidate, tag: `one-v${version}` },
+    { ...candidate, arch: 'x64' }, { ...candidate, tag: 'one-v' + version },
     { ...candidate, filename: candidate.filename.replace('arm64', 'x64') },
     { ...candidate, sha256: 'bad' }, { ...candidate, bytes: 0 }, null,
   ]) {
@@ -79,19 +75,19 @@ test('an Apple Silicon preview has a separate GitHub asset, checksum and guide w
   }
 });
 
-test('GitHub stays primary and the official backup link includes its own checksum document', () => {
+test('each Windows route order is configurable and only the chosen links are rendered', () => {
   const candidate = nextRelease();
   const [github, official] = candidate.routes;
-  const updated = syncPages(candidate, index, guide);
-  assert.ok(updated['index.html'].includes(`data-one-installer href="${github.url}"`));
-  assert.ok(updated['index.html'].includes(`data-one-installer-fallback href="${official.url}"`));
-  assert.ok(updated['index.html'].includes(`href="${checksumsFor(official)}"`));
-  assert.ok(updated['index.html'].includes(`href="${checksumsFor(github)}"`));
-  assert.throws(() => validateRelease({ ...candidate, routes: [official, github] }), /GitHub first/);
-  assert.throws(() => validateRelease({
-    ...candidate,
-    routes: [github, official, { id: 'gitee', url: `https://gitee.com/a/b/releases/download/${candidate.tag}/${candidate.filename}` }],
-  }), /GitHub first/);
+  const gitee = { id: 'gitee', url: 'https://gitee.com/a/b/releases/download/' + candidate.tag + '/' + candidate.filename };
+  for (const routes of [[official, github], [gitee, github], [github, official]]) {
+    const [primary, backup] = routes;
+    const home = syncPages({ ...candidate, routes }, index, guide)['index.html'];
+    assert.ok(home.includes('data-one-installer href="' + primary.url + '"'));
+    assert.ok(home.includes('data-one-installer-fallback href="' + backup.url + '"'));
+    assert.doesNotMatch(home, /SHA256SUMS\.txt/);
+    assert.match(home, /aria-label="Windows 版备用下载">备用下载/);
+  }
+  assert.throws(() => validateRelease({ ...candidate, routes: [github, official, gitee] }), /at most one/);
   for (const url of [
     official.url.replace('zkolab.com', 'zkolab.com.example'),
     official.url.replace('https:', 'http:'),
@@ -100,23 +96,20 @@ test('GitHub stays primary and the official backup link includes its own checksu
   ]) {
     assert.throws(() => validateRelease({ ...candidate, routes: [github, { ...official, url }] }), /Invalid download route/);
   }
-  const officialOnly = syncPages({ ...candidate, routes: [official] }, index, guide);
-  assert.match(officialOnly['index.html'], /当前线路为 官网直链/);
-  assert.doesNotMatch(officialOnly['index.html'], /data-one-installer-fallback/);
+  const officialOnly = syncPages({ ...candidate, routes: [official] }, index, guide)['index.html'];
+  assert.ok(officialOnly.includes('data-one-installer href="' + official.url + '"'));
+  assert.ok(!officialOnly.includes(github.url));
 });
 
-test('rolling back to an older asset restores its installer and checksum links on both pages', () => {
+test('rolling back the Windows manifest keeps the guide and Mac release intact', () => {
   const previous = { ...release, routes: [githubRoute(release)] };
   const candidate = nextRelease({ bytes: release.bytes + 1, sha256: 'c'.repeat(64) });
   const updated = syncPages(candidate, index, guide);
   const rollback = syncPages(previous, updated['index.html'], updated['one-guide.html']);
   assert.deepEqual(rollback, syncPages(previous, index, guide));
-  assert.ok(rollback['index.html'].includes(checksumsFor(previous.routes[0])));
-  assert.ok(rollback['index.html'].includes(`id="one-sha256">${previous.sha256}</code>`));
-  assert.ok(rollback['one-guide.html'].includes(previous.filename));
-  assert.ok(!rollback['index.html'].includes(candidate.tag));
-  assert.ok(!rollback['one-guide.html'].includes(candidate.filename));
-  assert.doesNotMatch(rollback['index.html'], /data-one-installer-fallback/);
+  assert.ok(rollback['index.html'].includes(previous.routes[0].url));
+  assert.ok(!rollback['index.html'].includes(candidate.filename));
+  assert.equal(rollback['one-guide.html'], guide);
 });
 
 test('route validation requires anonymous Range, identical bytes and a matching full SHA-256', async () => {
@@ -143,6 +136,24 @@ test('route validation requires anonymous Range, identical bytes and a matching 
   corrupt[5] = 10;
   await assert.rejects(verifyRoute(candidate, url, fetcher(prefix, corrupt)), /SHA-256/);
   await assert.rejects(verifyRoute(candidate, url, fetcher(corrupt.subarray(0, 32), installer)), /Range bytes/);
+});
+
+test('Mac verification uses its own DMG, checksum and GitHub route', async () => {
+  const installer = Buffer.alloc(64, 5);
+  const version = '0.0.0-preview.999';
+  const candidate = {
+    version, tag: `one-mac-v${version}`, filename: `ZKOLAB-One-${version}-macOS-arm64-adhoc.dmg`,
+    arch: 'arm64', bytes: installer.length, sha256: createHash('sha256').update(installer).digest('hex'),
+  };
+  const route = githubRoute(candidate);
+  const fetcher = async (url, options) => {
+    assert.equal(options.credentials, 'omit');
+    if (url === checksumsFor(route)) return new Response(`${candidate.sha256}  ${candidate.filename}\n`);
+    assert.equal(url, route.url);
+    if (!options.headers.Range) return new Response(installer);
+    return new Response(installer.subarray(0, 32), { status: 206, headers: { 'Content-Range': 'bytes 0-31/64' } });
+  };
+  assert.deepEqual(await verifyRelease(candidate, { fetcher }), ['github']);
 });
 
 test('dual-source verification rejects local, release checksum and mirror failures independently', async (t) => {

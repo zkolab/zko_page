@@ -24,7 +24,7 @@ const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
 const oneQuotaPages = ['index.html', 'one-guide.html', 'one-firmware-guide.html', 'docs.html', 'pricing.html'];
 const oneManifest = JSON.parse(readFileSync(new URL('../releases/one-windows.json', import.meta.url), 'utf8'));
-const { version: oneVersion, tag: oneReleaseTag, filename: oneInstaller, sha256: oneSha256 } = oneManifest;
+const { filename: oneInstaller } = oneManifest;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
 const oneMacManifestUrl = new URL('../releases/one-macos.json', import.meta.url);
 const oneMacManifest = existsSync(oneMacManifestUrl) ? JSON.parse(readFileSync(oneMacManifestUrl, 'utf8')) : undefined;
@@ -581,7 +581,7 @@ test('documentation center surfaces One tasks and keeps legacy references in a c
   const [one, archiveAndFooter] = html.split(archiveStart);
   const [archive, footer] = archiveAndFooter.split('</main>');
   assert.match(one, /<h1[^>]*>ZKOLAB&nbsp;One 文档中心<\/h1>/);
-  for (const href of ['index.html#one-download', 'one-guide.html#verify', 'one-guide.html#connect',
+  for (const href of ['index.html#one-download', 'one-guide.html', 'one-guide.html#connect',
     'one-guide.html#controls', 'one-guide.html#voice', 'one-guide.html#sign-in']) {
     assert.ok(one.includes(`href="${href}"`), href);
   }
@@ -826,20 +826,20 @@ test('header logo is converted to a high-contrast light mark', () => {
   assert.match(logoRule, /filter:\s*brightness\(0\)\s+invert\(1\)/);
 });
 
-test('homepage leads with the exact One Windows installer and keeps AutoClipboard in the footer', () => {
+test('one home disclosure contains both platforms and keeps AutoClipboard in the footer', () => {
   const html = stripHtmlComments(read('index.html'));
   const ids = ['overview', 'quick-start', 'voice-feature', 'voice-feature-title', 'profile-controls',
     'profile-controls-title', 'manifesto-title', 'quests', 'gallery', 'gallery-title', 'release-downloads', 'one-download'];
   for (const id of ids) assert.ok(html.includes('id="' + id + '"'), id);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
-  const downloads = openingTags(main, 'a').filter((tag) => hasAttribute(tag, 'download'));
-  const windows = downloads.filter((tag) => !hasAttribute(tag, 'data-one-mac-installer'));
+  const menu = main.match(/<details class="one-download-menu" data-one-download-menu>([\s\S]*?)<\/details>/)[1];
+  assert.match(menu, /<summary class="button primary">\s*<span>下载 One<\/span>/);
+  const downloads = openingTags(menu, 'a').filter((tag) => hasAttribute(tag, 'download'));
+  const windows = downloads.filter((tag) => attributeValue(tag, 'download') === oneInstaller);
   assert.deepEqual(windows.map(tag => attributeValue(tag, 'href')), oneManifest.routes.map(({ url }) => url));
-  assert.ok(hasAttribute(downloads[0], 'data-one-installer'));
-  assert.ok(windows.every(tag => attributeValue(tag, 'download') === oneInstaller));
+  assert.ok(hasAttribute(windows[0], 'data-one-installer'));
+  assert.equal(openingTags(main.replace(menu, ''), 'a').filter((tag) => hasAttribute(tag, 'download')).length, 0);
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
-  assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 ${Math.round(oneManifest.bytes / 1024 ** 2)} MB</span>`));
-  assert.ok(main.includes(`安装包大小为 ${oneManifest.bytes.toLocaleString('en-US')} 字节`));
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
   assert.match(main, /<code>PAIR<\/code>/);
@@ -847,18 +847,15 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.match(main, /href="one-guide\.html#onboarding">首次启动与开箱引导/);
   assert.match(main, /打开 One[\s\S]*配对手柄[\s\S]*手柄顶部 Type-C 口接数据线[\s\S]*切换语音档并试说/);
   assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|Linux|data-platform-download|release-downloads/);
-  const mac = downloads.filter((tag) => hasAttribute(tag, 'data-one-mac-installer'));
+  const mac = downloads.filter((tag) => hasAttribute(tag, 'data-one-mac-installer') || attributeValue(tag, 'download') === oneMacManifest?.filename);
   if (oneMacManifest) {
-    assert.deepEqual(mac.map(tag => attributeValue(tag, 'href')), [`${oneRelease}/download/${oneMacManifest.tag}/${oneMacManifest.filename}`]);
-    assert.equal(attributeValue(mac[0], 'download'), oneMacManifest.filename);
+    const routes = oneMacManifest.routes?.map(({ url }) => url) ?? [`${oneRelease}/download/${oneMacManifest.tag}/${oneMacManifest.filename}`];
+    assert.deepEqual(mac.map(tag => attributeValue(tag, 'href')), routes);
   } else {
     assert.equal(mac.length, 0);
     assert.doesNotMatch(main, /macOS|one-mac-sha256/);
   }
-  assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
-  assert.ok(main.includes(`${oneRelease}/tag/${oneReleaseTag}`));
-  assert.match(main, new RegExp(`id="one-sha256">${oneSha256}<`));
-  assert.match(main, /data-copy-source="one-sha256"/);
+  assert.doesNotMatch(main.replace(/<[^>]*>/g, ''), /预览|Apple 芯片|macOS 14\+|下载线路|校验|GitHub/);
   assert.match(main, /data-copy-value="https:\/\/zkolab\.com\/#one-download"/);
   assert.match(read('docs.html'), /<a href="old-page.html">经典版存档<\/a>/);
 });
@@ -872,7 +869,7 @@ test('public One pages describe the preview and checksums without signature clai
 
 test('One setup guide covers local pairing, voice, and separately authorized chat', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
-  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '登录并有可用额度后', '连接蓝牙', 'Get-FileHash -Algorithm SHA256', oneInstaller]) {
+  for (const phrase of ['基础蓝牙配对无需登录', '核对网页和桌面的校验码一致', '登录并有可用额度后', '连接蓝牙', 'Windows 安装帮助']) {
     assert.ok(guide.includes(phrase), phrase);
   }
   assert.match(guide, /ZKOHandle-XXXX[\s\S]*末四位与小屏一致[\s\S]*旧设备可能仍显示 <code>CommunistKB-XXXX/);
@@ -950,8 +947,8 @@ test('One guide shows the verified onboarding and extension views for this previ
     assert.equal(Number(attributeValue(image, 'height')), png.readUInt32BE(20));
     assert.match(attributeValue(image, 'alt'), alt);
   }
-  assert.match(main, /<figcaption>preview\.10 开箱引导的第一步：开机配对<\/figcaption>/);
-  assert.match(main, /<figcaption>preview\.10 的手柄连接与语音试说<\/figcaption>/);
+  assert.match(main, /<figcaption>开箱引导的第一步：开机配对<\/figcaption>/);
+  assert.match(main, /<figcaption>手柄连接与语音试说<\/figcaption>/);
 });
 
 test('One guide locates daily quota and the optional relay console on the same account', () => {
@@ -968,7 +965,7 @@ test('One guide locates daily quota and the optional relay console on the same a
 test('One documents the local welcome and how to reopen the guide', () => {
   const guide = stripHtmlComments(read('one-guide.html'));
   const onboarding = guide.match(/<details\b[^>]*id="onboarding"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(onboarding, /从 preview\.10 起，One 首次启动.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
+  assert.match(onboarding, /One 首次启动.*本地聊天「你好 · ZKOLAB One」.*打开开箱引导.*预置的「你好」不会调用模型/);
   assert.match(onboarding, /开机配对 → 拨轮切档 → 四键练习 → 首个任务/);
   assert.match(onboarding, /已安装 Typeless 时，自动选择会优先推荐 Typeless，也可以选微信/);
   assert.match(onboarding, /要重看引导.*「开箱引导」或顶栏的「\?」.*「帮助 → 使用引导」/);
@@ -993,43 +990,27 @@ test('One guide distinguishes optional Windows tools from built-in chat and loca
   assert.doesNotMatch(tools, /<a\b/);
 });
 
-test('One download link and checksum copy independently with scoped feedback', async () => {
+test('One download menu copies its handoff link and exposes a fallback when clipboard is blocked', async () => {
   const link = 'https://zkolab.com/#one-download';
-  const macSha256 = 'a'.repeat(64);
+  const status = {};
   const copied = [];
-  const copyControl = (dataset) => {
-    const status = {};
-    const button = { dataset, hidden: true, addEventListener(type, callback) { if (type === 'click') this.click = callback; } };
-    return { status, button, group: { querySelector: () => status, querySelectorAll: () => [button] } };
-  };
-  const linkCopy = copyControl({ copyValue: link, copySuccess: '链接已复制' });
-  const checksumCopy = copyControl({ copySource: 'one-sha256', copySuccess: 'SHA-256 已复制' });
-  const macCopy = copyControl({ copySource: 'one-mac-sha256', copySuccess: 'macOS 校验值已复制' });
-  const checksums = new Map([['one-sha256', oneSha256], ['one-mac-sha256', macSha256]]);
   let blocked = false;
+  const button = {
+    dataset: { copyValue: link, copySuccess: '链接已复制' }, hidden: true,
+    addEventListener(type, callback) { if (type === 'click') this.click = callback; },
+  };
+  const group = { querySelector: () => status, querySelectorAll: () => [button] };
   runInNewContext(read('script.js'), {
-    document: {
-      getElementById: (id) => checksums.has(id) ? { textContent: checksums.get(id) } : null,
-      querySelectorAll: (selector) => selector === '[data-copy-group]' ? [linkCopy.group, checksumCopy.group, macCopy.group] : [],
-    },
+    document: { querySelectorAll: (selector) => selector === '[data-copy-group]' ? [group] : [] },
     navigator: { clipboard: { async writeText(text) { if (blocked) throw new Error('Clipboard unavailable'); copied.push(text); } } },
   });
-  assert.equal(linkCopy.button.hidden, false);
-  assert.equal(checksumCopy.button.hidden, false);
-  assert.equal(macCopy.button.hidden, false);
-  await linkCopy.button.click();
-  assert.equal(linkCopy.status.textContent, '链接已复制');
-  assert.equal(checksumCopy.status.textContent, undefined);
-  await checksumCopy.button.click();
-  assert.equal(checksumCopy.status.textContent, 'SHA-256 已复制');
-  assert.equal(macCopy.status.textContent, undefined);
-  await macCopy.button.click();
-  assert.equal(macCopy.status.textContent, 'macOS 校验值已复制');
-  assert.deepEqual(copied, [link, oneSha256, macSha256]);
+  assert.equal(button.hidden, false);
+  await button.click();
+  assert.equal(status.textContent, '链接已复制');
+  assert.deepEqual(copied, [link]);
   blocked = true;
-  await checksumCopy.button.click();
-  assert.match(checksumCopy.status.textContent, new RegExp(oneSha256));
-  assert.equal(linkCopy.status.textContent, '链接已复制');
+  await button.click();
+  assert.ok(status.textContent.includes(link));
 });
 
 test('the control guide retains shipped Profile mappings and drift guard details', () => {

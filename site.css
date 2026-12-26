@@ -110,21 +110,33 @@ main > :last-child { margin-bottom: 0; }
 .hero-copy h1 { font-size: clamp(2.6rem, 6vw, 5.25rem); line-height: 1.08; margin-block: 13px 21px; }
 .one-hero .hero-copy h1 { font-size: clamp(2rem, 5.5vw, 4.6rem); white-space: nowrap; margin-top: 0; }
 .one-hero .actions { gap: .6rem; }
-.release-meta { display: flex; flex-wrap: wrap; gap: 2px 1em; margin-top: .8rem; font-size: .87rem; font-variant-numeric: tabular-nums; }
-.release-meta span { white-space: nowrap; }
-.download-share { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; font-size: .88rem; color: var(--muted); }
-.download-share [role="status"], .release-details [role="status"] { flex-basis: 100%; }
-@media (max-width: 680px), (pointer: coarse) {
-  .download-share { align-items: center; }
-  .download-share button { min-height: 44px; order: -1; font-weight: 700; }
+.one-hero:has(.one-download-menu[open]) { z-index: 2; overflow: visible; }
+.one-download-menu { position: relative; }
+.one-download-menu summary::-webkit-details-marker { display: none; }
+.one-download-menu summary { cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.one-download-menu[open] summary svg { transform: rotate(180deg); }
+@media (max-width: 365px) {
+  #one-download .actions { gap: .35rem; }
+  #one-download .button { padding-inline: .3rem; font-size: .84rem; }
 }
+.one-download-options {
+  position: absolute; inset-block-start: calc(100% + 7px); inset-inline-start: 0; z-index: 4;
+  width: min(248px, calc(100vw - 64px)); padding: 5px;
+  border: 1px solid var(--solid-line); border-radius: 12px; background: #112b23;
+  box-shadow: 0 12px 32px #041810aa;
+}
+.one-download-options ul { margin: 0; padding: 0; list-style: none; }
+.one-download-options li + li { border-top: 1px solid var(--line); }
+.one-installer { display: grid; gap: 2px; padding: 9px 11px; border-radius: 7px; text-decoration: none; }
+.one-installer:hover, .one-download-options .is-recommended .one-installer { background: #b6f5d514; }
+.one-installer:focus-visible, .one-installer-backup:focus-visible { outline-offset: -2px; }
+.release-meta { color: var(--muted); font-size: .81rem; font-variant-numeric: tabular-nums; }
+.one-installer-backup { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; font-size: .84rem; }
+.download-share { padding: 8px 11px 1px; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; }
+.download-share p { margin: 0; overflow-wrap: anywhere; }
+.download-share button { min-height: 44px; }
 .text-button { appearance: none; border: 0; padding: .12rem 0; background: transparent; color: var(--mint); text-decoration: underline; text-underline-offset: .2em; }
 .text-button:hover { text-decoration-thickness: .14em; }
-.release-details { font-size: .88rem; }
-.release-details summary { color: var(--muted); }
-.release-details summary:hover { color: var(--mint); }
-.release-details[open] { border-top: 1px solid var(--line); margin-top: .5rem; }
-.checksum { overflow-wrap: anywhere; }
 .section-note { margin-top: .75rem; }
 .one-guide-preview { max-width: 860px; margin-top: 1.2rem; }
 .one-guide-preview img { border: 1px solid var(--line); border-radius: 12px; }

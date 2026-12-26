@@ -107,7 +107,7 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   }
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
-  assert.match(html, /site\.css\?v=20261224-v3-1-icons-quota-profiles-tap"/);
+  assert.match(html, /site\.css\?v=20261224-v3-1-one-download"/);
   assert.match(html, /v3-preview\.js\?v=20261226-circle-layout/);
   assert.match(html, /data-v3-screen aria-hidden="true" hidden/);
   assert.match(html, /href="one-guide\.html#controls">按键说明/);

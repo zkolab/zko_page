@@ -65,7 +65,7 @@ GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `w
 
 正式同步后，分别在 `zkolab.com` 和 `www.zkolab.com` 核对以下内容。
 
-- 首页显示的版本、上手指南的安装包文件名和实际下载的版本一致。对下载文件计算 SHA-256，与官网和 `SHA256SUMS.txt` 中的校验值比较。
+- 首页下载菜单的版本和大小与实际下载的文件一致。对下载文件计算 SHA-256，与发布清单和 `SHA256SUMS.txt` 中的校验值比较。
 - 「我的额度」可打开 One 账户页。登录后确认可查看额度，并在「高级模式」中找到中转站控制台入口。
 - 套餐页试算依赖根目录的 `pricing.js`。同步该脚本后，在套餐页展开「费率示例与月用量试算」，输入 token 数并确认能显示结果。
 
@@ -73,18 +73,16 @@ GitHub Pages 从 `main` 提供公开预览。正式官网的 `zkolab.com` 和 `w
 
 ### One 下载安装包发布
 
-1. 更新 `releases/one-windows.json` 的版本、标签、文件名、字节数、SHA-256 和下载线路。同一版本的线路必须提供完全相同的 EXE。当前只有已验证的 GitHub 线路。
-2. 双线路按 `github`、`official` 的顺序填写。先在官网的 `/downloads/<发布标签>/` 放好原始 EXE 和同目录的 `SHA256SUMS.txt`，再将官网直链加入清单。首页保留 GitHub 主按钮，在备用线路中同时提供官网 EXE 与校验文件。
-3. 单线路运行 `node scripts/one-release.mjs verify`。双线路运行 `node scripts/one-release.mjs verify --local-installer "<本地成品 EXE 路径>"`，脚本会核对本地成品、两条线路各自的校验清单、Range 和匿名完整下载的字节数及 SHA-256。任一路线失败均返回错误。追加线路 ID 可单独复核对应线路。
-4. 运行 `node scripts/one-release.mjs sync` 同步首页链接、校验值和指南命令，运行 `node scripts/one-release.mjs check` 检查是否一致，再跑全站测试。同步正式静态文件后，在两域名核对版本、下载及校验值，并用电脑宽带与手机网络试下载和复制链接。
-
-macOS 预览包使用独立的 GitHub Release，标签为 `one-mac-v<版本>`。确认 Apple Silicon 成品可安装、匿名 DMG 下载与独立的 `SHA256SUMS.txt` 匹配后，添加 `releases/one-macos.json`，填写 `version`、`tag`、`filename`、`arch`（`arm64`）、`bytes` 和 `sha256`，再运行 `sync` 和 `check`。未添加清单时，首页只显示 Windows 下载。
+1. 在 `releases/one-windows.json` 和 `releases/one-macos.json` 分别更新 `version`、`tag`、`filename`、`bytes`、`sha256` 和 `routes`。Mac 另填 `arch: "arm64"`，标签为 `one-mac-v<版本>`。Mac 清单省略 `routes` 时使用该标签的 GitHub 附件。
+2. `routes` 第一项为主下载，可再填写一项备用下载。每项使用 `id` 和 `url`，接受 `github`、`official` 或 `gitee`。官网直链使用 `https://zkolab.com/downloads/<tag>/<filename>`，同目录提供 `SHA256SUMS.txt`。Gitee 使用实际发布附件的 HTTPS 地址。使用相同安装包并验证后再加入线路。
+3. 运行 `node scripts/one-release.mjs verify` 核验 Windows，或附加 `--platform macos` 核验 Mac。双线路同时核验时追加 `--local-installer "<本地安装包路径>"`。可以指定线路 ID 只核验该线路。校验覆盖匿名下载、Range、字节数与 SHA-256。
+4. 运行 `node scripts/one-release.mjs sync` 生成下载菜单，再运行 `node scripts/one-release.mjs check` 和全站测试。同步正式静态文件后，在两域名核对下载菜单和实际文件，并在桌面和手机检查选择及复制链接。
 
 线路故障时，先用 `verify` 单独确认健康的备用线路，再从清单移除故障线路、重新生成页面并验收。若连同整版一起回退，请恢复上一发布提交对应的静态文件和清单，重新校验上一版安装包。在确认为同一文件之前，保持现有发布入口。
 
 ## 维护说明
 
-- 首页 `#one-download` 指向清单中的首选线路，备用线路与校验值放在「下载线路与校验」。公开版本的签名状态应与实际安装包一致。
+- 首页 `#one-download` 提供平台选择，备用下载随对应安装包显示。安装包的字节数与校验值保留在内部发布清单。
 - AutoClipboard 的 Windows、Linux 和 macOS 安装包放在页尾「旧版下载」。历史 `index.html#release-downloads` 链接会自动展开，经典版存档也保留安装包链接。Gitee 为国内主链接，GitHub 为备用。维护时同步更新 `script.js` 的 `AUTOCLIPBOARD_PLATFORM_DOWNLOADS` 和 HTML 的静态备用地址。当前旧版 macOS 提供 Apple Silicon 未公证预览版。
 - `shop.html` 保留到旧版指南的兼容跳转。旧账户中心展示已有权益和账单，账户页面与官网分别发布。
 - Codex 安装入口使用发布仓库中的 `zko-ai-coding-handle` Marketplace 插件；其他 Agent 使用同源 `ai-coding-handle` Skill。修改安装命令时必须同步检查首页、`skill.html`、复制交互和发布仓库 README。

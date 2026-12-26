@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="安装并校验 ZKOLAB One Windows 预览版，连接字库手柄，了解按键、滚轮、语音试说和聊天授权。">
+  <meta name="description" content="安装 ZKOLAB One，了解字库手柄、语音输入与在线聊天的使用方法。">
   <meta name="theme-color" content="#0c1916">
   <title>ZKOLAB One 上手指南 · ZKOLAB 字库</title>
   <link rel="canonical" href="https://zkolab.com/one-guide.html">
@@ -45,7 +45,7 @@
       <h1 id="one-guide-title">ZKOLAB&nbsp;One 上手指南</h1>
       <p class="lead">One 内置 AI 聊天，Codex 桌面应用是可选工具。安装 One 和直接蓝牙配对不消耗模型额度，基础蓝牙配对无需登录。</p>
       <div class="actions">
-        <a class="button primary" href="index.html#one-download">获取 Windows 预览版</a>
+        <a class="button primary" href="index.html#one-download">下载 One</a>
         <!-- one-release:mac-guide-link -->
         <a class="button" href="#macos">macOS 上手指南</a>
         <!-- /one-release:mac-guide-link -->
@@ -57,11 +57,9 @@
       <details class="disclosure" id="macos">
         <summary>macOS 安装与使用</summary>
         <div class="detail-content">
-          <p>此预览版适用于配备 Apple 芯片（Apple Silicon）、运行 macOS 14.0 或更新版本的 Mac，已在 macOS 14.5 上验证。Intel Mac 暂无对应预览包。请在「关于本机」核对后<a href="index.html#one-download">下载 macOS 预览包</a>。</p>
-          <p>在安装包所在文件夹打开终端，运行下方命令，并与<a href="index.html#one-mac-sha256">官网的 macOS 校验值</a>逐字核对。</p>
-          <pre><code>shasum -a 256 'ZKOLAB-One-0.5.0-preview.12-macOS-arm64-adhoc.dmg'</code></pre>
-          <p>核对后打开 DMG，将 ZKOLAB One 拖入「应用程序」。此预览版采用本地签名，尚未经过 Apple 公证。如果系统拒绝打开，请停止安装。<a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明</a></p>
-          <p>Mac 上可使用内置聊天，登录 ZKO 账户并有可用额度后可发送在线任务。通过低功耗蓝牙（BLE）连接 V3 后，可以只读查看电量、固件版本和当前档位。</p>
+          <p>支持配备 Apple 芯片、运行 macOS 14 或更新版本的 Mac。请在「关于本机」核对芯片与系统版本，再<a href="index.html#one-download">下载 macOS 版</a>。</p>
+          <p>打开 DMG，把 ZKOLAB One 拖入「应用程序」。安装包采用本地签名，尚未经过 Apple 公证。如果系统拒绝打开，请停止安装。<a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">Apple 安全说明</a></p>
+          <p>Mac 版提供内置聊天。登录 ZKO 账户并有可用额度后，可发送在线任务。连接 V3 后，低功耗蓝牙（BLE）用于只读查看电量、固件版本和当前档位。</p>
           <p>USB 功能、写入手柄配置、时间同步、微信与 Typeless 语音练习以及工具安装仅在 Windows 提供。</p>
         </div>
       </details>
@@ -71,7 +69,7 @@
     <section class="section" aria-labelledby="start-title">
       <div class="section-heading"><h2 id="start-title">Windows 首次使用</h2></div>
       <ol class="panel steps one-start-steps">
-        <li id="install"><strong>下载并打开 One</strong><p>核对安装包的来源和 <a href="#verify">SHA-256</a>，安装后从 Windows 开始菜单打开 One。</p></li>
+        <li id="install"><strong>下载并打开 One</strong><p>运行下载的安装程序，按提示完成安装，再从 Windows 开始菜单打开 One。</p></li>
         <li id="sign-in"><strong>需要聊天时先登录</strong><p>点聊天页右上角「ZKOLAB 登录」，核对网页和桌面的校验码一致后确认授权。登录并有可用额度后，可以发送在线任务。</p></li>
         <li id="connect">
           <strong>直接蓝牙，或接数据线辅助</strong>
@@ -84,13 +82,13 @@
       <p class="section-note">新用户注册并验证邮箱后可获一次 $6.60 Codex 体验额度。<a href="pricing.html">查看套餐</a></p>
       <details class="disclosure" id="onboarding">
         <summary>首次启动与开箱引导</summary>
-        <p>从 preview.10 起，One 首次启动会先显示本地聊天「你好 · ZKOLAB One」，随后打开开箱引导。预置的「你好」不会调用模型。配对和四键练习无需登录。</p>
+        <p>One 首次启动会先显示本地聊天「你好 · ZKOLAB One」，随后打开开箱引导。预置的「你好」不会调用模型。配对和四键练习无需登录。</p>
         <p>按「开机配对 → 拨轮切档 → 四键练习 → 首个任务」进行。已安装 Typeless 时，自动选择会优先推荐 Typeless，也可以选微信。</p>
         <p>要重看引导，可以点 ZKOLAB 扩展右上角的「开箱引导」或顶栏的「?」，也可以在菜单里选择「帮助 → 使用引导」。以后打开 One 时，默认恢复上次使用的页面。</p>
         <p>在外观设置中，可以把默认的绿色 ZKOLAB One 主题切换为暖色 OpenChamber 主题。</p>
         <figure class="one-guide-preview">
           <img src="assets/images/zko-one-chat-guide.png?v=10" width="1280" height="801" loading="lazy" alt="One 开箱引导提示拨动手柄顶部开关，可直接连接蓝牙或用 Type-C 数据线辅助配对">
-          <figcaption>preview.10 开箱引导的第一步：开机配对</figcaption>
+          <figcaption>开箱引导的第一步：开机配对</figcaption>
         </figure>
       </details>
       <details class="disclosure" id="quota">
@@ -107,14 +105,8 @@
     <section class="section" id="help" aria-labelledby="help-title">
       <div class="section-heading"><h2 id="help-title">使用与排查</h2></div>
       <details class="disclosure" id="verify">
-        <summary>在 Windows 核对安装包</summary>
-        <div class="detail-content">
-          <p>在安装包所在文件夹打开 PowerShell，运行下列命令。</p>
-          <!-- one-release:verify-command -->
-          <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\ZKOLAB-One-0.5.0-preview.12-Windows-x64-Setup-unsigned.exe'</code></pre>
-          <!-- /one-release:verify-command -->
-          <p>将 <code>Hash</code> 一栏和<a href="index.html#one-sha256">官网发布的 SHA-256</a>逐字核对，大小写可以不同。校验不一致时，请重新从发布页下载。</p>
-        </div>
+        <summary>Windows 安装帮助</summary>
+        <p>请到<a href="index.html#one-download">官网下载 Windows 版</a>。若下载中断，回到下载菜单重试。若系统阻止安装，先停止并确认安装包来源。</p>
       </details>
       <details class="disclosure" id="controls">
         <summary>查看按键和使用滚轮</summary>
@@ -179,7 +171,7 @@
       </details>
       <figure class="one-guide-preview">
         <img src="assets/images/zko-one-desktop.png?v=10" width="1300" height="863" loading="lazy" alt="ZKOLAB 扩展的手柄连接页，蓝牙尚未连接，已选中 Typeless 演示，语音卡片显示微信输入法和 Typeless 均在运行">
-        <figcaption>preview.10 的手柄连接与语音试说</figcaption>
+        <figcaption>手柄连接与语音试说</figcaption>
       </figure>
     </section>
   </main>
