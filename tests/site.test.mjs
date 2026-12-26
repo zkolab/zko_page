@@ -908,7 +908,7 @@ test('companion firmware features are presented separately as upcoming', () => {
   assert.match(guide, /href="one-firmware-guide\.html">查看即将配套的固件 0\.3\.84 指南/);
   assert.match(read('docs.html'), /href="one-firmware-guide\.html"/);
   for (const phrase of ['需要固件 0.3.84 与配套 One', '使用 preview.9', '全部可用配置', '语音双档循环',
-    '常用五档', '微信、Typeless、ZKO、GPT 和光圈', '打开当前档位绑定的软件', 'ZKO 档可以跟随设置',
+    '常用五档', '微信、Typeless、ZKO、GPT 和 Circle', '打开当前档位绑定的软件', 'ZKO 档可以跟随设置',
     '同步电脑时间', '连接手柄时也会同步']) {
     assert.ok(firmware.includes(phrase), phrase);
   }

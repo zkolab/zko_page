@@ -99,14 +99,16 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.equal((tools.match(/class="v3-profile-indicator"/g) ?? []).length, 1);
   assert.doesNotMatch(tools, /<select/);
   assert.match(tools, /data-v3-more aria-label="更多档位"[^>]*aria-expanded="false" aria-controls="v3-more-profiles"/);
-  for (const [profile, extension] of [['zko', 'svg'], ['gpt', 'svg'], ['halo', 'png']]) {
+  assert.match(tools, /data-v3-profile="circle" aria-label="Circle 按键示例"/);
+  assert.doesNotMatch(tools, /halo/i);
+  for (const [profile, extension] of [['zko', 'svg'], ['gpt', 'svg'], ['circle', 'svg']]) {
     assert.match(tools, new RegExp(`data-v3-profile="${profile}"[^>]*>[\\s\\S]*?src="assets/v3-profile-${profile}\\.${extension}"`));
     assert.ok(readFileSync(new URL(`../assets/v3-profile-${profile}.${extension}`, import.meta.url)).length);
   }
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
   assert.match(html, /site\.css\?v=20261224-v3-1-icons-quota-profiles-tap"/);
-  assert.match(html, /v3-preview\.js\?v=20261225-v3-profiles/);
+  assert.match(html, /v3-preview\.js\?v=20261226-circle-layout/);
   assert.match(html, /data-v3-screen aria-hidden="true" hidden/);
   assert.match(html, /href="one-guide\.html#controls">按键说明/);
 });
@@ -129,8 +131,8 @@ test('profile buttons, disclosure and numeric keys keep the screen and shortcut 
   const typeless = profileButton('typeless', false);
   const zko = profileButton('zko', false);
   const gpt = profileButton('gpt', false);
-  const halo = profileButton('halo', false);
-  const extras = [zko, gpt, halo];
+  const circle = profileButton('circle', false);
+  const extras = [zko, gpt, circle];
   const extraGroup = { hidden: true, querySelectorAll: () => extras };
   const more = Object.assign(new EventTarget(), {
     focus() { focused = this; },
@@ -211,8 +213,8 @@ test('profile buttons, disclosure and numeric keys keep the screen and shortcut 
   gpt.dispatchEvent(new Event('click'));
   assert.equal(screen.icon, 'gpt');
   assertKeys(['① 发送右 Alt，右 Alt', '② 回车确认，Enter', '③ 粘贴，Ctrl + V', '④ 组合快捷键，Ctrl + 左 Alt + 0']);
-  halo.dispatchEvent(new Event('click'));
-  assert.equal(screen.icon, 'halo');
+  circle.dispatchEvent(new Event('click'));
+  assert.equal(screen.icon, 'circle');
   assertKeys(['① 未绑定，未绑定', '② 上方向键，↑', '③ 下方向键，↓', '④ 未绑定，未绑定']);
 
   more.dispatchEvent(new Event('click'));
@@ -247,7 +249,7 @@ test('profile buttons, disclosure and numeric keys keep the screen and shortcut 
   assert.equal(status.textContent, '① 微信语音，点按开始，再按停止，Ctrl + Win + Shift');
 });
 
-test('drag and arrow keys move the illuminated front in the same screen direction', async () => {
+async function mountSoftwareViewer() {
   let frame;
   let drawNext;
   const context = {
@@ -265,7 +267,7 @@ test('drag and arrow keys move the illuminated front in the same screen directio
     replaceWith() {},
     setPointerCapture() {},
   });
-  const labels = { toggleAttribute() {}, replaceChildren() {} };
+  const labels = { toggleAttribute() {}, replaceChildren(svg, ...boxes) { this.svg = svg; this.boxes = boxes; } };
   const status = { textContent: '' };
   const screen = { dataset: {}, style: {}, hidden: true };
   const reset = new EventTarget();
@@ -283,7 +285,11 @@ test('drag and arrow keys move the illuminated front in the same screen directio
     closest: () => figure,
     querySelector: (selector) => ({ canvas, '.v3-labels': labels, '[data-v3-screen]': screen, '[role="status"]': status })[selector] ?? {},
   };
-  const createElement = (namespaceURI) => ({ namespaceURI, style: {}, setAttribute() {}, append() {} });
+  const createElement = (namespaceURI, tag) => ({
+    namespaceURI, tag, style: {}, children: [],
+    setAttribute(name, value) { this[name] = value; },
+    append(...children) { this.children.push(...children); },
+  });
   const document = Object.assign(new EventTarget(), {
     baseURI: 'https://example.invalid/',
     querySelector: () => root,
@@ -332,6 +338,32 @@ test('drag and arrow keys move the illuminated front in the same screen directio
     drawNext();
   }
 
+  return { root, canvas, labels, press, drag, frontCenter, frame: () => frame };
+}
+
+test('the fourth key remains visible and correctly marked next to its label at small widths', async () => {
+  const { root, canvas, labels, press, frame } = await mountSoftwareViewer();
+  for (const [width, height] of [[270, 245], [295, 334], [340, 265], [439, 390], [440, 400], [550, 450]]) {
+    root.clientWidth = canvas.clientWidth = width;
+    root.clientHeight = canvas.clientHeight = height;
+    press('4');
+    const dots = labels.svg.children.filter(node => node.tag === 'circle');
+    assert.equal(dots.length, 4);
+    assert.equal(labels.boxes.length, 4);
+    const edge = Math.max(...labels.boxes.map(({ style }) => parseFloat(style.left) + parseFloat(style.width)));
+    for (const dot of dots) {
+      assert.ok(dot.cx - dot.r > edge + 10, 'Key hidden by caption at ' + width);
+      const { data, width: px } = frame();
+      const offset = 4 * (Math.floor(dot.cy * px / width) * px + Math.floor(dot.cx * px / width));
+      assert.equal(data[offset + 3], 255, 'Key label misses the model at ' + width);
+    }
+    assert.equal(labels.boxes[3].children[0].textContent.replaceAll(' ', ''), 'Ctrl+V');
+    assert.equal(labels.boxes[3].children[1].textContent, '粘贴');
+  }
+});
+
+test('drag and arrow keys move the illuminated front in the same screen direction', async () => {
+  const { labels, press, drag, frontCenter } = await mountSoftwareViewer();
   const initial = frontCenter();
   for (const [action, turn, axis, direction] of [
     ['drag right', () => drag(18, 0), 0, 1],

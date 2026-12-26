@@ -91,12 +91,13 @@
       varying vec2 point;
       uniform mat3 turn;
       uniform vec2 scale;
+      uniform float offsetX;
       void main() {
         vec3 p = turn * position;
         axis = turn * normal;
         point = vec2(p.x, position.y);
         tint = paint;
-        gl_Position = vec4(p.xy * scale, -p.z * .75, 1.);
+        gl_Position = vec4(p.xy * scale + vec2(offsetX, 0.), -p.z * .75, 1.);
       }`,
     );
     attach(
@@ -154,12 +155,14 @@
     const uniform = (name) => gl.getUniformLocation(program, name);
     const turn = uniform('turn'),
       scale = uniform('scale'),
+      offsetX = uniform('offsetX'),
       active = uniform('active');
-    return (width, height, matrix, ratio, key) => {
+    return (width, height, matrix, ratio, key, center) => {
       gl.viewport(0, 0, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix3fv(turn, false, matrix);
       gl.uniform2f(scale, (ratio * height) / width, ratio);
+      gl.uniform1f(offsetX, 2 * center - 1);
       for (const group of mesh.groups) {
         gl.uniform1f(active, group.key === key ? 1 : 0);
         gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, group.start * 2);
@@ -172,7 +175,7 @@
     const data = new DataView(vertices.buffer, vertices.byteOffset, vertices.byteLength);
     const projected = new Float32Array(n * 6);
     let image, depth;
-    return (w, h, m, ratio, key) => {
+    return (w, h, m, ratio, key, center) => {
       if (!image || image.width !== w || image.height !== h) {
         image = context.createImageData(w, h);
         depth = new Float32Array(w * h);
@@ -186,7 +189,7 @@
         const x = data.getInt16(i, true) / 32767,
           y = data.getInt16(i + 2, true) / 32767,
           z = data.getInt16(i + 4, true) / 32767;
-        v[j] = w / 2 + (x * m[0] + y * m[3] + z * m[6]) * size;
+        v[j] = w * center + (x * m[0] + y * m[3] + z * m[6]) * size;
         v[j + 1] = h / 2 - (x * m[1] + y * m[4] + z * m[7]) * size;
         v[j + 2] = x * m[2] + y * m[5] + z * m[8];
         const a = data.getInt8(i + 8),
@@ -261,6 +264,9 @@
     [-0.18, -0.4361, -0.0075],
     [0.174, 0.654, 0.011],
   ];
+  // A rotation around the grip can move a side key by at most its radius
+  // plus the horizontal contribution of the fixed tilt.
+  const sideReach = Math.max(...keyCenters.slice(0, 4).map(([x, y, z]) => Math.hypot(x, z) + Math.abs(s * y)));
   const voiceBindings = {
     wechat: [
       ['① 微信语音，点按开始，再按停止', 'Ctrl + Win + Shift', '微信语音输入'],
@@ -282,7 +288,7 @@
       ['③ 粘贴', 'Ctrl + V', '粘贴'],
       ['④ 组合快捷键', 'Ctrl + 左 Alt + 0', '组合快捷键'],
     ],
-    halo: [
+    circle: [
       ['① 未绑定', '未绑定'],
       ['② 上方向键', '↑', '上方向键'],
       ['③ 下方向键', '↓', '下方向键'],
@@ -301,6 +307,18 @@
 
   function announceBinding([name, shortcut]) {
     return name + '，' + shortcut;
+  }
+
+  // Reserve space for the labels even before hovering. Keep the same origin
+  // while rotating so the grip and its hit targets never jump under a finger.
+  function layout(w, h) {
+    const compact = w < 440;
+    const pad = compact ? 0 : 7;
+    const box = compact ? Math.max(100, Math.min(108, Math.floor(w * 0.285))) : 134;
+    const ratio = Math.min(0.96, (1.32 * w) / h);
+    const r = (ratio * h) / 2;
+    const centerX = Math.min(w * 0.65, Math.max(w / 2, pad + box + 20 + r * sideReach));
+    return { compact, pad, box, ratio, r, centerX };
   }
 
   function connect(mesh) {
@@ -336,16 +354,15 @@
     }
     function project() {
       const w = root.clientWidth,
-        h = root.clientHeight,
-        compact = w < 440;
+        h = root.clientHeight;
       const m = orientation(yaw, pitch);
-      const ratio = Math.min(0.96, (1.32 * w) / h);
-      const r = (ratio * h) / 2;
+      const frame = layout(w, h);
+      const { r, centerX } = frame;
       const points = keyCenters.map(([x, y, z]) => [
-        w / 2 + r * (m[0] * x + m[3] * y + m[6] * z),
+        centerX + r * (m[0] * x + m[3] * y + m[6] * z),
         h / 2 - r * (m[1] * x + m[4] * y + m[7] * z),
       ]);
-      return { w, h, m, ratio, points, compact, side: m[2] < 0.12, wheel: m[2] + m[5] > 0.14 };
+      return { ...frame, w, h, m, points, side: m[2] < 0.12, wheel: m[2] + m[5] > 0.14 };
     }
 
     function showScreenIcon(button) {
@@ -355,28 +372,26 @@
       screen.dataset.v3ScreenProfile = button.dataset.v3Profile;
     }
 
-    function projectScreen({ w, h, m, ratio }) {
+    function projectScreen({ centerX, h, m, r: scale }) {
       screen.hidden = !screen.dataset.v3ScreenProfile || m[8] <= 0.28;
       if (screen.hidden) return;
-      const scale = ratio * h / 2;
       const xScale = scale * lcd.width / 96;
       const yScale = scale * lcd.height / 56;
-      const x = w / 2 + (m[0] * lcd.x + m[3] * lcd.y + m[6] * lcd.z) * scale;
+      const x = centerX + (m[0] * lcd.x + m[3] * lcd.y + m[6] * lcd.z) * scale;
       const y = h / 2 - (m[1] * lcd.x + m[4] * lcd.y + m[7] * lcd.z) * scale;
       // The same orthographic transform as the canvas keeps the icon on the LCD.
       const matrix = [m[0] * xScale, -m[1] * xScale, -m[3] * yScale, m[4] * yScale, x, y];
       screen.style.transform = `matrix(${matrix.join(',')})`;
     }
 
-    function annotate({ w, h, points, compact, side, wheel }) {
+    function annotate({ w, h, centerX, points, compact, pad, box: sideBox, side, wheel }) {
       const keys = side ? [1, 2, 3, 4] : wheel ? [5, 6] : [];
       labels.hidden = !show || !keys.length || !!drag?.moved;
       if (labels.hidden) return;
       const rows = bindings();
       labels.toggleAttribute('data-compact', compact);
-      const left = side ? points[1][0] < w / 2 : points[4][0] < w / 2;
-      const pad = compact ? 0 : 7;
-      const box = compact ? Math.max(side ? 100 : 84, Math.min(108, Math.floor(w * 0.285))) : side ? 134 : 122;
+      const left = side ? centerX > w / 2 || points[1][0] < centerX : points[4][0] < centerX;
+      const box = side ? sideBox : compact ? Math.max(84, Math.min(108, Math.floor(w * 0.285))) : 122;
       const x = left ? pad : w - box - pad;
       const end = left ? x + box : x;
       const step = compact ? 43 : 54;
@@ -440,7 +455,7 @@
       canvas.dataset.renderer = gpu ? 'webgl' : 'software';
       if (active) canvas.dataset.key = String(active);
       else delete canvas.dataset.key;
-      paint(width, height, m, ratio, active ? Math.min(active, 5) : -1);
+      paint(width, height, m, ratio, active ? Math.min(active, 5) : -1, frame.centerX / w);
       projectScreen(frame);
       annotate(frame);
     }
