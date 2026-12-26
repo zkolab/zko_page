@@ -12,6 +12,56 @@ const route = r => '/one-release/links/' + r.tag;
 const asset = r => '/downloads/' + r.tag + '/' + r.filename;
 const github = r => 'https://github.com/zkolab/zko_page/releases/download/' + r.tag + '/' + r.filename;
 const unexpected = () => { throw Error('unexpected fetch'); };
+const pins = ids => {
+  const rows = JSON.parse(config(true).RELEASES);
+  rows[releases[0].tag].attachmentIds = ids;
+  return {RELEASES:JSON.stringify(rows)};
+};
+test('verified attachment numbers skip the release-tag redirect without caching CDN URLs', async () => {
+  const r = releases[0], ids = r.parts.map((_,i) => 101 + i);
+  const seen = [];
+  const res = await serve(get(route(r)), pins(ids), async (address, opts) => {
+    seen.push(address);
+    assert.equal(opts.method,'HEAD');
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.redirect,'manual');
+    assert.equal(new Headers(opts.headers).has('Authorization'),false);
+    return Response.redirect('https://foruda.gitee.com/attach_file/object?attname='+address.split('/').at(-1),302);
+  });
+  assert.equal(res.status,200);
+  assert.match(res.headers.get('Cache-Control'), /no-store/);
+  assert.deepEqual(seen, ids.map((id,i) => 'https://gitee.com/shan-yujun/zkolab-one-releases/attach_files/' +
+    id + '/download/' + r.filename + '.' + String(i+1).padStart(3,'0')));
+  assert.deepEqual((await res.json()).parts.map(p => new URL(p.url).searchParams.get('attname')),
+    seen.map(x => x.split('/').at(-1)));
+});
+test('invalid attachment lists fail closed without network traffic', async () => {
+  const r = releases[0], ids = r.parts.map((_,i) => 101 + i);
+  let calls=0;
+  for (const bad of [null,{},[],[...ids,918], ...[0,-1,1.5,'10/../',Number.MAX_SAFE_INTEGER+1,ids[1]].map(x => [x,...ids.slice(1)])]) {
+    const res = await serve(get(route(r)),pins(bad),()=>{calls++;unexpected();});
+    assert.equal(res.status,404);
+  }
+  assert.equal(calls,0);
+});
+test('pinned releases reject changed destinations or partial results, keeping the full installer available', async () => {
+  const r = releases[0], ids = r.parts.map((_,i) => 101 + i), env = pins(ids);
+  const host='https://foruda.gitee.com/attach_file/object?attname=';
+  for (const dst of ['https://gitee.com/shan-yujun/zkolab-one-releases/attach_files/456/download/',
+      'https://evil.example/attach_file/object?attname=',host+'wrong-',host+'other&attname=',null]) {
+    let calls=0;
+    const res = await serve(get(route(r)),env, async address => {
+      calls++;
+      if (address.endsWith('.001') && !dst) throw Error('timeout');
+      return Response.redirect((address.endsWith('.001') ? dst : host)+address.split('/').at(-1),302);
+    });
+    assert.equal(res.status,503);
+    assert.equal(calls,ids.length);
+    assert.equal(await res.text(),'');
+  }
+  const whole=await serve(get(asset(r)),env,unexpected);
+  assert.equal(whole.headers.get('location'),github(r));
+});
 
 for (const r of releases) {
   test('no calls for unverified mirrors or local checksum (' + r.tag + ')', async () => {

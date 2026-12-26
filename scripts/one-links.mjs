@@ -17,7 +17,11 @@ function checkedRelease(tag, env) {
   try { row = JSON.parse(env.RELEASES)[tag]; } catch { return; }
   if (!row || row.filename !== name || !/^[a-f0-9]{64}$/.test(row.sha256) ||
       !Number.isSafeInteger(row.parts) || row.parts <= 0 || row.parts > 8) return;
-  return { name, tag, count: row.parts, hash: row.sha256, mirrored: row.mirrored === true };
+  // Pin public attachment numbers per release, never expiring CDN URLs.
+  const ids = row.attachmentIds;
+  if (ids !== undefined && (!Array.isArray(ids) || ids.length !== row.parts ||
+      ids.some(id => !Number.isSafeInteger(id) || id <= 0) || new Set(ids).size !== ids.length)) return;
+  return { name, tag, count: row.parts, hash: row.sha256, mirrored: row.mirrored === true, ids };
 }
 
 async function redirectOf(url, requestFor, signal) {
@@ -34,16 +38,20 @@ async function redirectOf(url, requestFor, signal) {
 
 async function attachment(file, index, requestFor, signal) {
   const name = file.name + '.' + String(index + 1).padStart(3, '0');
-  const initial = mirror + 'releases/download/' + file.tag + '/' + name;
+  const prefix = mirror + 'attach_files/';
+  const initial = file.ids
+    ? prefix + file.ids[index] + '/download/' + name
+    : mirror + 'releases/download/' + file.tag + '/' + name;
   let url = await redirectOf(initial, requestFor, signal);
-  if (url.origin === 'https://gitee.com') {
-    const prefix = mirror + 'attach_files/';
-    if (!url.href.startsWith(prefix) || url.search || !url.pathname.endsWith('/download/' + name) ||
-        !/^\d+\/download\//.test(url.href.slice(prefix.length))) throw Error('Unexpected mirror path');
+  if (!file.ids && url.origin === 'https://gitee.com') {
+    const suffix = '/download/' + name;
+    if (!url.href.startsWith(prefix) || !url.href.endsWith(suffix) ||
+        !/^\d+$/.test(url.href.slice(prefix.length, -suffix.length))) throw Error('Unexpected mirror path');
     url = await redirectOf(url.href, requestFor, signal);
   }
   if (url.origin !== 'https://foruda.gitee.com' || !url.pathname.startsWith('/attach_file/') ||
-      url.searchParams.get('attname') !== name) throw Error('Unexpected file host');
+      url.searchParams.getAll('attname').length !== 1 || url.searchParams.get('attname') !== name)
+    throw Error('Unexpected file host');
   return { url: url.href };
 }
 
@@ -72,7 +80,8 @@ export async function serve(req, env, requestFor = fetch) {
     if (req.method === 'HEAD') return fail(200);
     if (!release.mirrored) return Response.json({ parts:[] }, { headers });
     try {
-      const signal = AbortSignal.timeout(5500);
+      // Leave room for the site's 15 s deadline and its existing whole-file fallback.
+      const signal = AbortSignal.timeout(9000);
       const parts = await Promise.all(Array.from({ length:release.count },
         (_, i) => attachment(release, i, requestFor, signal)));
       return Response.json({ parts }, { headers });
