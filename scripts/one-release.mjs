@@ -52,7 +52,7 @@ export function syncPages(release, index, guide) {
     installer: [
       `<a class="button primary" data-one-installer href="${primary.url}" download="${filename}" rel="noopener noreferrer">下载 Windows 预览版 <span aria-hidden="true">↓</span></a>`,
     ],
-    meta: [`<p class="release-meta"><span>Windows x64 · ${version}</span> <span>约 ${Math.round(bytes / 1024 ** 2)} MB · 未签名</span></p>`],
+    meta: [`<p class="release-meta"><span>Windows x64 · ${version}</span> <span>约 ${Math.round(bytes / 1024 ** 2)} MB</span></p>`],
     routes: backups.length
       ? [`<p>当前线路为 ${routeLabels[primary.id]}。下载较慢或中断时，可手动选择以下备用线路。</p>`,
          '<ul aria-label="备用下载线路">',

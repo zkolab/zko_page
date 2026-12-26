@@ -834,7 +834,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.ok(hasAttribute(downloads[0], 'data-one-installer'));
   assert.ok(downloads.every(tag => attributeValue(tag, 'download') === oneInstaller));
   assert.match(main, /<h1\b[^>]*>ZKOLAB One<\/h1>/);
-  assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 ${Math.round(oneManifest.bytes / 1024 ** 2)} MB · 未签名</span>`));
+  assert.ok(main.includes(`<span>Windows x64 · ${oneVersion}</span> <span>约 ${Math.round(oneManifest.bytes / 1024 ** 2)} MB</span>`));
   assert.ok(main.includes(`安装包大小为 ${oneManifest.bytes.toLocaleString('en-US')} 字节`));
   assert.match(main, /连接字库手柄、语音输入和 AI 编程/);
   assert.match(main, /href="one-guide\.html"/);
@@ -849,6 +849,13 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.match(main, /data-copy-source="one-sha256"/);
   assert.match(main, /data-copy-value="https:\/\/zkolab\.com\/#one-download"/);
   assert.match(read('docs.html'), /<a href="old-page.html">经典版存档<\/a>/);
+});
+
+test('public One pages describe the preview and checksums without signature claims', () => {
+  for (const page of oneQuotaPages) {
+    const html = stripHtmlComments(read(page)).replaceAll(oneInstaller, '');
+    assert.doesNotMatch(html, /未签名|已签名|无签名|未经签名|没有签名|unsigned/i, page);
+  }
 });
 
 test('One setup guide covers local pairing, voice, and separately authorized chat', () => {
@@ -930,8 +937,8 @@ test('One guide distinguishes optional Windows tools from built-in chat and loca
   for (const phrase of ['微信和 Typeless 的入口并排显示', '带图标的 CC Switch 和 Codex 桌面应用',
     '已安装 Codex 时可直接打开，未安装时会打开微软商店', 'Typeless 和 CC Switch',
     '未安装时显示「安装」，已安装时显示「检查更新」', '在你点击后才查询官方稳定版',
-    '提示先退出正在运行的应用', '官方 Windows MSI 未签名', '核对官方 SHA-256 和 MSI 信息',
-    '再请你确认安装', '官方安装向导由你确认后继续', '不消耗模型额度']) {
+    '提示先退出正在运行的应用', '核对官方 SHA-256 和 MSI 信息',
+    '确认后，按 Windows 安装向导的提示继续', '不消耗模型额度']) {
     assert.ok(tools.includes(phrase), phrase);
   }
   assert.doesNotMatch(tools, /<a\b/);

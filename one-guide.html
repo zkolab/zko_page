@@ -83,7 +83,7 @@
       <details class="disclosure" id="verify">
         <summary>在 Windows 核对安装包</summary>
         <div class="detail-content">
-          <p>当前 Windows x64 预览版未签名。在安装包所在文件夹打开 PowerShell，运行下列命令。</p>
+          <p>在安装包所在文件夹打开 PowerShell，运行下列命令。</p>
           <!-- one-release:verify-command -->
           <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath '.\ZKOLAB-One-0.5.0-preview.9-Windows-x64-Setup-unsigned.exe'</code></pre>
           <!-- /one-release:verify-command -->
@@ -107,7 +107,7 @@
           <p>在 ZKOLAB 扩展里，微信和 Typeless 的入口并排显示，可打开已安装的应用。</p>
           <p>Windows 工具区有带图标的 CC Switch 和 Codex 桌面应用。已安装 Codex 时可直接打开，未安装时会打开微软商店。</p>
           <p>Typeless 和 CC Switch 未安装时显示「安装」，已安装时显示「检查更新」。One 在你点击后才查询官方稳定版，需要时会提示先退出正在运行的应用。</p>
-          <p>CC Switch 当前的官方 Windows MSI 未签名。One 会核对官方 SHA-256 和 MSI 信息，再请你确认安装。Windows 上的官方安装向导由你确认后继续。这些操作不消耗模型额度。</p>
+          <p>安装 CC Switch 时，One 会核对官方 SHA-256 和 MSI 信息。确认后，按 Windows 安装向导的提示继续。这些操作不消耗模型额度。</p>
         </div>
       </details>
       <details class="disclosure" id="voice">
