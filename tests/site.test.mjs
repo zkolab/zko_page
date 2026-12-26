@@ -224,7 +224,7 @@ test('all public pages credit ZKO Lab and reserve site rights', () => {
 test('homepage shows the supplied V3 art on a stationary mint circuit stage', () => {
   const html = read('index.html');
   const css = read('site.css');
-  assert.match(html, /src="assets\/images\/zko-v3\.png" width="900" height="1100"/);
+  assert.match(html, /src="assets\/images\/zko-v3\.png\?v=20261225-lab-cover" width="900" height="1100"/);
   assert.match(css, /\.home-hero[\s\S]*grid-template-columns:\s*minmax/);
   assert.match(css, /url\("assets\/circuit\.svg"\)/);
   assert.match(css, /\.hero-stage img\s*\{[^}]*object-fit:\s*contain;/);

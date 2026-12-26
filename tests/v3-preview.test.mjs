@@ -74,7 +74,7 @@ test('missing graphics data leaves a usable poster, download and guide', async (
     },
   });
   await new Promise((done) => setImmediate(done));
-  assert.deepEqual(requested, ['https://example.invalid/sub/assets/zko-v3.glb']);
+  assert.deepEqual(requested, ['https://example.invalid/sub/assets/zko-v3.glb?v=20261225-lab-cover']);
   assert.equal(poster.hidden, false);
   assert.equal(fallback.hidden, false);
   assert.equal(canvas.hidden, true);
@@ -83,7 +83,8 @@ test('missing graphics data leaves a usable poster, download and guide', async (
   assert.equal(fallbackMessage.textContent, '3D 预览暂不可用');
   assert.match(status.textContent, /查看文字键位/);
   assert.match(html, /data-v3-viewer/);
-  assert.match(html, /<img src="assets\/images\/zko-v3.png"/);
+  assert.match(html, /href="assets\/zko-v3\.glb\?v=20261225-lab-cover" as="fetch"/);
+  assert.match(html, /<img src="assets\/images\/zko-v3\.png\?v=20261225-lab-cover"/);
   assert.match(html, /<canvas hidden tabindex="0"/);
   assert.match(html, /href="one-guide.html"/);
   assert.match(html, /data-v3-fallback[\s\S]*?href="one-guide\.html#voice">查看文字键位/);
@@ -100,7 +101,7 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
   assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
-  assert.match(html, /v3-preview\.js\?v=20261224-voice-6/);
+  assert.match(html, /v3-preview\.js\?v=20261225-lab-cover/);
   assert.match(html, /data-v3-screen aria-hidden="true" hidden/);
   assert.match(html, /href="one-guide\.html#voice">新语音档示例/);
 });

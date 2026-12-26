@@ -16,7 +16,7 @@
     roll = 0.466;
   const c = Math.cos(roll),
     s = Math.sin(roll);
-  const url = new URL('assets/zko-v3.glb', document.baseURI);
+  const url = new URL('assets/zko-v3.glb?v=20261225-lab-cover', document.baseURI);
   // Top-left corner and size of the front LCD in normalized mesh coordinates.
   const lcd = { x: -0.108, y: 0.582, z: 0.148, width: 0.246, height: 0.133 };
 
