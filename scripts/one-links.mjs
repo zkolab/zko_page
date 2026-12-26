@@ -24,6 +24,28 @@ function checkedRelease(tag, env) {
   return { name, tag, count: row.parts, hash: row.sha256, mirrored: row.mirrored === true, ids };
 }
 
+// The publisher signs one small envelope per architecture offline. Publish it
+// only when the matching release is available here, never a key or arbitrary URL.
+function updateFeed(key, env) {
+  const mac = key === 'one-updates-darwin-arm64';
+  if (!mac && key !== 'one-updates-win32-x64') return;
+  try {
+    const rows = Object.entries(JSON.parse(env.RELEASES)).filter(([tag,row]) =>
+      row?.update && tag.startsWith(mac ? 'one-mac-v' : 'one-v'));
+    if (rows.length !== 1) return;
+    const [tag, row] = rows[0];
+    const file = checkedRelease(tag,env);
+    const {payload,signature} = row.update;
+    if (!file || typeof payload !== 'string' || payload.length > 8192 || typeof signature !== 'string' ||
+        signature.length !== 88 || atob(signature).length !== 64) return;
+    const meta = JSON.parse(atob(payload));
+    if (meta.schema !== 1 || meta.appId !== 'com.zkolab.one' || meta.tag !== tag ||
+        meta.platform !== (mac ? 'darwin' : 'win32') || meta.arch !== (mac ? 'arm64' : 'x64') ||
+        meta.filename !== file.name || meta.sha256 !== file.hash || meta.parts?.length !== file.count) return;
+    return {payload,signature};
+  } catch { return; }
+}
+
 async function redirectOf(url, requestFor, signal) {
   const res = await requestFor(url, {
     method: 'HEAD', headers: { 'Accept': '*/*', 'User-Agent': 'ZKOLAB-One-Releases/1.0' },
@@ -75,6 +97,13 @@ export async function serve(req, env, requestFor = fetch) {
   const path = url.pathname.split('/');
   if (path.length !== 4) return fail(404);
   if (path[1] === 'one-release' && path[2] === 'links') {
+    if (path[3].startsWith('one-updates-')) {
+      const body = updateFeed(path[3],env);
+      if (!body) return fail(404);
+      return new Response(req.method === 'HEAD' ? null : JSON.stringify(body), {
+        headers:{ ...headers, 'Content-Type':'application/json; charset=utf-8' },
+      });
+    }
     const release = checkedRelease(path[3], env);
     if (!release) return fail(404);
     if (req.method === 'HEAD') return fail(200);

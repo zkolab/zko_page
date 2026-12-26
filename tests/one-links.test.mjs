@@ -64,6 +64,36 @@ test('pinned releases reject changed destinations or partial results, keeping th
 });
 
 for (const r of releases) {
+  test('One update feed is local, specific to the system and bound to an available installer ('+ r.tag +')', async () => {
+    const mac = r.tag.startsWith('one-mac-v');
+    const system = mac ? 'darwin-arm64' : 'win32-x64';
+    const url = '/one-release/links/one-updates-' + system;
+    const rows = JSON.parse(config(false).RELEASES);
+    const [platform, arch] = system.split('-');
+    const {version, tag, filename, sha256, bytes, parts} = r;
+    const meta = {schema:1, appId:'com.zkolab.one', platform, arch, version, tag, filename, sha256, bytes, parts};
+    const envelope = {payload:btoa(JSON.stringify(meta)),signature:btoa('x'.repeat(64))};
+    const request = (s=url,method='GET') => serve(get(s,method),{RELEASES:JSON.stringify(rows)},unexpected);
+    assert.equal((await request()).status,404);
+    rows[r.tag].update = {...envelope,other:'private'};
+    const good=await request();
+    assert.equal(good.status,200);
+    assert.deepEqual(await good.json(),envelope);
+    assert.match(good.headers.get('Cache-Control'), /no-store/);
+    assert.equal((await request(url,'HEAD')).body,null);
+    assert.equal((await request(url+'?url=bad')).status,404);
+    assert.equal((await request(url,'PUT')).status,405);
+    assert.equal((await request('/one-release/links/one-updates-linux-x64')).status,404);
+    for(const changes of [{appId:'other'},{tag:'wrong'},{platform:'other'},{arch:'unknown'},{sha256:'0'.repeat(64)},{parts:[]}]){
+      rows[r.tag].update.payload=btoa(JSON.stringify({...meta,...changes}));
+      assert.equal((await request()).status,404);
+    }
+    rows[r.tag].update={...envelope,signature:'bad'};
+    assert.equal((await request()).status,404);
+    rows[r.tag].update=envelope;
+    rows[r.tag+'0']={...rows[r.tag]};
+    assert.equal((await request()).status,404);
+  });
   test('no calls for unverified mirrors or local checksum (' + r.tag + ')', async () => {
     let calls=0;
     const none = () => {calls++;unexpected();};
