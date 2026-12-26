@@ -55,9 +55,13 @@ test('an Apple Silicon release can use a separate mirror and keeps the Windows d
   const macGuide = instructions.match(/<details\b[^>]*id="macos"[^>]*>([\s\S]*?)<\/details>/)[1];
   assert.match(macGuide, /Apple 芯片.*macOS 14 或更新版本/);
   assert.match(macGuide, /采用本地签名，尚未经过 Apple 公证.*如果系统拒绝打开，请停止安装.*Apple 安全说明/);
-  assert.match(macGuide, /只读查看电量、固件版本和当前档位/);
-  assert.match(macGuide, /USB 功能、写入手柄配置、时间同步、微信与 Typeless 语音练习以及工具安装仅在 Windows 提供/);
-  assert.doesNotMatch(macGuide, /已.*验证|SHA-256|shasum|spctl|xattr/);
+  assert.match(macGuide, /id="mac-practice"[\s\S]*检测并打开已安装的微信或 Typeless/);
+  assert.match(macGuide, /电脑键盘触发听写、输入文字或粘贴图片，再按 <kbd>Return<\/kbd> 发送到本地练习区.*无需配对手柄/);
+  assert.match(macGuide, /Typeless.*默认使用 <kbd>Fn<\/kbd>.*手柄无法发送 <kbd>Fn<\/kbd>.*添加外接键盘快捷键/);
+  assert.match(macGuide, /微信.*当前版本.*有点按选项时按一次开始，再按一次结束.*系统听写/);
+  assert.match(macGuide, /id="mac-handle"[\s\S]*0\.3\.84 或 0\.3\.85.*HID 就绪.*完整读回设备配置.*编辑四键、切换档位、调整滚轮范围或同步时间/);
+  assert.match(macGuide, /手动确认每次改动，等 One 读回结果.*键盘未连上或读回不一致.*旧固件在蓝牙键盘连接后仍可按现有键位使用/);
+  assert.doesNotMatch(macGuide, /只读|语音练习.*仅在 Windows|已.*实机验证|SHA-256|shasum|spctl|xattr/);
   assert.deepEqual(syncPages(release, home, instructions), pages);
   assert.deepEqual(syncMacPages(undefined, home, instructions), current);
   assert.doesNotMatch(current['index.html'], /data-one-mac-installer/);

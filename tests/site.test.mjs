@@ -582,7 +582,7 @@ test('documentation center surfaces One tasks and keeps legacy references in a c
   const [archive, footer] = archiveAndFooter.split('</main>');
   assert.match(one, /<h1[^>]*>ZKOLAB&nbsp;One 文档中心<\/h1>/);
   for (const href of ['index.html#one-download', 'one-guide.html', 'one-guide.html#connect',
-    'one-guide.html#controls', 'one-guide.html#voice', 'one-guide.html#sign-in']) {
+    'one-guide.html#controls', 'one-guide.html#voice', 'one-guide.html#mac-practice', 'one-guide.html#sign-in']) {
     assert.ok(one.includes(`href="${href}"`), href);
   }
   assert.doesNotMatch(one + footer, /AutoClipboard|href="(?:guide\.html|skill\.html|old-page\.html|account\.html|index\.html#release-downloads)/);
@@ -920,12 +920,13 @@ test('the firmware guide covers Circle, older firmware compatibility and unchang
   for (const phrase of ['第 7 档由 Halo 更名为 Circle', '两道圆环和一颗亮点', 'GPT 改用白色标题', '自定义图标和档名仍优先显示',
     '0.3.84 和更早的固件可继续', '实物小屏显示新图标需要 0.3.85', '安装 One 不会更改手柄固件', '固件下载暂未开放',
     '全部可用配置', '语音双档循环', '常用五档', '微信、Typeless、ZKO、GPT 和 Circle', '打开当前档位绑定的软件',
-    'ZKO 档可以跟随设置', '同步电脑时间', '连接手柄时也会同步', 'Windows 版可识别 0.3.84 和 0.3.85',
-    'Mac 版可通过蓝牙只读查看设备状态']) {
+    'ZKO 档可以跟随设置', '同步电脑时间', '连接手柄时也会同步', 'Mac 上请在配置就绪后，手动点「同步时间」并核对读回结果',
+    '蓝牙键盘连接（HID）就绪且设备配置已完整读回后，可手动确认改键、切档、滚轮范围和校时']) {
     assert.ok(firmware.includes(phrase), phrase);
   }
   assert.match(firmware, /<strong>Circle<\/strong>.*第一、第四键未绑定，第二键是 <kbd>↑<\/kbd>，第三键是 <kbd>↓<\/kbd>/);
-  assert.doesNotMatch(firmware, /preview\.9|刷机|下载固件|data-one-installer/);
+  assert.match(firmware, /href="one-guide\.html#mac-handle"/);
+  assert.doesNotMatch(firmware, /preview\.9|只读|刷机|下载固件|data-one-installer/);
   assert.match(docs, /href="one-guide\.html#wechat-screenshot"/);
 });
 
