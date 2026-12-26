@@ -22,12 +22,12 @@ const giteeMacosDownloadUrl = `https://gitee.com/shan-yujun/Communist-Manifesto-
 const githubMacosDownloadUrl = `https://github.com/Lijinzh/Communist-Manifesto-Releases/releases/download/${autoClipboardMacosReleaseTag}/${macosFilename}`;
 const officialDriverUrl = 'https://www.wch.cn/downloads/CH343SER_EXE.html';
 const oneAccountUrl = 'https://account.zkolab.com/assets/one/index.html';
-const oneQuotaPages = ['index.html', 'one-guide.html', 'docs.html', 'pricing.html'];
+const oneQuotaPages = ['index.html', 'one-guide.html', 'one-firmware-guide.html', 'docs.html', 'pricing.html'];
 const oneManifest = JSON.parse(readFileSync(new URL('../releases/one-windows.json', import.meta.url), 'utf8'));
 const { version: oneVersion, tag: oneReleaseTag, filename: oneInstaller, sha256: oneSha256 } = oneManifest;
 const oneRelease = 'https://github.com/zkolab/zko_page/releases';
 const pageFiles = ['index.html', 'guide.html', 'skill.html'];
-const redesignedPages = [...pageFiles, 'one-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
+const redesignedPages = [...pageFiles, 'one-guide.html', 'one-firmware-guide.html', 'voice.html', 'voice-free.html', 'voice-premium.html', 'docs.html', 'old-page.html', 'pricing.html'];
 const allPublicPageFiles = [...redesignedPages, 'account.html'];
 const buyerKitDir = 'buyer-kit-7q4m9x2k6p8n3r5v';
 const buyerPageFiles = [
@@ -841,7 +841,7 @@ test('homepage leads with the exact One Windows installer and keeps AutoClipboar
   assert.match(main, /<code>PAIR<\/code>/);
   assert.match(main, /基础配对无需登录/);
   assert.match(main, /首次启动进入内置聊天页/);
-  assert.match(main, /接线并打开 One[\s\S]*登录并连接蓝牙[\s\S]*试说一句，再做个任务/);
+  assert.match(main, /打开 One[\s\S]*配对手柄[\s\S]*手柄顶部 Type-C 口接数据线[\s\S]*切换语音档并试说/);
   assert.doesNotMatch(main, /AutoClipboard|0\.3\.90|macOS|Linux|data-platform-download|release-downloads/);
   assert.ok(main.includes(`${oneRelease}/download/${oneReleaseTag}/SHA256SUMS.txt`));
   assert.ok(main.includes(`${oneRelease}/tag/${oneReleaseTag}`));
@@ -868,21 +868,42 @@ test('One setup guide covers local pairing, voice, and separately authorized cha
   assert.match(bluetoothHelp, /旧版手柄的微信选项默认收起。需要时，展开「连接蓝牙」下方的「旧版手柄设置」/);
   assert.match(guide, /id="controls"[\s\S]*<kbd>5<\/kbd> 查看滚轮[\s\S]*<kbd>6<\/kbd> 查看中键[\s\S]*双击进入小屏设置/);
   const voice = guide.match(/<details\b[^>]*id="voice"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? '';
-  assert.match(voice, /新语音档示例.*两档都点按第一键开始说话，再点按一次停止/);
+  assert.match(voice, /两档都点按第一键开始说话，再点按一次停止.*再单独按第二键 <kbd>Enter<\/kbd> 发送/);
+  assert.match(voice, /要用 Typeless 时.*未安装时点「安装」/);
   assert.match(voice, /<kbd>Ctrl \+ Win \+ Shift<\/kbd><br>开始或停止.*<kbd>右 Alt<\/kbd><br>开始或停止/);
-  assert.match(voice, /<th scope="row">2<\/th><td><kbd>Enter<\/kbd><\/td><td><kbd>Enter<\/kbd>/);
+  assert.match(voice, /<th scope="row">2<\/th><td><kbd>Enter<\/kbd><br>发送或确认截图<\/td><td><kbd>Enter<\/kbd><br>发送/);
   assert.match(voice, /<kbd>Alt \+ A<\/kbd><br>截图.*<kbd>右 Alt \+ 右 Shift<\/kbd><br>翻译/);
   assert.match(voice, /<kbd>Ctrl \+ V<\/kbd><br>粘贴.*<kbd>右 Alt \+ 空格<\/kbd><br>问任何问题/);
-  assert.match(voice, /第三键 <kbd>Alt \+ A<\/kbd> 框选区域，再按第二键 <kbd>Enter<\/kbd> 确认并复制。.*第四键 <kbd>Ctrl \+ V<\/kbd>/);
+  const screenshot = voice.match(/id="wechat-screenshot"[\s\S]*?<ol>([\s\S]*?)<\/ol>/)?.[1] ?? '';
+  const steps = [...screenshot.matchAll(/<li>(.*?)<\/li>/g)].map(([, step]) => step);
+  assert.equal(steps.length, 4);
+  assert.match(steps[0], /第三键 <kbd>Alt \+ A<\/kbd>.*鼠标框选/);
+  assert.match(steps[1], /第二键 <kbd>Enter<\/kbd> 确认并复制/);
+  assert.match(steps[2], /第四键 <kbd>Ctrl \+ V<\/kbd> 粘贴/);
+  assert.match(steps[3], /第二键 <kbd>Enter<\/kbd> 发送/);
   assert.match(voice, /固件默认值没有随之更改/);
   assert.match(voice, /微信发语音消息和 Typeless 听写如果都用了 <kbd>右 Alt<\/kbd>，请给其中一个换用其他快捷键/);
   assert.match(voice, /以 One 从手柄读取的配置和软件里的快捷键设置为准.*旧版手柄可能仍需按住第一键.*安装 One 不会更改手柄固件/);
   assert.doesNotMatch(voice, /光圈|Ctrl \+ Alt \+ W/);
-  assert.match(guide, /USB 数据线|能传数据的 USB 线/);
+  assert.match(guide, /直接蓝牙，或接数据线辅助[\s\S]*手柄顶部的 Type-C 口，接线后仍需完成蓝牙配对/);
   assert.match(bluetoothHelp, /接线后仍需要在 Windows 完成蓝牙配对/);
   assert.match(guide, /id="first-task"[\s\S]*检查草稿，确认后自己点发送/);
   assert.match(guide, /href="index\.html#one-download"/);
   assert.doesNotMatch(guide, /#release-downloads|AutoClipboard|关闭.*(?:安全|防护)/);
+});
+
+test('companion firmware features are presented separately as upcoming', () => {
+  const firmware = stripHtmlComments(read('one-firmware-guide.html'));
+  const guide = stripHtmlComments(read('one-guide.html'));
+  assert.match(guide, /href="one-firmware-guide\.html">查看即将配套的固件 0\.3\.84 指南/);
+  assert.match(read('docs.html'), /href="one-firmware-guide\.html"/);
+  for (const phrase of ['即将发布的固件 0.3.84 与配套 One', '当前使用 preview.9', '全部可用配置', '语音双档循环',
+    '常用五档', '微信、Typeless、ZKO、GPT 和光圈', '打开当前档位绑定的软件', 'ZKO 档可以跟随设置',
+    '同步电脑时间', '连接手柄时也会同步']) {
+    assert.ok(firmware.includes(phrase), phrase);
+  }
+  assert.doesNotMatch(firmware, /刷机|下载固件|data-one-installer/);
+  assert.match(read('docs.html'), /href="one-guide\.html#wechat-screenshot"/);
 });
 
 test('One guide shows the verified chat and extension views for this preview', () => {

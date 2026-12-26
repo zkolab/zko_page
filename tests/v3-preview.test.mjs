@@ -54,12 +54,14 @@ test('the local GLB has one shell, a scroll wheel and four separate side buttons
 test('missing graphics data leaves a usable poster, download and guide', async () => {
   const poster = { hidden: false },
     canvas = { hidden: true },
-    fallback = { hidden: false };
+    fallback = { hidden: false },
+    fallbackMessage = {},
+    status = {};
   const tools = { hidden: true, querySelectorAll: () => [] };
-  const figure = { querySelector: (s) => (s === '.v3-tools' ? tools : fallback) };
+  const figure = { querySelector: (s) => ({ '.v3-tools': tools, '[data-v3-fallback]': fallback, '[data-v3-fallback-message]': fallbackMessage })[s] };
   const root = {
     closest: () => figure,
-    querySelector: (s) => (s === 'img' ? poster : s === 'canvas' ? canvas : {}),
+    querySelector: (s) => ({ img: poster, canvas, '[role="status"]': status })[s] ?? {},
   };
   const requested = [];
   runInNewContext(viewer, {
@@ -76,10 +78,13 @@ test('missing graphics data leaves a usable poster, download and guide', async (
   assert.equal(fallback.hidden, false);
   assert.equal(canvas.hidden, true);
   assert.equal(tools.hidden, true);
+  assert.equal(fallbackMessage.textContent, '3D 预览暂不可用');
+  assert.match(status.textContent, /查看文字键位/);
   assert.match(html, /data-v3-viewer/);
   assert.match(html, /<img src="assets\/images\/zko-v3.png"/);
   assert.match(html, /<canvas hidden tabindex="0"/);
   assert.match(html, /href="one-guide.html"/);
+  assert.match(html, /data-v3-fallback[\s\S]*?href="one-guide\.html#voice">查看文字键位/);
   assert.match(html, /data-one-installer/);
 });
 
@@ -93,7 +98,7 @@ test('voice mode selector has two named buttons and one reduced-motion-aware sli
   assert.match(css, /\.v3-profile-indicator\s*\{[^}]*transition:\s*transform\s+320ms\s+cubic-bezier/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*?transition:\s*none/);
   assert.match(html, /site\.css\?v=20261224-v3-1-icons/);
-  assert.match(html, /v3-preview\.js\?v=20261224-voice-3/);
+  assert.match(html, /v3-preview\.js\?v=20261224-voice-4/);
   assert.match(html, /href="one-guide\.html#voice">新语音档示例/);
 });
 

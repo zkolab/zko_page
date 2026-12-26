@@ -50,10 +50,14 @@
     <section class="section" aria-labelledby="start-title">
       <div class="section-heading"><h2 id="start-title">首次使用</h2></div>
       <ol class="panel steps one-start-steps">
-        <li id="install"><strong>下载安装，再接数据线</strong><p>核对安装包的来源和 <a href="#verify">SHA-256</a>，再从 Windows 开始菜单打开 One。用能传数据的 USB 线连接电脑和手柄，便于后续核对设备与键位。</p></li>
+        <li id="install"><strong>下载并打开 One</strong><p>核对安装包的来源和 <a href="#verify">SHA-256</a>，安装后从 Windows 开始菜单打开 One。</p></li>
         <li id="sign-in"><strong>需要聊天时先登录</strong><p>点聊天页右上角「ZKOLAB 登录」，核对网页和桌面的校验码一致后确认授权。登录并有可用额度后，可以发送在线任务。</p></li>
-        <li id="connect"><strong>连接蓝牙，再拔线验证</strong><p>从左侧栏打开「ZKOLAB」扩展。首次引导或再次打开引导时，也可以点聊天页的「手柄和工具」。唤醒手柄，首次配对时确认小屏显示 <code>PAIR</code>，在蓝牙设置里核对设备名末四位，并按 Windows 提示完成配对。连接后拔线试按一键。搜不到时，按<a href="#bluetooth-help">手动配对步骤</a>操作。</p></li>
-        <li id="practice"><strong>对着电脑试说</strong><p>打开你使用的语音软件，点 One 的试说框。按<a href="#voice">当前语音档的键位</a>说一句，看到文字后再练其他侧键。</p></li>
+        <li id="connect">
+          <strong>直接蓝牙，或接数据线辅助</strong>
+          <p>从左侧栏打开「ZKOLAB」扩展。首次引导或再次打开引导时，也可以点聊天页的「手柄和工具」。唤醒手柄，小屏显示 <code>PAIR</code> 后，在 Windows 蓝牙设置中核对设备名末四位并配对。</p>
+          <p>需要辅助识别时，把支持数据传输的 USB 线插进手柄顶部的 Type-C 口，接线后仍需完成蓝牙配对。Windows 显示已配对、One 读到手柄后，再拔线试按一键。搜不到时，按<a href="#bluetooth-help">手动配对步骤</a>操作。</p>
+        </li>
+        <li id="practice"><strong>切换语音档并试说</strong><p>拨动手柄右上方的滚轮，切到微信或 Typeless。打开对应的语音软件，在 One 试说框里按<a href="#voice">当前语音档的第一键</a>试说一句。</p></li>
         <li id="first-task"><strong>完成第一个任务</strong><p>回到 One 的聊天页，试说「把我今天要做的三件事整理成清单」，接着说出三件事。检查草稿，确认后自己点发送。</p></li>
       </ol>
       <p class="section-note">新用户注册并验证邮箱后可获一次 $6.60 Codex 体验额度。<a href="pricing.html">查看套餐</a></p>
@@ -95,10 +99,11 @@
         <div class="detail-content">
           <p>连接后点桌面端右上角的「按键说明」。拖动手柄模型可以旋转，再点侧键查看当前配置。模型获得焦点时，左右方向键可以旋转，数字键 <kbd>1</kbd> 至 <kbd>4</kbd> 查看四枚侧键，<kbd>5</kbd> 查看滚轮，<kbd>6</kbd> 查看中键。</p>
           <ul>
-            <li><strong>拨动滚轮</strong>　手柄状态页上下拨动可切换配置。开启双语音切换时，从语音档拨动可在微信和 Typeless 两档间循环。在小屏设置菜单里，拨动可移动选项。</li>
+            <li><strong>拨动右上滚轮</strong>　手柄状态页上下拨动可切换配置。开启双语音切换时，从语音档拨动可在微信和 Typeless 两档间循环。在小屏设置菜单里，拨动可移动选项。</li>
             <li><strong>按下中键</strong>　状态页双击进入小屏设置。当前配置绑定了快开时，单击可触发。在设置菜单中，单击确认，长按返回。</li>
           </ul>
           <p>未连接时显示示例。切换配置后，可等 One 读回当前按键再试用。</p>
+          <p><a href="one-firmware-guide.html">查看即将配套的固件 0.3.84 指南</a></p>
         </div>
       </details>
       <details class="disclosure" id="desktop-tools">
@@ -113,17 +118,24 @@
       <details class="disclosure" id="voice">
         <summary>用键盘或手柄试说</summary>
         <div class="detail-content">
-          <p>侧键从上往下数，绿色键是第一键。下表是新语音档示例，适用于已按表配置的设备。两档都点按第一键开始说话，再点按一次停止。输入文字时，先核对内容，再单独按第二键 <kbd>Enter</kbd> 确认或发送。</p>
+          <p>侧键从上往下数，绿色键是第一键。下表适用于已按表配置的设备。两档都点按第一键开始说话，再点按一次停止。先核对文字，再单独按第二键 <kbd>Enter</kbd> 发送。</p>
+          <p>要用 Typeless 时，先在 One 的 ZKOLAB 扩展里找到 Typeless。未安装时点「安装」，完成后打开 Typeless，再拨动右上滚轮切到该档。</p>
           <table aria-label="新语音档快捷键示例">
             <thead><tr><th scope="col">侧键</th><th scope="col">微信</th><th scope="col">Typeless</th></tr></thead>
             <tbody>
-              <tr><th scope="row">1</th><td><kbd>Ctrl + Win + Shift</kbd><br>开始或停止</td><td><kbd>右 Alt</kbd><br>开始或停止</td></tr>
-              <tr><th scope="row">2</th><td><kbd>Enter</kbd></td><td><kbd>Enter</kbd></td></tr>
+              <tr><th scope="row">1</th><td><kbd>Ctrl + Win + Shift</kbd><br>开始或停止听写</td><td><kbd>右 Alt</kbd><br>开始或停止听写</td></tr>
+              <tr><th scope="row">2</th><td><kbd>Enter</kbd><br>发送或确认截图</td><td><kbd>Enter</kbd><br>发送</td></tr>
               <tr><th scope="row">3</th><td><kbd>Alt + A</kbd><br>截图</td><td><kbd>右 Alt + 右 Shift</kbd><br>翻译</td></tr>
               <tr><th scope="row">4</th><td><kbd>Ctrl + V</kbd><br>粘贴</td><td><kbd>右 Alt + 空格</kbd><br>问任何问题</td></tr>
             </tbody>
           </table>
-          <p><strong>微信截图练习</strong>　按第三键 <kbd>Alt + A</kbd> 框选区域，再按第二键 <kbd>Enter</kbd> 确认并复制。将光标放到要粘贴的位置，按第四键 <kbd>Ctrl + V</kbd>。</p>
+          <h3 id="wechat-screenshot">微信截图练习</h3>
+          <ol>
+            <li>按第三键 <kbd>Alt + A</kbd> 打开截图，用鼠标框选区域。</li>
+            <li>按第二键 <kbd>Enter</kbd> 确认并复制截图。</li>
+            <li>点进要发送的输入框，按第四键 <kbd>Ctrl + V</kbd> 粘贴。</li>
+            <li>核对预览和接收方，再按第二键 <kbd>Enter</kbd> 发送。</li>
+          </ol>
           <p>使用微信前，在微信的快捷键设置里核对配置。微信发语音消息和 Typeless 听写如果都用了 <kbd>右 Alt</kbd>，请给其中一个换用其他快捷键。</p>
           <p>官网示例的微信第四键为粘贴。已发布的 0.3.83 固件默认值没有随之更改，请在 One 的「按键说明」核对第四键是否为 <kbd>Ctrl + V</kbd> 后再练习截图。</p>
           <p>实际按键以 One 从手柄读取的配置和软件里的快捷键设置为准。旧版手柄可能仍需按住第一键说话、松开停止。安装 One 不会更改手柄固件。</p>
@@ -133,7 +145,11 @@
         <summary>搜不到手柄或连接失败怎么办？</summary>
         <p>先确认手柄已唤醒。需要新配对时，双击滚轮中键进入 <code>Settings &gt; BLE Hosts</code>，选空槽后确认小屏显示 <code>PAIR</code>。从 One 的「蓝牙设置」进入 Windows，选择「添加设备 → 蓝牙」，找到 <code>ZKOHandle-XXXX</code>，核对设备名末四位与小屏一致。旧设备可能仍显示 <code>CommunistKB-XXXX</code>。如果原有程序正占用手柄连接，先退出该程序再试。</p>
         <p>旧版手柄的微信选项默认收起。需要时，展开「连接蓝牙」下方的「旧版手柄设置」。</p>
-        <p>preview.9 接线后仍需要在 Windows 完成蓝牙配对。USB 核对四键适用于蓝牙连通后。读不到设备时，先确认使用数据线，换一个 USB 口，并关闭可能占用手柄的旧程序。</p>
+        <p>preview.9 接线后仍需要在 Windows 完成蓝牙配对。把支持数据传输的 USB 线接到手柄顶部的 Type-C 口。USB 核对四键适用于蓝牙连通后。读不到设备时，换一条数据线或 USB 口，并关闭可能占用手柄的旧程序。</p>
+      </details>
+      <details class="disclosure" id="offline-help">
+        <summary>断网时怎么继续使用？</summary>
+        <p>先在 Windows 蓝牙设置确认手柄是否已连接，再试按设备当前配置的按键。软件下载、账户授权和在线聊天需要联网，第三方听写也取决于对应软件的连线状态。草稿可以先留在输入框，恢复网络后再发送。</p>
       </details>
       <figure class="one-guide-preview">
         <img src="assets/images/zko-one-desktop.png?v=9" width="1300" height="862" loading="lazy" alt="ZKOLAB 扩展的未登录页面，显示新用户 $6.60 Codex 体验额度、连接蓝牙按钮、旧版手柄设置和并排的微信与 Typeless 语音卡片">

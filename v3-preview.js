@@ -536,5 +536,7 @@
       toolbar.hidden = true;
       poster.hidden = false;
       figure.querySelector('[data-v3-fallback]').hidden = false;
+      figure.querySelector('[data-v3-fallback-message]').textContent = '3D 预览暂不可用';
+      status.textContent = '3D 预览暂不可用。可以查看文字键位。';
     });
 })();
